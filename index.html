@@ -15341,102 +15341,73 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
 <div id="kb-fill" aria-hidden="true"></div>
 <script>
 (function () {
-  // Con el teclado abierto, lo que queda detrás de él (el teclado de iOS es translúcido) se pinta del color de la hoja
+  // Teclado y hojas, en simple: la hoja queda justo encima del teclado y, cuando el teclado aparece, cambia de
+  // tamaño o se va, se desliza una sola vez desde donde se veía hasta su nuevo sitio (0,26 s, curva de las hojas).
+  // Si el iPhone desplaza la pantalla por su cuenta, la hoja lo acompaña sin moverse en la pantalla.
   var f = document.getElementById("kb-fill"), vv = window.visualViewport; if (!vv || !f) return;
+  var root = document.documentElement, SEL = ".sheet-backdrop:not(#ai-sheet):not(#cloud-sheet)";
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
+  var cur = { k: 0, bd: null, a: null, vh: 0, ot: 0 }, anim = null, fy = null;
+  function field(a) { return a && a.matches && a.matches("input, textarea, [contenteditable]"); }
+  function sheetOf(bd) { return bd && !bd.hidden ? bd.querySelector(".sheet") : null; }
+  // Posición en la pantalla (descontando lo que el iPhone haya desplazado)
+  function sy(el, ot) { return el.getBoundingClientRect().top - ot; }
+  function slide(sh, d) {
+    if (anim) { anim.cancel(); anim = null; }
+    if (Math.abs(d) < 2 || (still && still.matches) || !sh.animate) return;
+    anim = sh.animate([{ transform: "translateY(" + d.toFixed(1) + "px)" }, { transform: "translateY(0)" }], { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+    anim.onfinish = function () { anim = null; };
+  }
   function upd() {
-    var k = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)), a = document.activeElement;
-    var typing = a && a.matches && a.matches("input, textarea, [contenteditable]");
+    var a = document.activeElement, typing = field(a);
+    // Lo que tapa el teclado, medido desde abajo de la pantalla
+    var k = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
     if (k > 60 && typing) { f.style.height = (k + 2) + "px"; f.className = "on" + (a.closest(".sheet, .ai-panel, #cloud-sheet") ? "" : " bg"); }
     else f.className = "";
-    // Si el navegador achica la pantalla él mismo al abrir el teclado, no hay que subir nada ni recordar altura
-    if (!(k > 60) && typing && lift.ih && innerHeight < lift.ih - 60) try { localStorage.removeItem("orbe-kbh"); localStorage.removeItem("orbe-kbh-n"); lift.pre = 0; } catch (e) {}
-    if (!(k > 60) && typing && lift.pre && Date.now() - lift.pre < 900 && a === lift.a) return;
-    lift(k > 60 && typing ? k : 0, a);
-    hold();
+    var bd = k > 60 && typing ? a.closest(SEL) : null;
+    if (!bd && !cur.bd) return;
+    var vh = Math.round(vv.height), ot = Math.max(0, Math.round(vv.offsetTop));
+    // Solo hay movimiento si el teclado aparece, se va o cambia de alto; si el iPhone solo desplaza la pantalla, la hoja lo acompaña quieta
+    var moved = bd !== cur.bd || Math.abs(vh - cur.vh) > 2;
+    var sh = sheetOf(bd || cur.bd), y0 = sh ? sy(sh, cur.ot) : 0;
+    if (bd) { root.style.setProperty("--kb", k + "px"); root.style.setProperty("--kbt", Math.max(0, Math.round(vv.offsetTop)) + "px"); root.classList.add("kb-up"); }
+    else { root.classList.remove("kb-up"); root.style.removeProperty("--kb"); root.style.removeProperty("--kbt"); }
+    cur = { k: bd ? k : 0, bd: bd, a: bd ? a : null, vh: vh, ot: bd ? ot : 0 };
+    if (!sh || !moved) return;
+    if (anim) { anim.cancel(); anim = null; }
+    if (bd) show(a);
+    slide(sh, y0 - sy(sh, cur.ot));
   }
-  // El iPhone, además, desplaza toda la pantalla para mostrar el campo; como la hoja ya sube sola, ese
-  // desplazamiento se suma al nuestro y el campo se iba arriba. Mientras se escribe en una hoja, la página queda quieta.
-  function hold() {
-    if (lift.fy == null) return;
-    var a = document.activeElement, on = a && a.matches && a.matches("input, textarea, [contenteditable]") && a.closest(".sheet-backdrop:not(#ai-sheet):not(#cloud-sheet)");
-    if (!on && !root.classList.contains("kb-up")) return;
-    if (Math.abs(window.scrollY - lift.fy) > 1 || vv.offsetTop > 1) window.scrollTo(window.scrollX, lift.fy);
+  // El campo que se escribe queda a la vista, sobre el botón de abajo (solo se desplaza el contenido de la hoja)
+  function show(a) {
+    var sh = a && a.closest(".sheet"); if (!sh) return;
+    var r = a.getBoundingClientRect(), s = sh.getBoundingClientRect(), ft = sh.querySelector(".sheet-foot");
+    var top = Math.max(s.top, vv.offsetTop) + 12, bot = Math.min(s.bottom, vv.offsetTop + vv.height) - (ft ? ft.offsetHeight : 0) - 12;
+    if (r.bottom > bot) sh.scrollTop += Math.min(r.bottom - bot, r.top - top);
+    else if (r.top < top) sh.scrollTop += r.top - top;
   }
-  window.addEventListener("scroll", hold, { passive: true });
-  // La hoja abierta sube encima del teclado, y el campo que se escribe queda a la vista (sobre el botón de abajo)
-  var root = document.documentElement;
-  // Movimiento de subida y bajada: hoja y contenido se mueven juntos, en un solo gesto
-  var KBM = { d: 420, e: [0.32, 0.72, 0, 1] };
-  function bez(e) { var x1 = e[0], y1 = e[1], x2 = e[2], y2 = e[3];
-    function c(a, b, t) { return ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t; }
-    return function (x) { var lo = 0, hi = 1, t = x; for (var i = 0; i < 20; i++) { var v = c(x1, x2, t); if (Math.abs(v - x) < 1e-4) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; } return c(y1, y2, t); }; }
-  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
-  function glide(sh, dy, s0, s1) {
-    if (glide.raf) cancelAnimationFrame(glide.raf);
-    if (glide.sh && glide.sh !== sh) { glide.sh.style.transform = ""; glide.sh.style.transition = ""; }
-    if ((still && still.matches) || (Math.abs(dy) < 2 && Math.abs(s1 - s0) < 2)) { sh.style.transform = ""; sh.style.transition = ""; sh.scrollTop = s1; glide.sh = null; return; }
-    var m = KBM, ez = bez(m.e), t0 = performance.now(); glide.sh = sh;
-    sh.style.transition = "none"; sh.style.transform = "translateY(" + dy + "px)"; sh.scrollTop = s0;
-    (function step(now) { var t = Math.max(0, Math.min(1, (now - t0) / m.d)), p = ez(t);
-      sh.style.transform = t < 1 ? "translateY(" + (dy * (1 - p)).toFixed(2) + "px)" : "";
-      sh.scrollTop = s0 + (s1 - s0) * Math.min(1, p);
-      if (t < 1) glide.raf = requestAnimationFrame(step); else { glide.raf = 0; glide.sh = null; sh.style.transition = ""; if (lift.a) show(lift.a, true); } })(t0);
-  }
-  function lift(k, a, pre) {
-    var bd = k && a.closest(".sheet-backdrop:not(#ai-sheet):not(#cloud-sheet)");
-    var hb = bd || (lift.a && lift.a.closest(".sheet-backdrop")), sh = hb && !hb.hidden ? hb.querySelector(".sheet") : null;
-    var y0 = sh ? sh.getBoundingClientRect().top : 0, s0 = sh ? sh.scrollTop : 0, moved = (k || 0) !== (lift.k || 0) || a !== lift.a;
-    if (!bd) { lift.k = 0; lift.a = null; root.classList.remove("kb-up"); root.style.removeProperty("--kb"); root.style.removeProperty("--kbt");
-      if (sh && moved) glide(sh, y0 - sh.getBoundingClientRect().top, s0, sh.scrollTop); return; }
-    if (!pre) try { localStorage.setItem(kbKey(a), String(k)); } catch (e) {}
-    root.style.setProperty("--kb", k + "px"); root.style.setProperty("--kbt", Math.max(0, Math.round(vv.offsetTop)) + "px");
-    root.classList.add("kb-up");
-    if (moved) { lift.t = Date.now(); lift.k = k; lift.a = a;
-      if (glide.raf) { cancelAnimationFrame(glide.raf); glide.raf = 0; } sh.style.transform = ""; show(a, true);
-      glide(sh, y0 - sh.getBoundingClientRect().top, s0, sh.scrollTop); return; }
-    if (Date.now() - lift.t < 600) show(a);
-  }
-  lift.t = 0;
-  // El teclado de números es más bajo que el de letras: se recuerda la altura de cada uno, así la hoja sube justo lo necesario
-  function kbKey(a) { return /^(decimal|numeric|tel)$/.test(a.inputMode || "") || /^(number|tel)$/.test(a.type || "") ? "orbe-kbh-n" : "orbe-kbh"; }
-  // Si la hoja se cierra con el teclado abierto (al guardar o al deslizarla), baja desde donde está, sin saltar:
-  // al ocultarse deja de estar subida sobre el teclado, así que se compensa esa altura y desde ahí baja
+  // Si la hoja se cierra con el teclado abierto (al guardar o al deslizarla), baja desde donde se veía, sin saltar
   function drop(bd) {
-    if (!root.classList.contains("kb-up") || !lift.a || !bd.contains(lift.a)) return;
-    var sh = bd.querySelector(".sheet"), k = parseFloat(root.style.getPropertyValue("--kb")) || 0; if (!sh || !k) return;
-    if (glide.raf) { cancelAnimationFrame(glide.raf); glide.raf = 0; } glide.sh = null;
-    var y0 = innerHeight - k - sh.offsetHeight;   // donde estaba: justo encima del teclado (con su alto ajustado, si no cabía)
-    lift.k = 0; lift.a = null; root.classList.remove("kb-up"); root.style.removeProperty("--kb"); root.style.removeProperty("--kbt");
-    if (still && still.matches) { sh.style.transform = ""; sh.style.transition = ""; return; }
+    if (cur.bd !== bd) return;
+    var sh = bd.querySelector(".sheet"), k = cur.k; if (!sh || !k) return;
+    if (anim) { anim.cancel(); anim = null; }
+    var y0 = innerHeight - k - sh.offsetHeight;
+    cur = { k: 0, bd: null, a: null, vh: 0, ot: 0 }; root.classList.remove("kb-up"); root.style.removeProperty("--kb"); root.style.removeProperty("--kbt");
+    if (still && still.matches) return;
     sh.style.transition = "none"; sh.style.transform = "none"; var y1 = sh.getBoundingClientRect().top;
     sh.style.transform = "translateY(" + (y0 - y1).toFixed(2) + "px)"; void sh.offsetHeight;
     sh.style.transition = ""; sh.style.transform = "";
   }
-  var dropMo = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.target.hidden) drop(m.target); }); });
-  Array.prototype.forEach.call(document.querySelectorAll(".sheet-backdrop"), function (bd) { dropMo.observe(bd, { attributes: true, attributeFilter: ["hidden"] }); });
-  // La hoja empieza a subir al tocar el campo, junto con el teclado (con la altura que tuvo la última vez)
-  document.addEventListener("focusin", function (e) { var a = e.target; if (!a.matches || !a.matches("input, textarea, [contenteditable]")) return;
-    if (a.closest(".sheet-backdrop:not(#ai-sheet):not(#cloud-sheet)")) { if (lift.fy == null) lift.fy = window.scrollY; if (!lift.k) lift.ih = innerHeight; }
-    var h = 0; try { h = +localStorage.getItem(kbKey(a)) || 0; } catch (er) {}
-    if (h > 60 && !lift.k && a.closest(".sheet-backdrop:not(#ai-sheet):not(#cloud-sheet)")) { lift.pre = Date.now(); lift(h, a, true); } });
-  function show(a, now) {
-    if (glide.raf && !now) return;
-    var sh = a && a.closest(".sheet"); if (!sh) return;
-    var r = a.getBoundingClientRect(), s = sh.getBoundingClientRect(), ft = sh.querySelector(".sheet-foot");
-    var vb = lift.k ? innerHeight - lift.k : vv.offsetTop + vv.height;
-    var top = Math.max(s.top, vv.offsetTop) + 12, bot = Math.min(s.bottom, vb) - (ft ? ft.offsetHeight : 0) - 12;
-    var bh = now ? "auto" : "smooth";
-    if (r.bottom > bot) sh.scrollBy({ top: Math.min(r.bottom - bot, r.top - top), behavior: bh });
-    else if (r.top < top) sh.scrollBy({ top: r.top - top, behavior: bh });
-  }
+  var mo = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.target.hidden) drop(m.target); }); });
+  Array.prototype.forEach.call(document.querySelectorAll(".sheet-backdrop"), function (bd) { mo.observe(bd, { attributes: true, attributeFilter: ["hidden"] }); });
   vv.addEventListener("resize", upd); vv.addEventListener("scroll", upd);
-  // Al final se revisa una vez más: si el teclado no llegó a avisar, la hoja no se queda subida de más
-  document.addEventListener("focusin", function () { setTimeout(upd, 60); setTimeout(upd, 350); setTimeout(upd, 480); setTimeout(upd, 950); });
+  // Al escribir en una hoja se recuerda dónde estaba la página, y al terminar vuelve ahí (una sola vez, sin pelear con el iPhone)
+  document.addEventListener("focusin", function (e) { if (field(e.target) && e.target.closest(SEL) && fy == null) fy = window.scrollY; setTimeout(upd, 60); });
   document.addEventListener("focusout", function () { setTimeout(function () { upd();
-    var a = document.activeElement; if (a && a.matches && a.matches("input, textarea, [contenteditable]")) return;
-    if (lift.fy != null) { var y = lift.fy; lift.fy = null; lift.ih = 0; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y); } }, 120); });
+    if (field(document.activeElement)) return;
+    if (fy != null) { var y = fy; fy = null; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(window.scrollX, y); } }, 120); });
   // Al escribir, lo de arriba puede crecer (la ficha de la nota muestra el texto): se vuelve a acomodar
-  document.addEventListener("input", function (e) { if (e.target !== document.activeElement) return; if (root.classList.contains("kb-up")) requestAnimationFrame(function () { show(e.target, true); }); else if (vv.height < innerHeight - 60) requestAnimationFrame(upd); });
+  document.addEventListener("input", function (e) { if (e.target !== document.activeElement) return; if (cur.bd) requestAnimationFrame(function () { show(e.target); }); else if (vv.height < innerHeight - 60) requestAnimationFrame(upd); });
 })();
 </script>
 </body>

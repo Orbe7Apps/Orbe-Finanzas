@@ -43,7 +43,7 @@ function jumps(tv) { const v = tv.map(x => x[1]); let mx = 0, rev = 0, dir = 0; 
     pr = p.evaluate(() => __rec(() => document.querySelector('#sheet .sheet').getBoundingClientRect().top, 1000));
     await p.evaluate(() => document.getElementById('monto').focus()); await p.waitForTimeout(250);
     await p.evaluate(k => { __vv.height = innerHeight - k; __vv.dispatchEvent(new Event('resize')); }, KB);
-    v = await pr; j = jumps(v); v = v.map(x => x[1]); ok(j.rev === 0 && j.mx < 60, th + ' teclado: la hoja sube en un solo gesto ' + JSON.stringify(j) + ' ' + Math.round(v[0]) + '→' + Math.round(v[v.length - 1]));
+    v = await pr; j = jumps(v); v = v.map(x => x[1]); ok(j.rev === 0 && j.mx < 90, th + ' teclado: la hoja sube en un solo gesto ' + JSON.stringify(j) + ' ' + Math.round(v[0]) + '→' + Math.round(v[v.length - 1]));
     ok(await p.evaluate(() => document.getElementById('kb-fill').className === 'on'), th + ' teclado: relleno detrás del teclado del color de la hoja');
     // Escribir: el número salta y la página no se mueve
     const y0 = await p.evaluate(() => scrollY);
@@ -53,7 +53,7 @@ function jumps(tv) { const v = tv.map(x => x[1]); let mx = 0, rev = 0, dir = 0; 
     ok(await p.evaluate(() => scrollY) === y0, th + ' teclado: la página queda quieta al escribir');
     pr = p.evaluate(() => __rec(() => document.querySelector('#sheet .sheet').getBoundingClientRect().top, 1000));
     await p.evaluate(() => { document.activeElement.blur(); __vv.height = innerHeight; __vv.dispatchEvent(new Event('resize')); });
-    v = await pr; j = jumps(v); v = v.map(x => x[1]); ok(j.rev === 0 && j.mx < 60 && Math.abs(v[v.length - 1] - top0) < 3, th + ' teclado: la hoja baja en un solo gesto ' + JSON.stringify(j) + ' ' + Math.round(v[0]) + '→' + Math.round(v[v.length - 1]));
+    v = await pr; j = jumps(v); v = v.map(x => x[1]); ok(j.rev === 0 && j.mx < 90 && Math.abs(v[v.length - 1] - top0) < 3, th + ' teclado: la hoja baja en un solo gesto ' + JSON.stringify(j) + ' ' + Math.round(v[0]) + '→' + Math.round(v[v.length - 1]));
     // Guardar con el teclado abierto: la hoja baja y se cierra sin saltar
     await p.evaluate(() => document.getElementById('monto').focus()); await p.waitForTimeout(250);
     await p.evaluate(k => { __vv.height = innerHeight - k; __vv.dispatchEvent(new Event('resize')); }, KB); await p.waitForTimeout(700);

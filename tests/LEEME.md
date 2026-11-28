@@ -25,7 +25,7 @@ Cada prueba imprime ✓ o «✗ FALLA», y al final se ven los errores de la pá
 | Archivo | Qué revisa |
 |---|---|
 | `anim.test.js` | Animaciones medidas cuadro a cuadro: carga, abrir hoja, subir y bajar con el teclado, guardar con el teclado abierto, fila nueva, pestañas y «reducir movimiento» |
-| `kbtipo.test.js` | Teclado numérico y de letras: la hoja sube justo lo necesario para cada uno, sin pasarse y volver |
+| `kbtipo.test.js` | Teclado numérico y de letras, y el iPhone desplazando la pantalla: la hoja sube una sola vez, sin pasarse y volver |
 | `kbnota.test.js` | Con el teclado abierto, la hoja de Nuevo movimiento sube y el monto y la nota quedan a la vista |
 | `c.test.js` | Nuevo movimiento: fichas de Cuenta, Fecha y Nota, número que salta y guardado |
 | `bigsave.test.js` | Pago, transferencia, ahorro y meta se guardan con el monto grande |
