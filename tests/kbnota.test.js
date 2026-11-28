@@ -25,11 +25,12 @@ const KB = 336;
     await p.focus('#monto'); await kbOn(KB); await p.waitForTimeout(700);
     let c = await check(); ok(c.id === 'monto' && c.top >= 0 && c.bottom <= c.vis, th + ' monto a la vista ' + JSON.stringify(c));
     ok(Math.abs(c.sheetBottom - c.vis) <= 2 && c.footTop < c.vis, th + ' la hoja termina encima del teclado');
-    ok(Math.abs(await p.evaluate(() => document.querySelector('#sheet .sheet').offsetHeight) - h0) <= 2, th + ' la hoja sube entera, sin encogerse');
+    ok(Math.abs(await p.evaluate(() => document.querySelector('#sheet .sheet').offsetHeight) - Math.min(h0, 852 - KB - 10)) <= 2, th + ' la hoja sube entera; si no cabe, se ajusta al espacio sobre el teclado');
     await p.screenshot({ path: path.join(OUT, 'kbnota-monto-' + th + '.png') });
     await p.evaluate(() => { document.activeElement.blur(); __vv.height = innerHeight; __vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !document.documentElement.classList.contains('kb-up')), th + ' al cerrar el teclado la hoja vuelve abajo');
     // Nota: se toca la ficha, se enfoca el campo y luego aparece el teclado (como en el iPhone)
+    await p.evaluate(k => localStorage.setItem('orbe-kbh', String(k)), KB);   // altura del teclado de letras de la vez anterior
     await p.evaluate(() => document.getElementById('ms-nota').click()); await p.waitForTimeout(50);
     ok(await p.evaluate(() => document.documentElement.classList.contains('kb-up')), th + ' la hoja empieza a subir al tocar, junto con el teclado (altura recordada)');
     await kbOn(KB); await p.waitForTimeout(900);
