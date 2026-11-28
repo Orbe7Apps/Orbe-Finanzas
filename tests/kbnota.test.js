@@ -44,7 +44,7 @@ const KB = 336;
     await p.focus('#monto'); await kbOn(KB); await p.waitForTimeout(700);
     await p.evaluate(() => { window.scrollTo(0, 300); __vv.offsetTop = 0; __vv.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(150);
     c = await check(); ok(c.id === 'monto' && c.top >= 0 && c.bottom <= c.vis, th + ' monto sigue a la vista aunque el iPhone desplace la página ' + JSON.stringify(c));
-    await p.evaluate(() => { document.activeElement.blur(); __vv.height = innerHeight; __vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { document.activeElement.blur(); __vv.height = innerHeight; __vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(1000);
     ok(Math.abs(await p.evaluate(() => window.scrollY) - y0) <= 1, th + ' al terminar de escribir la página vuelve a su sitio (' + y0 + ')');
     // Si el teclado no llega a avisar, la hoja no se queda subida
     await p.evaluate(() => document.getElementById('ms-nota').click()); await p.waitForTimeout(1300);

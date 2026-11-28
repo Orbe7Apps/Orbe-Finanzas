@@ -19,7 +19,9 @@ const pr=p.evaluate(()=>__rec(()=>Math.round(document.querySelector('#sheet .she
 await p.evaluate(()=>document.getElementById('monto').focus());await p.waitForTimeout(100);
 await p.evaluate(()=>{__vv.height=innerHeight-260;__vv.dispatchEvent(new Event('resize'));});
 for(let o=0;o<=120;o+=20){await p.waitForTimeout(40);await p.evaluate(o=>{__vv.offsetTop=o;__vv.dispatchEvent(new Event('scroll'));},o);}
-const w=await pr;let rv=0,dr=0;for(let i=1;i<w.length;i++){const s=Math.sign(w[i]-w[i-1]);if(s&&dr&&s!==dr)rv++;if(s)dr=s;}
+const w=await pr;
+const fr=await p.evaluate(()=>{const r=document.getElementById('kb-fill').getBoundingClientRect();return {top:Math.round(r.top),bot:Math.round(r.bottom),kt:Math.round(__vv.offsetTop+__vv.height),fin:innerHeight+__vv.offsetTop};});
+const ok3=fr.top<=fr.kt&&fr.bot>=fr.fin;if(!ok3)fail++;console.log((ok3?'✓ ':'✗ FALLA ')+'el relleno tapa desde el teclado hasta abajo aunque el iPhone desplace la pantalla '+JSON.stringify(fr));let rv=0,dr=0;for(let i=1;i<w.length;i++){const s=Math.sign(w[i]-w[i-1]);if(s&&dr&&s!==dr)rv++;if(s)dr=s;}
 const ok2=rv===0&&Math.abs(w[w.length-1]-(852-260))<=2;if(!ok2)fail++;console.log((ok2?'✓ ':'✗ FALLA ')+'con el iPhone desplazando la pantalla, la hoja sube una sola vez y queda sobre el teclado (cambios de sentido '+rv+', fondo en pantalla '+w[w.length-1]+')');
 await p.evaluate(()=>{document.activeElement.blur();__vv.offsetTop=0;__vv.height=innerHeight;__vv.dispatchEvent(new Event('resize'));});await p.waitForTimeout(500);
 console.log(fail?fail+' FALLA':'todo bien','errores',[]);await b.close();})();

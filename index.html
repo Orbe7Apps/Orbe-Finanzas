@@ -15362,7 +15362,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var a = document.activeElement, typing = field(a);
     // Lo que tapa el teclado, medido desde abajo de la pantalla
     var k = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
-    if (k > 60 && typing) { f.style.height = (k + 2) + "px"; f.className = "on" + (a.closest(".sheet, .ai-panel, #cloud-sheet") ? "" : " bg"); }
+    // El relleno empieza justo donde empieza el teclado y sigue de largo hacia abajo: si el iPhone desplaza la pantalla
+    // para mostrar el campo, también tapa lo que queda debajo (si no, detrás del teclado se veía la pantalla de inicio)
+    if (k > 60 && typing) { f.style.top = Math.round(vv.offsetTop + vv.height - 2) + "px"; f.style.bottom = "auto"; f.style.height = (innerHeight + 400) + "px"; f.className = "on" + (a.closest(".sheet, .ai-panel, #cloud-sheet") ? "" : " bg"); }
     else f.className = "";
     var bd = k > 60 && typing ? a.closest(SEL) : null;
     if (!bd && !cur.bd) return;
