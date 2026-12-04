@@ -87,6 +87,7 @@ Están en `tests/` y se corren en Chromium con Playwright. Ver [`tests/LEEME.md`
 - **Subida de la hoja con el teclado:** se eligió la opción B de la maqueta, «Junto al teclado» (sin esperar al teclado ni saltar). La primera vez, sin altura recordada, sube cuando el teclado avisa.
 - **Pantalla de carga:** se eligió la opción A de la maqueta, «Órbitas»: cada anillo gira a su ritmo (el del medio al revés) y el punto central late con un halo relleno. Sin barra de carga. En blanco y negro el anillo interior usa `--sp3`, que pasa a `--ink`.
 - **Flechas de cambio de mes:** dibujadas con máscara SVG, no con los caracteres ‹ ›, que en el iPhone quedaban descentrados.
+- **Ritmo de las animaciones (04-12-2026):** se eligió la opción B de la maqueta, «Lento y suave»: todas las animaciones duran un 60 % más y usan la curva `cubic-bezier(0.33, 0.2, 0.15, 1)` (`--spring`), que arranca suave y frena largo; los rebotes se cambiaron por `cubic-bezier(0.3, 1.12, 0.4, 1)` (`--bounce`). Se dejaron igual los toques (0,1 s o menos, y el hundirse de los botones), las animaciones que se repiten sin fin y lo que acompaña al teclado del iPhone (la hoja que sube con él y `#cloud-sheet`). Las esperas en JS atadas a una animación también se alargaron. Al agregar una animación nueva, usar estas mismas duraciones y curvas.
 - **Inicio de sesión:** el correo se pasa a minúsculas y la contraseña no se escribe con mayúscula automática.
 
 ## Pendiente
