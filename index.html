@@ -3421,7 +3421,8 @@ html.mono .cv-row2.fast .cv-bar2 i, html.mono .cvd-card.fast .cvd-bar i { backgr
 .cvf .flo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1px; text-align: center; pointer-events: none; }
 .cvf .bub .ic { width: 22px; height: 22px; color: var(--c); display: block; } .cvf .bub .ic svg { width: 100%; height: 100%; display: block; }
 .cvf .bub .nm { font-size: 0.64rem; font-weight: 600; color: var(--muted); line-height: 1.15; white-space: nowrap; }
-.cvf .bub .pc { font-family: var(--display); font-size: 0.95rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cvf .bub .pc { font-family: var(--display); font-size: 0.95rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.cvf .bub .pc small { font-size: .5em; font-weight: 600; margin-left: 1px; opacity: .7; letter-spacing: 0; }
 .cvf .bub.top .pc { font-size: 1.08rem; }
 .cvf .bub.small .nm, .cvf .bub.noname .nm { display: none; } .cvf .bub.small .pc { font-size: 0.76rem; } .cvf .bub.small .ic { width: 17px; height: 17px; }
 .cvf .bub.sel { z-index: 3; }
@@ -7428,6 +7429,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     P.forEach(function (o) { o.x += dx; o.y += dy; });
     return P;
   }
+  // En los círculos: número entero (o «<1») y el % aparte, más pequeño
+  function cvPctN(v, T) { var q = T > 0 ? v / T * 100 : 0; return q < 1 && q > 0 ? "<1" : String(Math.round(q)); }
   function cvPctS(v, T) { var q = T > 0 ? v / T * 100 : 0; return (q < 1 && q > 0 ? "<1" : q.toFixed(1).replace(".", ",").replace(",0", "")) + " %"; }
   /* Al cambiar Gastos/Ingresos la sección puede quedar más corta: se mantiene su alto y se suelta
      solo a medida que la persona sube, para que la pantalla nunca se mueva sola */
@@ -7462,6 +7465,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var c = p.it.c, v = K.cur.by[c], pct = T > 0 ? v / T * 100 : 0, S = isOut ? cvStatus(c) : { lim: 0, st: "" }, d = 2 * p.r, top = i === 0;
       var sw = Math.max(6, p.r * (top ? 0.2 : 0.17)), R1 = p.r - sw / 2, L1 = 2 * Math.PI * R1, v1 = Math.max(0.035, pct / 100) * L1;
       var sw2 = Math.max(4, sw * 0.62), R2 = R1 - sw / 2 - sw2 / 2 - 3, L2 = 2 * Math.PI * R2, v2 = S.lim ? Math.max(0.02, Math.min(1, S.L.spent / S.L.lim)) * L2 : 0;
+      // El porcentaje y el ícono crecen con el círculo (opción B, 05-12-2026)
+      var pcFs = Math.round(Math.max(13, Math.min(34, p.r * 0.44))), pcIc = Math.round(Math.max(14, Math.min(26, p.r * 0.28)));
       var sc = S.st === "over" ? "var(--out)" : S.st === "fast" ? "var(--amber, #d98a00)" : "var(--c)", rc = S.lim ? R2 - sw2 / 2 - 2 : R1 - sw / 2 - 2;
       var da = function (len, L) { return play ? "0 " + L.toFixed(1) : len.toFixed(1) + " " + L.toFixed(1); };
       var rings = '<svg class="cvr" viewBox="0 0 ' + d.toFixed(1) + " " + d.toFixed(1) + '" aria-hidden="true"><circle class="core" cx="' + p.r.toFixed(1) + '" cy="' + p.r.toFixed(1) + '" r="' + Math.max(8, rc).toFixed(1) + '"></circle>' +
@@ -7469,7 +7474,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         '<circle class="prg" cx="' + p.r.toFixed(1) + '" cy="' + p.r.toFixed(1) + '" r="' + R1.toFixed(1) + '" stroke-width="' + sw.toFixed(1) + '" stroke-dasharray="' + da(v1, L1) + '" data-len="' + v1.toFixed(1) + " " + L1.toFixed(1) + '"></circle>' +
         (S.lim ? '<circle class="trk2" style="--sc:' + sc + '" cx="' + p.r.toFixed(1) + '" cy="' + p.r.toFixed(1) + '" r="' + R2.toFixed(1) + '" stroke-width="' + sw2.toFixed(1) + '"></circle><circle class="prg2" style="--sc:' + sc + '" cx="' + p.r.toFixed(1) + '" cy="' + p.r.toFixed(1) + '" r="' + R2.toFixed(1) + '" stroke-width="' + sw2.toFixed(1) + '" stroke-dasharray="' + da(v2, L2) + '" data-len="' + v2.toFixed(1) + " " + L2.toFixed(1) + '"></circle>' : "") + "</svg>";
       return '<button type="button" class="bub' + (top ? " top" : "") + (p.r < 42 ? " small" : (rc < 40 || c.length * 6.4 > rc * 1.5) ? " noname" : "") + (play ? " in" : "") + (state.cvSel === c ? " sel" : "") + '" data-cv-ring="' + esc(c) + '" style="--c:' + col(c) + ";left:" + p.x.toFixed(1) + "px;top:" + p.y.toFixed(1) + "px;width:" + d.toFixed(1) + "px;height:" + d.toFixed(1) + "px;animation-delay:" + (i * 0.07).toFixed(2) + "s;--fd:" + (5 + i * 0.7).toFixed(1) + 's" aria-label="' + esc(c) + ", " + cvPctS(v, T) + (S.lim ? ", lleva el " + Math.round(S.L.spent / S.L.lim * 100) + " % del límite" : "") + '"><span class="bw">' + rings +
-        '<span class="flo"><span class="ic">' + catSvg(c) + '</span><span class="nm">' + esc(c) + '</span><span class="pc">' + cvPctS(v, T) + "</span></span></span></button>";
+        '<span class="flo"><span class="ic" style="width:' + pcIc + "px;height:" + pcIc + 'px">' + catSvg(c) + '</span><span class="nm">' + esc(c) + '</span><span class="pc" style="font-size:' + pcFs + 'px">' + cvPctN(v, T) + '<small>%</small></span></span></span></button>';
     }).join("");
     f.classList.toggle("has-sel", !!state.cvSel && list.indexOf(state.cvSel) >= 0);
     Array.prototype.forEach.call(f.querySelectorAll(".bub.in"), function (b) { b.addEventListener("animationend", function () { b.classList.remove("in"); }, { once: true }); });
