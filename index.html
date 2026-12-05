@@ -5517,7 +5517,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         if (d && d.subs && typeof d.subs === "object") state.subs = d.subs;
         if (d && d.limCur && typeof d.limCur === "object") state.limCur = d.limCur;
         if (d && d.limPct && typeof d.limPct === "object") state.limPct = d.limPct;
-        if (d && d.limPer === "sem") state.limPer = "sem";
+        if (d && d.limitsW && typeof d.limitsW === "object") state.limitsW = d.limitsW;
+        if (d && d.limCurW && typeof d.limCurW === "object") state.limCurW = d.limCurW;
+        // Antes había un solo periodo para todos los límites: si era semanal, esos límites pasan a ser los semanales
+        if (d && d.limPer === "sem" && !d.limitsW) { state.limitsW = state.limits || {}; state.limCurW = state.limCur || {}; state.limits = {}; state.limCur = {}; if (state.limPct) state.limPctW = true; }
         if (d && d.savTipOff) state.savTipOff = true;
         if (d && d.limMode === "pct") state.limMode = "pct"; // antiguo: se convierte a montos en limMigrate()
         if (d && d.lastAcc !== undefined && d.lastAcc !== null) state.lastAcc = d.lastAcc;
@@ -5543,7 +5546,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   }
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, savTipOff: !!state.savTipOff, limPer: state.limPer, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
+      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, limitsW: state.limitsW || {}, limCurW: state.limCurW || {}, savTipOff: !!state.savTipOff, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
       window.__saveFail = 0;
     } catch (e) {
       if (!window.__saveFail && window.__toast) window.__toast("No se pudo guardar en este teléfono (puede estar sin espacio). Guarda una copia en Archivos desde Ajustes.");
@@ -7313,46 +7316,56 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   // Los límites en % de ingresos ya no existen: los que había se pasan una vez a montos
   function limMigrate() {
     if (state.limMode !== "pct" && !state.limPct) return;
-    var p = state.limPct || {}, inc = limIncome(), sem = state.limPer === "sem";
+    var p = state.limPct || {}, inc = limIncome(), sem = !!state.limPctW;
     if (state.limMode === "pct") {
-      state.limits = {}; state.limCur = {};
+      var LL = {}, LC = {};
       Object.keys(p).forEach(function (c) {
         if (!(p[c] > 0) || !(inc > 0.004)) return;
         var m = inc * p[c] / 100, v = sem ? m * 7 / limDim() : m, u = conv(v, state.disp, "USD");
         if (u === null || !(u > 0)) return;
-        state.limits[c] = u; state.limCur[c] = { v: Math.round(v * 100) / 100, cur: state.disp };
+        LL[c] = u; LC[c] = { v: Math.round(v * 100) / 100, cur: state.disp };
       });
+      if (sem) { state.limitsW = LL; state.limCurW = LC; } else { state.limits = LL; state.limCur = LC; }
     }
-    delete state.limPct; delete state.limMode;
+    delete state.limPct; delete state.limMode; delete state.limPctW;
     save();
   }
-  function limHas(c) { return !!(state.limits && state.limits[c] > 0); }
-  function limCats() { var o = state.limits || {}; return Object.keys(o).filter(function (c) { return o[c] > 0; }); }
-  function catLimit(c) {
-    var l = state.limits && state.limits[c]; if (!(l > 0)) return null;
-    var v = conv(l, "USD", state.disp); if (v === null) return null;
-    return state.limPer === "sem" ? v * limDim() / 7 : v; // semanal: lo que pusiste por semana, llevado al mes
+  /* Cada categoría puede tener un límite mensual (state.limits) y otro semanal (state.limitsW), por separado.
+     Se guardan en USD; limCur/limCurW recuerdan el monto tal como se escribió */
+  function limMap(per) { return per === "sem" ? (state.limitsW || (state.limitsW = {})) : (state.limits || (state.limits = {})); }
+  function limCurMap(per) { return per === "sem" ? (state.limCurW || (state.limCurW = {})) : (state.limCur || (state.limCur = {})); }
+  function limHas(c) { return !!((state.limits && state.limits[c] > 0) || (state.limitsW && state.limitsW[c] > 0)); }
+  function limCats() { var o = {}; [state.limits || {}, state.limitsW || {}].forEach(function (m) { Object.keys(m).forEach(function (c) { if (m[c] > 0) o[c] = 1; }); }); return Object.keys(o); }
+  // Monto del límite en la moneda que se está viendo (el escrito si fue en esa moneda)
+  function limAmt(c, per, D) {
+    D = D || state.disp;
+    var l = limMap(per)[c]; if (!(l > 0)) return null;
+    var lc = limCurMap(per)[c]; if (lc && lc.cur === D) return lc.v;
+    return conv(l, "USD", D);
   }
+  function catLimit(c) { return limAmt(c, "mes"); }
+  function catLimitW(c) { return limAmt(c, "sem"); }
   function limDim() { return new Date(Number(state.month.slice(0, 4)), Number(state.month.slice(5, 7)), 0).getDate(); }
   // Día del mes que se está viendo hasta el que se cuenta (hoy, o el último día si es otro mes)
   function limDay() { var t = today(); return t.slice(0, 7) === state.month ? Number(t.slice(8, 10)) : state.month < t.slice(0, 7) ? limDim() : 0; }
   // Cómo va un límite: reparte el presupuesto del mes a lo largo de los días y suma lo ya gastado
   function limInfo(c, M) {
-    var D = state.disp, dim = limDim(), day = Math.max(1, limDay()), m = state.month, by = { before: 0, week: 0, month: 0 };
-    var w = limWeek(), a = w.a.slice(0, 7) < m ? m + "-01" : w.a, b = w.b.slice(0, 7) > m ? m + "-" + pad2(dim) : w.b;
+    var D = state.disp, dim = limDim(), day = Math.max(1, limDay()), m = state.month, spent = 0;
     state.items.forEach(function (it) {
       if (it.tipo !== "gasto" || it.cat !== c || !it.fecha || it.fecha.slice(0, 7) !== m) return;
-      var v = conv(it.monto, it.moneda, D); if (v === null) return;
-      by.month += v;
-      if (it.fecha < a) by.before += v; else if (it.fecha <= b) by.week += v;
+      var v = conv(it.monto, it.moneda, D); if (v !== null) spent += v;
     });
-    if (state.limPer === "sem") {
-      var da = Number(a.slice(8, 10)), db = Number(b.slice(8, 10)), left = dim - da + 1, span = db - da + 1;
-      var allow = Math.max(0, M - by.before) * span / left;
-      var pace = allow * Math.min(span, Math.max(1, day - da + 1)) / span;
-      return { sem: true, lim: allow, spent: by.week, pace: pace, month: by.month, M: M, before: by.before };
-    }
-    return { sem: false, lim: M, spent: by.month, pace: M * Math.min(day, dim) / dim, month: by.month, M: M, daysLeft: Math.max(1, dim - day + 1) };
+    return { sem: false, lim: M, spent: spent, pace: M * Math.min(day, dim) / dim, month: spent, M: M, daysLeft: Math.max(1, dim - day + 1) };
+  }
+  // Límite semanal: lo gastado de lunes a domingo en la semana que se está viendo
+  function limInfoW(c, Wk) {
+    var D = state.disp, w = limWeek(), spent = 0;
+    state.items.forEach(function (it) {
+      if (it.tipo !== "gasto" || it.cat !== c || !it.fecha || it.fecha < w.a || it.fecha > w.b) return;
+      var v = conv(it.monto, it.moneda, D); if (v !== null) spent += v;
+    });
+    var t = today(), left = t >= w.a && t <= w.b ? Math.round((new Date(w.b + "T12:00:00") - new Date(t + "T12:00:00")) / 864e5) + 1 : 1;
+    return { sem: true, lim: Wk, spent: spent, pace: 0, daysLeft: Math.max(1, left) };
   }
   // Semana (lunes a domingo) del mes que se está viendo: la actual o la última del mes
   function limWeek() {
@@ -7382,14 +7395,22 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var isOut = tipo === "gasto", m = state.month, mName = MESES[Number(m.slice(5, 7)) - 1], K = cvCats(tipo);
     var h = '<section class="cv-sec ' + (isOut ? "out" : "in") + '">';
     if (!K.all.length) return h + '<p class="cv-empty">' + (isOut ? "Aún no hay gastos en " + mName + "." : "Aún no hay ingresos en " + mName + ".") + "</p></section>";
-    var sig = tipo + "|" + m + "|" + state.disp + "|" + K.all.map(function (c) { return c + ":" + (K.cur.by[c] || 0).toFixed(2) + ":" + (isOut ? (catLimit(c) || 0).toFixed(2) : ""); }).join(",") + "|" + state.limPer;
+    var sig = tipo + "|" + m + "|" + state.disp + "|" + K.all.map(function (c) { return c + ":" + (K.cur.by[c] || 0).toFixed(2) + ":" + (isOut ? (catLimit(c) || 0).toFixed(2) + "/" + (catLimitW(c) || 0).toFixed(2) : ""); }).join(",");
     return h + '<div class="cvf" id="cvf" data-sig="' + esc(sig) + '"></div><div class="cvcard" id="cvcard"></div></section>';
   }
   var CVF = { obs: null, ro: null, pend: false, lastTab: "" };
+  // Estado de cada límite de la categoría; el que se muestra en el círculo es el más apretado
+  function limStat(L) { var over = L.spent > L.lim + 0.004, fast = !L.sem && !over && L.spent > L.pace * 1.1 + 0.5; return over ? "over" : fast ? "fast" : "ok"; }
+  function cvStatuses(c) {
+    var out = [], M = catLimit(c), Wk = catLimitW(c), L;
+    if (Wk) { L = limInfoW(c, Wk); out.push({ lim: Wk, L: L, st: limStat(L) }); }
+    if (M) { L = limInfo(c, M); out.push({ lim: M, L: L, st: limStat(L) }); }
+    return out;
+  }
   function cvStatus(c) {
-    var lim = catLimit(c); if (!lim) return { lim: 0, st: "" };
-    var L = limInfo(c, lim), over = L.spent > L.lim + 0.004, fast = !L.sem && !over && L.spent > L.pace * 1.1 + 0.5;
-    return { lim: lim, L: L, st: over ? "over" : fast ? "fast" : "ok" };
+    var A = cvStatuses(c); if (!A.length) return { lim: 0, st: "" };
+    var rk = { over: 2, fast: 1, ok: 0 };
+    return A.reduce(function (b, x) { return rk[x.st] > rk[b.st] || (rk[x.st] === rk[b.st] && x.L.spent / x.L.lim > b.L.spent / b.L.lim) ? x : b; });
   }
   function cvPack(items, W, H) {
     var P = items.map(function (it, i) { var a = i * 2.4, d = i ? 40 + i * 14 : 0; return { x: W / 2 + Math.cos(a) * d, y: H / 2 + Math.sin(a) * d, r: it.r, it: it }; });
@@ -7477,13 +7498,13 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var pmN = MESES[Number(pm.slice(5, 7)) - 1], col = isOut ? colorFor(c) : colorForIn(c), day = limDay(), same = 0;
     state.items.forEach(function (it) { if (it.tipo !== tipo || it.cat !== c || !it.fecha || it.fecha.slice(0, 7) !== pm || Number(it.fecha.slice(8, 10)) > day) return; var x = conv(it.monto, it.moneda, D); if (x !== null) same += x; });
     var S = isOut ? cvStatus(c) : { lim: 0 }, h = '<div class="cd-h" style="--c:' + col + '"><span class="di">' + catSvg(c) + '</span><div><b>' + esc(c) + '</b><small>' + cvPctS(v, cur.tot) + ' del mes</small></div><button type="button" class="cv-x" data-cv-close aria-label="Volver al total">✕</button></div><b class="cd-v fit">' + money(v, D) + "</b>";
-    if (S.lim) {
+    if (isOut) cvStatuses(c).forEach(function (S) {
       var L = S.L, w = L.lim > 0 ? Math.min(100, L.spent / L.lim * 100) : 100, pk = L.lim > 0 ? Math.min(100, L.pace / L.lim * 100) : 0, txt;
       if (L.sem) txt = S.st === "over" ? "Te pasaste <b>" + money(L.spent - L.lim, D) + "</b> esta semana." : "Te quedan <b>" + money(L.lim - L.spent, D) + "</b> esta semana.";
       else if (S.st === "over") txt = "Te pasaste <b>" + money(L.spent - L.lim, D) + "</b> este mes.";
       else txt = "Te quedan <b>" + money(L.lim - L.spent, D) + "</b>, unos <b>" + money((L.lim - L.spent) / L.daysLeft, D) + "</b> por día. " + (S.st === "fast" ? "Vas más rápido de lo previsto." : "Vas bien para esta fecha.");
       h += '<div class="cd-lim st-' + S.st + '" style="--c:' + col + '"><div class="t"><span>Límite ' + (L.sem ? "de la semana" : "del mes") + '</span><b>' + money(L.lim, D) + '</b></div><div class="cd-bar"><i style="width:0%" data-w="' + w.toFixed(1) + '"></i>' + (L.sem ? "" : '<em style="left:' + pk.toFixed(1) + '%"></em>') + "</div><p>" + txt + "</p></div>";
-    }
+    });
     var dq = same > 0.004 ? Math.round((v - same) / same * 100) : null, good = dq !== null && (isOut ? dq <= 0 : dq >= 0);
     h += '<div class="cd-mini"><div><span>' + pmN.charAt(0).toUpperCase() + pmN.slice(1) + ' completo</span><b>' + money(prv, D) + '</b></div><div><span>A esta altura de ' + pmN.toLowerCase() + '</span><b>' + money(same, D) + (dq === null ? "" : ' <small class="' + (good ? "g" : "b") + '">' + (dq === 0 ? "= igual" : (dq < 0 ? "▼ " : "▲ ") + Math.abs(dq) + " %") + "</small>") + "</b></div></div>";
     h += '<div class="cd-btns' + (isOut ? "" : " one") + '">' + (isOut ? '<button type="button" class="secondary" data-cvd-lim="' + esc(c) + '">' + (S.lim ? "Cambiar límite" : "Poner un límite") + "</button>" : "") + '<button type="button" class="primary" data-cvd-mov="' + esc(c) + '">Ver movimientos</button></div>';
@@ -7513,7 +7534,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       clearTimeout(el._ht); el._ht = setTimeout(function () { el.style.height = ""; }, 830);
     }
     el.classList.remove("cc-in"); void el.offsetWidth; el.classList.add("cc-in");
-    var bi = el.querySelector(".cd-bar i[data-w]"); if (bi) setTimeout(function () { bi.style.width = bi.getAttribute("data-w") + "%"; }, 60);
+    var bis = el.querySelectorAll(".cd-bar i[data-w]"); if (bis.length) setTimeout(function () { Array.prototype.forEach.call(bis, function (bi) { bi.style.width = bi.getAttribute("data-w") + "%"; }); }, 60);
     scheduleFit();
   }
   // Al elegir un círculo de «Tus gastos», su anillo da una vuelta, como en el orbe de Cuentas
@@ -9463,7 +9484,6 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         var cc = cvCur(), x = conv(v, cc.a, cc.b);
         return x === null ? "—" : money(x, cc.b, cc.b === "VES" ? 0 : 2);
       }
-      function limLeftWeek() { try { var w = limWeek(), e = w.b.slice(0, 7) > state.month ? state.month + "-" + pad2(limDim()) : w.b; return Math.max(1, Math.round((new Date(e + "T12:00:00") - new Date(today() + "T12:00:00")) / 864e5) + 1); } catch (x) { return 1; } }
       function limTop() { var best = null; limCats().forEach(function (c) { var S = cvStatus(c); if (!S.lim) return; var r = S.L.spent / S.L.lim; if (!best || r > best.r) best = { c: c, S: S, r: r }; }); return best; }
       // Cada widget: nombre, tipo de gráfico, si está disponible, cómo se dibuja y qué abre
       var W = {
@@ -9497,7 +9517,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
           go: function () { showHist(); } },
         limite: { n: "Un límite", t: "Barra con ritmo", ic: "gauge", html: function () {
           var b = limTop(); if (!b) return head("gauge", "Límite") + '<div class="w-empty">Aún no tienes límites. Toca una categoría en Tus gastos para ponerle uno.</div>';
-          var L = b.S.L, st = b.S.st, left = L.sem ? limLeftWeek() : (L.daysLeft || 1), p = Math.min(1, L.spent / L.lim), pace = Math.min(1, (L.pace || 0) / L.lim), col = st === "over" ? "var(--out)" : st === "fast" ? "var(--amber, #d98a00)" : colorFor(b.c);
+          var L = b.S.L, st = b.S.st, left = L.daysLeft || 1, p = Math.min(1, L.spent / L.lim), pace = Math.min(1, (L.pace || 0) / L.lim), col = st === "over" ? "var(--out)" : st === "fast" ? "var(--amber, #d98a00)" : colorFor(b.c);
           return head("gauge", "Límite · " + b.c) + '<div class="w-row"><div class="w-grow"><div class="w-big sm">' + m(L.spent) + " <small>de " + m(L.lim) + "</small></div></div>" + (st === "over" ? '<span class="w-pill hot">Te pasaste</span>' : st === "fast" ? '<span class="w-pill warn">Vas rápido</span>' : '<span class="w-pill ok">Vas bien</span>') +
             '</div><div class="w-lim"><b style="width:' + (p * 100).toFixed(1) + "%;background:" + col + '"></b>' + (L.sem ? "" : '<i style="left:' + (pace * 100).toFixed(1) + '%"></i>') + "</div>" +
             (L.spent <= L.lim ? '<div class="w-two"><div><span>Te quedan</span><b>' + m(L.lim - L.spent) + "</b></div><div><span>Por día</span><b>" + m((L.lim - L.spent) / left) + "</b><small>" + (left === 1 ? "solo hoy" : "durante " + left + " días") + "</small></div></div>"
@@ -11016,18 +11036,18 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     function openCvd(c) {
       cvdCat = c;
       var D = state.disp, m = state.month, cur = cvData(m, "gasto"), v = cur.by[c] || 0, pm = prevMonth(m), prv = cvData(pm, "gasto").by[c] || 0;
-      var pmN = MESES[Number(pm.slice(5, 7)) - 1], mN = MESES[Number(m.slice(5, 7)) - 1].toLowerCase(), lim = catLimit(c), col = colorFor(c);
+      var pmN = MESES[Number(pm.slice(5, 7)) - 1], mN = MESES[Number(m.slice(5, 7)) - 1].toLowerCase(), lim = limHas(c), col = colorFor(c);
       var day = limDay(), same = 0;
       state.items.forEach(function (it) { if (it.tipo !== "gasto" || it.cat !== c || !it.fecha || it.fecha.slice(0, 7) !== pm || Number(it.fecha.slice(8, 10)) > day) return; var x = conv(it.monto, it.moneda, D); if (x !== null) same += x; });
       var h = '<div class="cvd" style="--c:' + col + '"><div class="cvd-head"><span class="cv-dot">' + catSvg(c) + '</span><b>' + money(v, D) + '</b><span>gastado en ' + mN + (lim || !(cur.tot > 0) ? "" : " · " + Math.max(1, Math.round(v / cur.tot * 100)) + " % del total") + "</span></div>";
-      if (lim) {
-        var L = limInfo(c, lim), over = L.spent > L.lim + 0.004, fast = !L.sem && !over && L.spent > L.pace * 1.1 + 0.5;
+      cvStatuses(c).forEach(function (S) {
+        var L = S.L, over = S.st === "over", fast = S.st === "fast";
         var w = L.lim > 0 ? Math.min(100, L.spent / L.lim * 100) : 100, pk = L.lim > 0 ? Math.min(100, L.pace / L.lim * 100) : 0, txt;
-        if (L.sem) txt = over ? "Te pasaste <b>" + money(L.spent - L.lim, D) + "</b> esta semana." : "Te quedan <b>" + money(L.lim - L.spent, D) + "</b> esta semana. En el mes llevas " + money(L.month, D) + " de " + money(L.M, D) + ".";
+        if (L.sem) txt = over ? "Te pasaste <b>" + money(L.spent - L.lim, D) + "</b> esta semana." : "Te quedan <b>" + money(L.lim - L.spent, D) + "</b> esta semana.";
         else if (over) txt = "Te pasaste <b>" + money(L.spent - L.lim, D) + "</b> este mes.";
         else txt = "Te quedan <b>" + money(L.lim - L.spent, D) + "</b>, unos <b>" + money((L.lim - L.spent) / L.daysLeft, D) + "</b> por día. " + (fast ? "Vas más rápido de lo previsto para hoy." : "Vas bien para esta fecha.");
         h += '<div class="cvd-card' + (over ? " over" : fast ? " fast" : "") + '"><div class="cvd-t"><span>Límite ' + (L.sem ? "de la semana" : "del mes") + '</span><b>' + money(L.lim, D, cvdDec(L.lim)) + '</b></div><div class="cvd-bar"><i style="width:' + w.toFixed(1) + '%"></i>' + (L.sem ? "" : '<em style="left:' + pk.toFixed(1) + '%"></em>') + "</div><small>" + txt + (L.sem ? "" : " La raya marca lo previsto para hoy.") + "</small></div>";
-      }
+      });
       var dq = same > 0.004 ? Math.round((v - same) / same * 100) : null;
       h += '<div class="cvd-cmp"><div><span>' + pmN.charAt(0).toUpperCase() + pmN.slice(1) + " completo</span><b>" + money(prv, D) + "</b></div>" +
         '<div><span>A esta altura de ' + pmN.toLowerCase() + "</span><b>" + money(same, D) + "</b>" + (dq === null ? "" : '<em class="' + (dq <= 0 ? "g" : "b") + '">' + (dq === 0 ? "= igual" : (dq < 0 ? "▼ " : "▲ ") + Math.abs(dq) + " %") + "</em>") + "</div></div>";
@@ -11046,21 +11066,29 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var cvlPer = "mes";
     function niceUp(x) { var st = x < 50 ? 5 : x < 200 ? 10 : x < 1000 ? 50 : x < 10000 ? 100 : x < 100000 ? 1000 : 10000; return Math.ceil(x / st) * st; }
     function openCvl(c) {
-      var D = state.disp, cur = { USD: "$", VES: LOC.sym, EUR: "€" }[D] || D, lv = state.limits && state.limits[c], lc = state.limCur && state.limCur[c];
-      var l = lv > 0 ? (lc && lc.cur === D ? lc.v : conv(lv, "USD", D)) : null;
-      cvlPer = state.limPer === "sem" ? "sem" : "mes";
+      var D = state.disp, cur = { USD: "$", VES: LOC.sym, EUR: "€" }[D] || D;
+      // Se abre en el periodo que ya tiene límite (mensual si tiene los dos o ninguno)
+      cvlPer = !catLimit(c) && catLimitW(c) ? "sem" : "mes";
       $("h-cvl").textContent = "Límite para " + c; $("cvl-amt-l").textContent = "Monto (" + cur + ")";
+      cvlFill(); $("cvl-sheet").hidden = false;
+    }
+    // Monto, sugerencias y botón «Quitar» del periodo elegido: el mensual y el semanal son independientes
+    function cvlFill() {
+      var c = cvdCat, D = state.disp, sem = cvlPer === "sem", l = limAmt(c, cvlPer, D);
       $("cvl-amt").value = l ? moneyIn(l) : ""; $("cvl-err").textContent = "";
       $("cvl-del").hidden = !l;
-      var prv = cvData(prevMonth(state.month), "gasto").by[c] || 0, base = prv > 0.004 ? prv : (cvData(state.month, "gasto").by[c] || 0);
-      var sug = base > 0.004 ? [niceUp(base * 0.9), niceUp(base), niceUp(base * 1.25)].filter(function (x, i, a) { return x > 0 && a.indexOf(x) === i; }) : [];
+      var pm = prevMonth(state.month), prv = cvData(pm, "gasto").by[c] || 0, base = prv > 0.004 ? prv : (cvData(state.month, "gasto").by[c] || 0);
+      var dimP = new Date(Number(pm.slice(0, 4)), Number(pm.slice(5, 7)), 0).getDate(), bw = sem ? base * 7 / dimP : base;
+      var sug = bw > 0.004 ? [niceUp(bw * 0.9), niceUp(bw), niceUp(bw * 1.25)].filter(function (x, i, a) { return x > 0 && a.indexOf(x) === i; }) : [];
       $("cvl-chips").innerHTML = sug.map(function (x) { return '<button type="button" data-cvl-v="' + x + '">' + money(x, D, 0) + "</button>"; }).join("");
-      $("cvl-hint").textContent = prv > 0.004 ? "En " + MESES[Number(prevMonth(state.month).slice(5, 7)) - 1].toLowerCase() + " gastaste " + money(prv, D) + " en " + c + "." : "";
-      cvlDraw(); $("cvl-sheet").hidden = false;
+      var pmN = MESES[Number(pm.slice(5, 7)) - 1].toLowerCase();
+      $("cvl-hint").textContent = prv > 0.004 ? (sem ? "En " + pmN + " gastaste unos " + money(prv * 7 / dimP, D) + " por semana en " + c + "." : "En " + pmN + " gastaste " + money(prv, D) + " en " + c + ".") : "";
+      cvlDraw();
     }
     function cvlDraw() {
       setPressed("[data-cvl-per]", "data-cvl-per", cvlPer);
-      $("cvl-per-note").textContent = (cvlPer === "sem" ? "Por semana. " : "Por mes. ") + "Cambia para todos tus límites.";
+      var oth = cvlPer === "sem" ? catLimit(cvdCat) : catLimitW(cvdCat), D = state.disp;
+      $("cvl-per-note").textContent = (cvlPer === "sem" ? "Por semana." : "Por mes.") + (oth ? " " + (cvlPer === "sem" ? "Límite mensual: " : "Límite semanal: ") + money(oth, D, cvdDec(oth)) + "." : "");
       var v = amtVal($("cvl-amt").value);
       Array.prototype.forEach.call($("cvl-chips").children, function (b) { b.classList.toggle("on", Math.abs(Number(b.getAttribute("data-cvl-v")) - v) < 0.005); });
     }
@@ -11068,7 +11096,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     $("cvl-close").addEventListener("click", closeCvl);
     $("cvl-sheet").addEventListener("click", function (e) {
       if (e.target === $("cvl-sheet")) { closeCvl(); return; }
-      var pb = e.target.closest("[data-cvl-per]"); if (pb) { cvlPer = pb.getAttribute("data-cvl-per"); cvlDraw(); return; }
+      var pb = e.target.closest("[data-cvl-per]"); if (pb) { var np = pb.getAttribute("data-cvl-per"); if (np !== cvlPer) { cvlPer = np; cvlFill(); } return; }
       var cb = e.target.closest("[data-cvl-v]"); if (cb) { $("cvl-amt").value = moneyIn(Number(cb.getAttribute("data-cvl-v"))); cvlDraw(); return; }
     });
     $("cvl-amt").addEventListener("input", cvlDraw);
@@ -11078,13 +11106,12 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var c = cvdCat, D = state.disp, v = amtVal($("cvl-amt").value);
       if (!(v > 0)) { $("cvl-err").textContent = "Escribe un monto mayor que cero."; return; }
       var u = conv(v, D, "USD"); if (u === null) { $("cvl-err").textContent = "Falta la tasa del día para convertir este monto."; return; }
-      state.limits = state.limits || {}; state.limCur = state.limCur || {};
-      state.limits[c] = u; state.limCur[c] = { v: v, cur: D }; state.limPer = cvlPer;
-      save(); render(); closeCvl(); if (!$("cvd-sheet").hidden) openCvd(c); showToast("Límite guardado.");
+      limMap(cvlPer)[c] = u; limCurMap(cvlPer)[c] = { v: v, cur: D };
+      save(); render(); closeCvl(); if (!$("cvd-sheet").hidden) openCvd(c); showToast(cvlPer === "sem" ? "Límite semanal guardado." : "Límite mensual guardado.");
     });
     $("cvl-del").addEventListener("click", function () {
-      var c = cvdCat; if (state.limits) delete state.limits[c]; if (state.limCur) delete state.limCur[c];
-      save(); render(); closeCvl(); if (!$("cvd-sheet").hidden) openCvd(c); showToast("Límite quitado.");
+      var c = cvdCat; delete limMap(cvlPer)[c]; delete limCurMap(cvlPer)[c];
+      save(); render(); closeCvl(); if (!$("cvd-sheet").hidden) openCvd(c); showToast(cvlPer === "sem" ? "Límite semanal quitado." : "Límite mensual quitado.");
     });
     /* ---------- Asistente financiero (IA) ---------- */
     var AI_KINDS = { warn: "Atención", tip: "Consejo", good: "Bien hecho", info: "Dato" };
@@ -11647,25 +11674,21 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     function closeGs() { $("gs-sheet").hidden = true; }
     var limDraft = null;
     function limRead() {
-      document.querySelectorAll("#lim-list [data-lim]").forEach(function (inp) { limDraft.monto[inp.getAttribute("data-lim")] = inp.value; });
+      document.querySelectorAll("#lim-list [data-lim]").forEach(function (inp) { limDraft.monto[limDraft.per][inp.getAttribute("data-lim")] = inp.value; });
     }
     function limDraw() {
       var D = state.disp, cur = { USD: "$", VES: LOC.sym, EUR: "€" }[D] || D, sem = limDraft.per === "sem";
       document.querySelectorAll("#lim-sheet [data-lper]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lper") === limDraft.per)); });
-      $("lim-hint").textContent = "Cuánto quieres gastar como máximo " + (sem ? "cada semana" : "al mes") + ", en " + (D === "VES" ? LOC.name : D === "EUR" ? "euros" : "dólares") + ". " + (sem ? "Si una semana gastas más, las siguientes se ajustan solas para no pasarte del mes." : "Se reparte a lo largo del mes para que veas si vas a buen ritmo.");
+      $("lim-hint").textContent = "Cuánto quieres gastar como máximo " + (sem ? "cada semana" : "al mes") + ", en " + (D === "VES" ? LOC.name : D === "EUR" ? "euros" : "dólares") + ". " + (sem ? "Cuenta de lunes a domingo, aparte del límite mensual." : "Se reparte a lo largo del mes para que veas si vas a buen ritmo.");
       $("lim-list").innerHTML = CATS.gasto.map(function (c, i) {
-        var v = limDraft.monto[c] || "";
+        var v = limDraft.monto[limDraft.per][c] || "";
         return '<li><span class="cv-dot" style="--c:' + colorFor(c) + '">' + catSvg(c) + '</span><label for="lim-' + i + '">' + esc(c) + '</label><span class="lim-cur">' + cur + '</span><input type="text" inputmode="decimal" id="lim-' + i + '" data-lim="' + esc(c) + '" placeholder="Sin límite" value="' + esc(v) + '" autocomplete="off"></li>';
       }).join("");
     }
     function openLim() {
-      var D = state.disp, mo = {};
-      CATS.gasto.forEach(function (c) {
-        var lv = state.limits && state.limits[c], lc = state.limCur && state.limCur[c];
-        var l = lv > 0 ? (lc && lc.cur === D ? lc.v : conv(lv, "USD", D)) : null;
-        if (l) mo[c] = moneyIn(l);
-      });
-      limDraft = { per: state.limPer === "sem" ? "sem" : "mes", monto: mo };
+      var D = state.disp, mo = { mes: {}, sem: {} };
+      ["mes", "sem"].forEach(function (per) { CATS.gasto.forEach(function (c) { var l = limAmt(c, per, D); if (l) mo[per][c] = moneyIn(l); }); });
+      limDraft = { per: limDraft && limDraft.per === "sem" ? "sem" : "mes", monto: mo };
       limDraw();
       $("lim-sheet").hidden = false;
     }
@@ -11680,20 +11703,25 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     $("lim-sheet").addEventListener("click", function (e) { if (e.target === $("lim-sheet")) closeLim(); });
     $("lim-save").addEventListener("click", function () {
       limRead();
-      var out = {}, oc = {}, D = state.disp, old = state.limits || {}, oldC = state.limCur || {};
-      Object.keys(limDraft.monto).forEach(function (c) {
-        var raw = String(limDraft.monto[c] || "").trim();
-        if (!raw) return;
-        var v = amtVal(raw);
-        if (!(v > 0)) { if (old[c] > 0) { out[c] = old[c]; if (oldC[c]) oc[c] = oldC[c]; } return; }
-        var u = conv(v, D, "USD");
-        if (u === null) { if (old[c] > 0) { out[c] = old[c]; if (oldC[c]) oc[c] = oldC[c]; } return; }
-        out[c] = u; oc[c] = { v: v, cur: D };
+      var D = state.disp, n = 0;
+      ["mes", "sem"].forEach(function (per) {
+        var out = {}, oc = {}, old = limMap(per), oldC = limCurMap(per), mo = limDraft.monto[per];
+        Object.keys(mo).forEach(function (c) {
+          var raw = String(mo[c] || "").trim();
+          if (!raw) return;
+          var v = amtVal(raw), keep = function () { if (old[c] > 0) { out[c] = old[c]; if (oldC[c]) oc[c] = oldC[c]; } };
+          if (!(v > 0)) { keep(); return; }
+          var u = conv(v, D, "USD");
+          if (u === null) { keep(); return; }
+          var l = limAmt(c, per, D);
+          if (l && Math.abs(l - v) < 0.005) { keep(); return; }   // sin cambios: se conserva tal cual
+          out[c] = u; oc[c] = { v: v, cur: D };
+        });
+        if (per === "sem") { state.limitsW = out; state.limCurW = oc; } else { state.limits = out; state.limCur = oc; }
+        n += Object.keys(out).length;
       });
-      state.limits = out; state.limCur = oc; state.limPer = limDraft.per;
       save(); render(); closeLim();
-      var n = Object.keys(out).length;
-      showToast(n ? "Límites " + (limDraft.per === "sem" ? "semanales" : "mensuales") + " guardados." : "Sin límites.");
+      showToast(n ? "Límites guardados." : "Sin límites.");
     });
     $("goal-sort").addEventListener("click", function () { renderGs(); $("gs-sheet").hidden = false; });
     $("gs-close").addEventListener("click", closeGs);
