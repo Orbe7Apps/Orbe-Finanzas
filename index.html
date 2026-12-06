@@ -3147,6 +3147,14 @@ html.kb-up .sheet-backdrop:not([hidden]):not(#ai-sheet):not(#cloud-sheet) { top:
 @keyframes amtDrop { 0% { transform: scale(1.03); } 50% { transform: scale(.97); opacity: .8; } 100% { transform: none; } }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
 .mv-strip { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 2px 0 16px; }
+/* Escribe o dicta: barra arriba del monto (opción A, 06-12-2026) */
+.qx-strip { margin: 2px 0 10px; }
+.qx-strip[hidden] { display: none; }
+.sheet .mv-strip label.ms.qx { display: flex; width: 100%; margin: 0; justify-content: flex-start; gap: 9px; text-align: left; color: var(--ink); font-size: .88rem; cursor: text; }
+.sheet .qx input#qx { flex: 1; width: auto; min-width: 0; height: 38px; min-height: 0; border: 0 !important; padding: 0; background: transparent !important; border-radius: 0 !important; color: var(--ink); font: inherit; font-size: 16px; font-weight: 550; outline: none; box-shadow: none !important; -webkit-appearance: none; appearance: none; }
+.qx input::placeholder { color: var(--muted); font-weight: 500; opacity: 1; }
+.sheet .qx:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.qx-hint { width: 100%; margin: 6px 0 0; text-align: center; animation: aiUp 0.64s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
 .mv-strip .ms { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 40px; padding: 0 15px 0 11px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.24s ease; animation: aiUp 0.64s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
 .mv-strip .ms:nth-child(2) { animation-delay: .04s; } .mv-strip .ms:nth-child(3) { animation-delay: .08s; }
 .mv-strip .ms:active { transform: scale(.96); }
@@ -5335,6 +5343,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     <div class="seg type-seg" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-type="gasto" aria-pressed="true">Gasto</button>
       <button type="button" data-type="ingreso" aria-pressed="false">Ingreso</button>
+    </div>
+    <div class="mv-strip qx-strip" id="qx-w">
+      <label class="ms qx" for="qx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><input type="text" id="qx" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="140" placeholder="Escribe o dicta: «25 en súper»" aria-label="Escribe o dicta el movimiento"></label>
+      <p class="hint qx-hint" id="qx-hint" role="status" hidden></p>
     </div>
     <div class="amt-card" id="amt-card">
       <label for="monto" id="monto-label">Monto</label>
@@ -8842,6 +8854,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("h-new").textContent = it ? "Editar movimiento" : "Nuevo movimiento";
       $("add").textContent = it ? "Guardar cambios" : "Agregar movimiento";
       document.querySelector(".type-seg").style.display = it ? "none" : "";
+      $("qx-w").hidden = !!it; $("qx").value = ""; $("qx-hint").hidden = true;
       $("err").textContent = "";
       $("ok").textContent = "";
       if (it) {
@@ -8873,6 +8886,178 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
 
     }
     function closeSheet() { state.editId = null; $("sheet").hidden = true; $("fab").focus(); }
+    /* ---------- Escribe o dicta (registro rápido, opción A, 06-12-2026) ----------
+       La persona escribe o dicta con el micrófono del teclado una frase como «Gasté 25 dólares en supermercado».
+       qxParse() la interpreta en el teléfono, sin internet ni IA, y qxApply() llena la hoja de Nuevo movimiento.
+       Nunca guarda nada: la persona revisa y toca «Agregar movimiento». Lo que no entiende, no lo inventa. */
+    var QX_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "setiembre", "octubre", "noviembre", "diciembre"];
+    var QX_DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+    var QX_CAT = {
+      gasto: [
+        ["Suscripciones", "netflix|spotify|disney|hbo|max|prime video|youtube premium|icloud|suscripcion|chatgpt|apple music|apple tv|crunchyroll|paramount"],
+        ["Restaurantes", "restaurante|restaurant|almuerzo|almorce|cena|cene|desayuno|desayune|cafe|cafeteria|pizza|hamburguesa|sushi|arepa|empanadas|tacos|comida rapida|mcdonalds|starbucks|burger king|kfc|delivery|pedidosya|rappi|uber eats|doordash|bar|tragos|cerveza|cervezas"],
+        ["Alimentación", "super|supermercado|mercado|mercadito|abasto|bodega|panaderia|carniceria|charcuteria|verduras|frutas|viveres|comida|walmart|costco|kroger|publix|aldi|target|sams|mercadona|lider|exito|jumbo"],
+        ["Transporte", "gasolina|nafta|combustible|taxi|uber|didi|cabify|lyft|indrive|metro|bus|autobus|camioneta|pasaje|peaje|estacionamiento|parking|mecanico|cauchos|llantas|aceite del carro"],
+        ["Vivienda", "alquiler|renta|arriendo|hipoteca|condominio|mantenimiento del edificio"],
+        ["Servicios", "luz|electricidad|corpoelec|agua|internet|telefono|celular|wifi|cable|cantv|movistar|digitel|claro|tigo|entel|att|verizon|t mobile|gas domestico|bombona"],
+        ["Salud", "farmacia|medicina|medicinas|medico|doctor|consulta|clinica|hospital|dentista|odontologo|laboratorio|examenes|seguro medico|lentes"],
+        ["Cuidado personal", "peluqueria|barberia|corte de pelo|unas|manicure|pedicure|spa|maquillaje|gimnasio|gym|perfume|cosmeticos"],
+        ["Ropa", "ropa|zapatos|camisa|franela|pantalon|vestido|zapatillas|tenis|zara|shein"],
+        ["Educación", "colegio|universidad|curso|cursos|libro|libros|matricula|escuela|clases|mensualidad del colegio|utiles"],
+        ["Ocio", "cine|concierto|videojuego|juego|fiesta|salida|teatro|entradas|parque|playa|bowling"],
+        ["Viajes", "viaje|hotel|vuelo|boleto de avion|airbnb|aerolinea|posada|hospedaje"],
+        ["Tecnología", "computadora|laptop|tablet|audifonos|cargador|teclado|mouse|telefono nuevo|celular nuevo"],
+        ["Mascotas", "perro|perrito|gato|gatito|veterinario|veterinaria|mascota|perrarina|gatarina|croquetas"],
+        ["Regalos", "regalo|regalos|cumpleanos"],
+        ["Hogar", "limpieza|detergente|jabon|cloro|muebles|ferreteria|home depot|ikea|hogar|electrodomestico|bombillo"],
+        ["Deudas", "tarjeta de credito|deuda|prestamo|cuota"],
+        ["Impuestos", "impuesto|impuestos|seniat|irs|taxes"],
+        ["Comisiones bancarias", "comision|comisiones"]
+      ],
+      ingreso: [
+        ["Sueldo", "sueldo|salario|quincena|nomina|pago del trabajo|me pagaron en el trabajo"],
+        ["Freelance", "freelance|cliente|proyecto|honorarios|trabajo extra"],
+        ["Ventas", "venta|ventas|vendi"],
+        ["Remesas", "remesa|remesas"],
+        ["Reembolsos", "reembolso|devolucion|me devolvieron"],
+        ["Regalos recibidos", "regalo|regalaron|me regalo"],
+        ["Inversiones", "dividendo|dividendos|intereses|inversion|rendimiento"]
+      ]
+    };
+    var QX_IN = /\b(cobre|cobro|recibi|me pagaron|me depositaron|me transfirieron|me enviaron|me mandaron|me llego|ingreso|ingresaron|gane|entro|entraron|vendi|me devolvieron|me regalaron)\b/;
+    var QX_OUT = /\b(gaste|pague|compre|gasto|pago|invite|consumi|me cobraron)\b/;
+    var QX_VERBS = ["gaste", "pague", "compre", "gasto", "pago", "invite", "consumi", "cobre", "cobro", "recibi", "ingreso", "ingresaron", "gane", "entro", "entraron", "vendi", "hoy", "ayer", "anteayer", "antier"];
+    var QX_PRE = ["me", "pagaron", "depositaron", "transfirieron", "enviaron", "mandaron", "llego", "cobraron", "devolvieron", "regalaron"];
+    var QX_STOP = ["en", "de", "del", "para", "por", "el", "la", "los", "las", "un", "una", "unos", "unas", "al", "a", "con", "y", "mi", "mis", "que", "lo", "se"];
+    function qxNorm(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w$€.,\s-]/g, " "); }
+    function qxIso(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+    // Moneda por palabras. «VES» es la clave interna de la moneda local del país elegido.
+    function qxCur(w, next) {
+      if (/^(dolar|dolares|usd|verdes)$/.test(w)) return "USD";
+      if (/^(euro|euros|eur|€)$/.test(w)) return "EUR";
+      if (/^(usdt|tether)$/.test(w)) return "USDT";
+      if (!LOC.none) {
+        var loc = qxNorm(LOC.name).split(/\s+/)[0];
+        if (w === loc || w === loc.replace(/s$/, "") || w === LOC.code.toLowerCase() || (LOC.id === "VE" && /^(bs|bs\.|bolivar|bolivares|bolos)$/.test(w))) return "VES";
+      }
+      return "";
+    }
+    // Un monto escrito: «25», «25,50», «25.50», «1.200», «1,200.50», «$25», «25$», «25k», «25 mil»
+    function qxNum(tok) {
+      var s = String(tok).replace(/[.,]+$/, ""), k = 1;
+      if (/^\d+(?:[.,]\d+)?k$/.test(s)) { k = 1000; s = s.slice(0, -1); }
+      var v = null;
+      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) v = Number(s.replace(/[.,]/g, ""));                      // 1.200 · 1,200 · 12.500.000
+      else if (/^\d{1,3}([.,]\d{3})+[.,]\d{1,2}$/.test(s)) { var dp = s.search(/[.,]\d{1,2}$/); v = Number(s.slice(0, dp).replace(/[.,]/g, "") + "." + s.slice(dp + 1)); }   // 1.200,50 · 1,200.50
+      else if (/^\d+[.,]\d{1,2}$/.test(s)) v = Number(s.replace(",", "."));                          // 25,50 · 25.5
+      else if (/^\d+$/.test(s)) v = Number(s);
+      return v !== null && isFinite(v) ? v * k : null;
+    }
+    function qxParse(text, tipo0) {
+      var raw = String(text || "").trim(), n = qxNorm(raw), out = { tipo: tipo0 || "gasto", falta: [] };
+      if (!raw) return out;
+      if (QX_IN.test(n) && !QX_OUT.test(n)) out.tipo = "ingreso"; else if (QX_OUT.test(n)) out.tipo = "gasto";
+      var words = raw.split(/\s+/), nw = words.map(function (w) { return qxNorm(w).trim(); }), used = words.map(function () { return false; });
+      var t0 = new Date(), hoy = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+      // Fecha
+      var fecha = null, i, j;
+      for (i = 0; i < nw.length; i++) {
+        var w = nw[i];
+        if (w === "hoy") { fecha = new Date(hoy); used[i] = true; }
+        else if (w === "ayer") { fecha = new Date(hoy); fecha.setDate(fecha.getDate() - 1); used[i] = true; if (nw[i - 1] === "de" || nw[i - 1] === "desde") used[i - 1] = true; }
+        else if (w === "anteayer" || w === "antier") { fecha = new Date(hoy); fecha.setDate(fecha.getDate() - 2); used[i] = true; }
+        else if (w === "hace" && /^\d+$/.test(nw[i + 1] || "") && /^dias?$/.test(nw[i + 2] || "")) { fecha = new Date(hoy); fecha.setDate(fecha.getDate() - Number(nw[i + 1])); used[i] = used[i + 1] = used[i + 2] = true; }
+        else if (QX_DIAS.indexOf(w) >= 0 && (nw[i - 1] === "el" || nw[i - 1] === "este" || nw[i - 1] === "del")) {
+          fecha = new Date(hoy); var back = (hoy.getDay() - QX_DIAS.indexOf(w) + 7) % 7; fecha.setDate(fecha.getDate() - back); used[i] = used[i - 1] = true;
+          if (nw[i + 1] === "pasado") { if (!back) fecha.setDate(fecha.getDate() - 7); used[i + 1] = true; }
+        }
+        else if (/^\d{1,2}$/.test(w) && nw[i + 1] === "de" && QX_MES.indexOf(nw[i + 2] || "") >= 0) {
+          var mi = QX_MES.indexOf(nw[i + 2]); mi = mi > 8 ? mi - 1 : mi === 9 ? 8 : mi;
+          fecha = new Date(hoy.getFullYear(), mi, Number(w)); if (fecha > hoy) fecha.setFullYear(fecha.getFullYear() - 1);
+          used[i] = used[i + 1] = used[i + 2] = true; if (nw[i - 1] === "el") used[i - 1] = true;
+        }
+        else if ((w === "dia") && /^\d{1,2}$/.test(nw[i + 1] || "")) {
+          fecha = new Date(hoy.getFullYear(), hoy.getMonth(), Number(nw[i + 1])); if (fecha > hoy) fecha.setMonth(fecha.getMonth() - 1);
+          used[i] = used[i + 1] = true; if (nw[i - 1] === "el") used[i - 1] = true;
+        }
+      }
+      if (fecha && fecha.getDate() > 0) out.fecha = qxIso(fecha);
+      // Monto y moneda
+      for (i = 0; i < nw.length && out.monto === undefined; i++) {
+        if (used[i]) continue;
+        var sym = /^\$|\$$/.test(nw[i]) ? "$" : /^€|€$/.test(nw[i]) ? "EUR" : "", v = qxNum(nw[i].replace(/[$€]/g, ""));
+        if (v === null || !(v > 0)) continue;
+        if (nw[i + 1] === "mil") { v *= 1000; used[i + 1] = true; }
+        out.monto = Math.round(v * 100) / 100; used[i] = true;
+        var c1 = qxCur(nw[i + (nw[i + 1] === "mil" ? 2 : 1)] || ""), c0 = qxCur(nw[i - 1] || "");
+        if (sym) out.moneda = sym;
+        else if (c1) { out.moneda = c1; used[i + (nw[i + 1] === "mil" ? 2 : 1)] = true; }
+        else if (c0) { out.moneda = c0; used[i - 1] = true; }
+      }
+      for (i = 0; i < nw.length; i++) { if (nw[i] === "$" || nw[i] === "€") { used[i] = true; if (!out.moneda) out.moneda = nw[i] === "€" ? "EUR" : "$"; } }
+      if (!out.moneda) for (i = 0; i < nw.length; i++) { var cc = qxCur(nw[i]); if (cc) { out.moneda = cc; used[i] = true; break; } }
+      if (out.moneda === "$") out.moneda = !LOC.none && /^(MX|CO|CL|AR|UY|DO)$/.test(LOC.id) ? "VES" : "USD";
+      if (out.monto === undefined) out.falta.push("monto");
+      // Cuenta por su nombre: «con Zinli», «de Banesco», «en efectivo»
+      var accs = state.accounts.filter(function (a) { return !a.ahorro; }).map(function (a) { return { a: a, w: qxNorm(a.nombre).split(/\s+/).filter(Boolean) }; })
+        .sort(function (x, y) { return y.w.length - x.w.length; });
+      for (var k = 0; k < accs.length && !out.cuenta; k++) {
+        var aw = accs[k].w;
+        for (i = 0; i < nw.length && !out.cuenta; i++) {
+          var len = aw.every(function (x, q) { return nw[i + q] === x; }) ? aw.length : aw[0].length >= 4 && nw[i] === aw[0] ? 1 : 0;
+          if (!len) continue;
+          out.cuenta = accs[k].a.id;
+          for (j = 0; j < len; j++) used[i + j] = true;
+          var p = i - 1;
+          if (/^(mi|la|el)$/.test(nw[p] || "")) used[p--] = true;
+          if (/^(con|de|desde|en|por)$/.test(nw[p] || "")) used[p] = true;
+        }
+      }
+      // Nota: lo que queda, sin verbos, montos, monedas, fechas ni la cuenta
+      for (i = 0; i < nw.length; i++) if (!used[i] && (QX_VERBS.indexOf(nw[i]) >= 0 || (nw[i] === "me" && QX_PRE.indexOf(nw[i + 1]) >= 0))) { used[i] = true; if (nw[i] === "me") used[i + 1] = true; }
+      var rest = words.filter(function (x, q) { return !used[q]; }).map(function (x) { return x.replace(/[.,;:!?¡¿]+$/g, "").replace(/^[¡¿]+/, ""); }).filter(Boolean);
+      while (rest.length && QX_STOP.indexOf(qxNorm(rest[0]).trim()) >= 0) rest.shift();
+      while (rest.length && QX_STOP.indexOf(qxNorm(rest[rest.length - 1]).trim()) >= 0) rest.pop();
+      var nota = rest.join(" ").slice(0, 80);
+      if (nota) out.nota = nota.charAt(0).toUpperCase() + nota.slice(1);
+      // Categoría: la que nombras, la que usaste antes con esa misma nota o comercio, o una por palabras clave
+      var list = CATS[out.tipo] || [], nn = " " + qxNorm(raw).replace(/\s+/g, " ") + " ";
+      list.forEach(function (c) { if (!out.cat && nn.indexOf(" " + qxNorm(c).trim() + " ") >= 0) out.cat = c; });
+      if (out.nota) {
+        var key = qxNorm(out.nota).trim();
+        var prev = state.items.filter(function (it) { return it.tipo === out.tipo && it.nota && qxNorm(it.nota).trim() === key; }).sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; })[0];
+        if (prev) { out.recordado = true; if (!out.cat && list.indexOf(prev.cat) >= 0) out.cat = prev.cat; if (!out.cuenta && accById(prev.cuenta) && (!out.moneda || accById(prev.cuenta).moneda === out.moneda)) out.cuenta = prev.cuenta; }
+      }
+      if (!out.cat) (QX_CAT[out.tipo] || []).some(function (r) { if (list.indexOf(r[0]) >= 0 && new RegExp("\\b(" + r[1] + ")\\b").test(nn)) { out.cat = r[0]; return true; } return false; });
+      // Sin cuenta nombrada pero con moneda: la última cuenta usada si es de esa moneda; si no, la primera de esa moneda
+      if (!out.cuenta && out.moneda) {
+        var la = accById(state.lastAcc);
+        if (la && !la.ahorro && la.moneda === out.moneda) out.cuenta = la.id;
+        else { var am = state.accounts.filter(function (a) { return !a.ahorro && a.moneda === out.moneda; })[0]; if (am) out.cuenta = am.id; }
+      }
+      return out;
+    }
+    window.__qxParse = qxParse;
+    function qxApply() {
+      var raw = $("qx").value.trim(); if (!raw) { $("qx-hint").hidden = true; return; }
+      var r = qxParse(raw, state.type);
+      if (r.tipo !== state.type) { var tb = document.querySelector('.type-seg [data-type="' + r.tipo + '"]'); if (tb) tb.click(); }
+      if (r.cuenta !== undefined && accById(r.cuenta)) { $("cuenta").value = String(r.cuenta); $("cuenta").dispatchEvent(new Event("change", { bubbles: true })); renderAccPick(); syncCuenta(); }
+      if (r.cat) { $("cat").value = r.cat; $("cat").dispatchEvent(new Event("change", { bubbles: true })); renderCatChips(); }
+      if (r.monto > 0) { $("monto").value = moneyIn(r.monto); $("monto").dispatchEvent(new Event("input", { bubbles: true })); }
+      if (r.fecha) setFecha(r.fecha);
+      if (r.nota) { $("nota").value = r.nota; }
+      msUpd();
+      var a = accById($("cuenta").value), msg;
+      if (!(r.monto > 0)) msg = "No encontré el monto: escríbelo arriba.";
+      else if (r.moneda && r.moneda !== "$" && a && a.moneda !== r.moneda) msg = "No tienes una cuenta en " + curLabel(r.moneda) + ": revisa la cuenta y el monto.";
+      else if (!r.cat) msg = "Elige la categoría y toca «Agregar movimiento».";
+      else msg = "Revisa y toca «Agregar movimiento».";
+      $("qx-hint").textContent = msg; $("qx-hint").hidden = false;
+    }
+    $("qx").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("qx").blur(); } });
+    $("qx").addEventListener("change", qxApply);
+    $("qx").addEventListener("input", function () { if (!$("qx").value.trim()) $("qx-hint").hidden = true; });
     /* Fichas bajo el monto: cuenta, fecha y nota. La cuenta y la nota se despliegan al tocarlas; la fecha abre el calendario */
     function msUpd() {
       var a = accById($("cuenta").value);
