@@ -4322,7 +4322,6 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <button type="button" class="set-row " id="snap-open"><span class="tx"><b>Copias automáticas</b><small id="snap-sub">Orbe guarda sola una copia cada día en este teléfono, por si necesitas volver atrás.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <button type="button" class="set-row " id="ex-all"><span class="tx"><b>Exportar movimientos a Excel</b><small>Un archivo con todos tus movimientos para abrir en Excel o Numbers.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <input type="file" id="bk-file" accept=".json,application/json" hidden>
-      <input type="file" id="bk-file" accept=".json,application/json" hidden>
     </div>
     <p class="hint set-note" id="bk-note">Guarda una copia de vez en cuando en iCloud Drive.</p>
     <div class="set-h" hidden>Ahorro</div>
@@ -6047,6 +6046,72 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     });
     return out;
   }
+  // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto,
+  // los pagos y cobros pendientes el día que vencen, los ingresos que se repiten y lo ya anotado con fecha futura.
+  // p0: saldo de hoy sin lo anotado con fecha futura. Devuelve [hoy, mañana, …, fin de mes].
+  // La usan el gráfico del Inicio y cashflow(), así los dos dicen lo mismo.
+  function monthProj(m, D, last, nd, p0, ev, hasAcc) {
+    var t = today(), proj = [];
+    var spent = 0; state.items.forEach(function (it) { if (it.tipo === "gasto" && it.fecha && it.fecha.slice(0, 7) === m && it.fecha <= t) { var v = conv(it.monto, it.moneda, D); if (v !== null) spent += v; } });
+    var rate = spent / Math.max(1, last), p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
+    pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
+    var expInc = expectedIncomes(m, last, nd, D, pays);
+    for (var d2 = last; d2 <= nd; d2++) {
+      if (d2 > last) {
+        p -= rate; var iso2 = m + "-" + pad2(d2);
+        pays.forEach(function (x) { if (x.fecha === iso2) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
+        expInc.forEach(function (e) { if (e.day === d2) p += e.v; });
+        // Movimientos ya anotados con fecha futura de este mes: entran el día que corresponden
+        if (hasAcc) ev.forEach(function (e) { if (e[0] === iso2) p += e[1]; });
+      }
+      proj.push(p);
+    }
+    return proj;
+  }
+  // Flujo de caja de hoy, en un solo cálculo (moneda D, por defecto la que se ve):
+  //   disponible: lo que hay hoy en tus cuentas (sin las de ahorro, sin lo apartado y sin lo anotado con fecha futura)
+  //   reservado: ahorro apartado y cuentas de ahorro (ahorro) más lo guardado en metas (metas). No se cuenta dos veces:
+  //              lo apartado ya se resta de su cuenta y lo que va a una meta sale de la cuenta.
+  //   total: disponible + reservado
+  //   comprometido: pagos pendientes hasta fin de mes (incluye los vencidos); porCobrar: cobros pendientes hasta fin de mes
+  //   libre: disponible − comprometido
+  //   proyMes / proySemana: saldo estimado a fin de mes y el domingo (el mismo cálculo del gráfico; null si no aplica)
+  //   deficit: primer día del mes en que el saldo estimado queda bajo cero ({ fecha, monto }) o null
+  // Solo calcula: no cambia nada ni se muestra todavía.
+  function cashflow(D) {
+    D = D || state.disp;
+    var r2 = function (x) { return Math.round(x * 100) / 100; };
+    var t = today(), m = t.slice(0, 7), q = m.split("-"), nd = new Date(Number(q[0]), Number(q[1]), 0).getDate(), last = Number(t.slice(8, 10)), falta = false;
+    var be = balanceEvents(D), disp = be.now;
+    be.ev.forEach(function (e) { if (e[0] > t) disp -= e[1]; });
+    var sm = savMap(), ahorro = 0;
+    state.accounts.forEach(function (a) {
+      var v = a.ahorro ? accBalance(a) + (sm["a" + a.id] || 0) : sm["a" + a.id] || 0;
+      if (Math.abs(v) < 0.005) return;
+      var c = conv(v, a.moneda, D); if (c === null) falta = true; else ahorro += c;
+    });
+    var gm = goalMap(), metas = 0;
+    (state.goals || []).forEach(function (g) { var v = gm[g.id] || 0; if (Math.abs(v) < 0.005) return; var c = conv(v, g.moneda, D); if (c === null) falta = true; else metas += c; });
+    var end = m + "-" + pad2(nd), comp = 0, cobr = 0;
+    (state.payments || []).forEach(function (x) {
+      if (x.paid || !x.fecha || x.fecha > end) return;
+      var v = conv(x.monto, x.moneda, D); if (v === null) { falta = true; return; }
+      if (x.cobro) cobr += v; else comp += v;
+    });
+    var proj = be.has ? monthProj(m, D, last, nd, disp, be.ev, true) : [];
+    var toSun = (7 - new Date(Number(q[0]), Number(q[1]) - 1, last).getDay()) % 7;
+    var def = null;
+    for (var i = 0; i < proj.length && !def; i++) if (proj[i] < -0.004) def = { fecha: m + "-" + pad2(last + i), monto: r2(proj[i]) };
+    return {
+      moneda: D, fecha: t,
+      disponible: r2(disp), ahorro: r2(ahorro), metas: r2(metas), reservado: r2(ahorro + metas), total: r2(disp + ahorro + metas),
+      comprometido: r2(comp), porCobrar: r2(cobr), libre: r2(disp - comp),
+      proyMes: proj.length ? r2(proj[proj.length - 1]) : null,
+      proySemana: proj.length && toSun < proj.length ? r2(proj[toSun]) : null,
+      deficit: def, faltaTasa: falta
+    };
+  }
+  window.__cashflow = function (D) { return cashflow(D); };
   // Gráfico del Inicio: solo la línea de tu saldo real (termina en el saldo total de arriba).
   // Manteniendo presionado aparece cómo terminarías el mes, y el número grande cambia mientras mantienes.
   // Saldo de tus cuentas (sin las de ahorro) y cada movimiento o cuenta nueva que lo cambió, con su fecha
@@ -6191,22 +6256,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     }
     // Cómo terminarías el mes: tu ritmo de gasto, los pagos pendientes el día que vencen y lo que te deben
     var proj = [], hold = !!wrap._hold && isCur && last < nd;
-    if (isCur && last < nd && bal.length) {
-      var spent = 0; state.items.forEach(function (it) { if (it.tipo === "gasto" && it.fecha && it.fecha.slice(0, 7) === m && it.fecha <= t) { var v = conv(it.monto, it.moneda, D); if (v !== null) spent += v; } });
-      var rate = spent / Math.max(1, last), p = bal[bal.length - 1], pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
-      pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
-      var expInc = expectedIncomes(m, last, nd, D, pays);
-      for (var d2 = last; d2 <= nd; d2++) {
-        if (d2 > last) {
-          p -= rate; var iso2 = m + "-" + pad2(d2);
-          pays.forEach(function (x) { if (x.fecha === iso2) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
-          expInc.forEach(function (e) { if (e.day === d2) p += e.v; });
-          // Movimientos ya anotados con fecha futura de este mes: entran el día que corresponden
-          if (hasAcc) ev.forEach(function (e) { if (e[0] === iso2) p += e[1]; });
-        }
-        proj.push(p);
-      }
-    }
+    if (isCur && last < nd && bal.length) proj = monthProj(m, D, last, nd, bal[bal.length - 1], ev, hasAcc);
     var W = Math.max(wrap.clientWidth || 300, 160), H = 112, top = 16, bot = H - 6;
     // Escala: incluye tu saldo y toda la proyección (igual en reposo que al mantener presionado)
     var all = bal.concat(proj).length ? bal.concat(proj) : [0];

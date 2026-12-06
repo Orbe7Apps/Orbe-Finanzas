@@ -19,7 +19,7 @@ Léelo al empezar cualquier sesión nueva. Las reglas de diseño y de trabajo es
 - **Datos:**
   - Se guardan en el teléfono, en `localStorage`, clave `gastos-v1`. Lo que se guarda lo arma `save()`, que toma una lista fija de campos de `state`; al agregar un dato nuevo hay que sumarlo ahí y en la carga.
   - Con «?demo» la app abre con datos de ejemplo en la clave `gastos-demo`, sin nube.
-- **Nube (opcional):** Supabase, proyecto **a-fuego**, tabla `orbe_data`. Ver `supabase/LEEME.md`. También está la función `supabase/functions/borrar-cuenta`.
+- **Nube (opcional):** Supabase, proyecto **orbe-finanzas** (`homninhiimgcpkbqbycg`, antes llamado «a-fuego»; no se renombra ni se desconecta), tabla `orbe_data`. Ver `supabase/LEEME.md`. También está la función `supabase/functions/borrar-cuenta`.
 - **Orbe Negocios** (otra app, en diseño): `negocios/PLAN.md` y `negocios/ESTILO.md`.
 
 ### Piezas clave dentro de `index.html`
@@ -52,14 +52,14 @@ Léelo al empezar cualquier sesión nueva. Las reglas de diseño y de trabajo es
   - **Movimiento simple (28-11-2026):** el dueño vio en el iPhone que todo se movía de más (la hoja subía, se pasaba y volvía, y la página de atrás también). Se quitaron las capas extra (subir antes de que llegue el teclado con la altura recordada, la página quieta a la fuerza y la animación cuadro a cuadro). Ahora, cuando el teclado aparece, cambia de alto o se va, la hoja se desliza una sola vez desde donde se veía (0,26 s, curva de las hojas). Si el iPhone solo desplaza la pantalla, la hoja lo acompaña sin moverse. Al terminar de escribir, la página vuelve a donde estaba. Si la hoja se cierra con el teclado abierto, baja desde donde se veía (`drop()`). La hoja de IA y la de la nube tienen su propio arreglo.
 - **Límites por categoría (05-12-2026):** el mensual (`state.limits`, `limCur`) y el semanal (`state.limitsW`, `limCurW`) son independientes; una categoría puede tener los dos. Se guardan en USD. El semanal cuenta de lunes a domingo (`limInfoW`). El círculo y el widget muestran el más apretado (`cvStatus`); el detalle muestra los dos. El viejo `limPer: "sem"` se convierte solo en límites semanales al cargar. Prueba: `tests/lim.test.js`.
 - **Círculos de «Tus gastos» (05-12-2026, opción B):** el porcentaje va sin decimal (o «<1») con el % pequeño al lado; el número y el ícono crecen con el círculo (`cvPctN` y el tamaño en `cvDraw`). El aria-label conserva el decimal.
+- **Flujo de caja (`cashflow()`, 06-12-2026):** un solo cálculo de disponible, reservado (ahorro y metas), total, comprometido, por cobrar, libre, saldo estimado a fin de mes y el domingo, y primer día de déficit. La proyección día a día está en `monthProj()`, que también usa el gráfico del Inicio. Por ahora solo calcula: no se muestra. El disponible no cuenta lo anotado con fecha futura (el total del Inicio sí). Prueba: `tests/flujo.test.js`.
 - **Apple Pay:** `?guardar=1&gasto=…&comercio=…` anota el gasto solo, con «Deshacer». La guía está en el atajo de Siri.
 
 ## Repositorio y ramas
 
-- **Repositorio:** `Gllm57/misgastos`. GitHub avisa que se movió a **`Orbe7Apps/Orbe-Finanzas`**: los envíos todavía funcionan con la dirección vieja, pero conviene actualizar el remoto con `git remote set-url origin https://github.com/Orbe7Apps/Orbe-Finanzas.git`.
+- **Repositorio:** `Orbe7Apps/Orbe-Finanzas` (antes `Gllm57/misgastos`).
 - **`main`:** la versión principal. La web de Orbe Apps abre la demo en `/Orbe-Finanzas/?demo`, así que la app pública sale de GitHub Pages de `Orbe7Apps/Orbe-Finanzas`. Comprobar en GitHub → Settings → Pages que la rama sea `main`.
 - **`multi-pais`:** se mantiene idéntica a `main` en `index.html`. Siempre se une `main` hacia `multi-pais`.
-- **`orbe-venezuela`:** versión vieja, solo para Venezuela, con 115 cambios propios que no están en `main`. No se toca.
 - **Ramas `claude/…`:** ramas de trabajo de cada sesión.
 
 ### Cómo se publica un cambio
@@ -93,6 +93,8 @@ Están en `tests/` y se corren en Chromium con Playwright. Ver [`tests/LEEME.md`
 - **Inicio de sesión:** el correo se pasa a minúsculas y la contraseña no se escribe con mayúscula automática.
 
 ## Pendiente
+
+- **Evolución de Orbe (06-12-2026):** plan aprobado en [`DIAGNOSTICO_EVOLUCION_ORBE.md`](DIAGNOSTICO_EVOLUCION_ORBE.md). Fase 0 hecha (`cashflow()`); sigue la fase 1, registro rápido, con maqueta A/B/C primero.
 
 - **Revisión de animaciones (28-11-2026):** se midieron cuadro a cuadro en el simulador (`tests/anim.test.js`) la carga, las hojas, el teclado, la fila nueva del Historial y las pestañas, en claro, oscuro y blanco y negro. Se arreglaron dos fallos: la hoja daba un tirón hacia atrás al empezar a subir o bajar con el teclado, y al guardar con el teclado abierto saltaba de golpe hacia abajo. Falta confirmarlo en el iPhone.
 
