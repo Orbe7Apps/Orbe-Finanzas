@@ -174,7 +174,11 @@ Orden recomendado: 0 → 1 → 2 → 3, en paralelo con 6 cuando haya dominio; l
 - No se modifica, renombra ni desconecta el proyecto de Supabase. Solo se agregan piezas nuevas, con aprobación.
 - Orbe Finanzas sigue separado de Orbe Negocios (proyectos de Supabase distintos; la carpeta `negocios/` del repo es documentación vieja, ya señalada).
 
-## 9. Decisiones que esperan a Guillermo
+## 9. Decisiones de Guillermo
+
+**6 dic 2026: aprobado «como recomiendes».** Plan y orden de fases, reparto Free/Plus de la sección 6 (sin precios), se mantiene la IA con clave propia y el inglés va antes de Plus. Siguen pendientes los puntos 5 y 6. Fase 0 hecha el mismo día.
+
+Lo que se preguntó:
 
 1. Aprobar el plan y el orden de fases.
 2. Confirmar el reparto Free / Plus (o ajustarlo).
@@ -188,4 +192,4 @@ Orden recomendado: 0 → 1 → 2 → 3, en paralelo con 6 cuando haya dominio; l
 Resultado de `tests/run.sh` en Chromium, sin cambios en el código: **16 de 19 pasan**. No reemplaza la prueba en el iPhone.
 
 - `new` (el ojito no se mueve al tocarlo) y `tone` (tonos de categorías por color): ya fallaban antes del 4 dic.
-- `sum`: **falla nueva**: la píldora «este mes» no se recuerda abierta tras recargar, y tocarla otra vez no la pliega. Hay que revisar si es la prueba o la app antes de la fase 0. No se tocó.
+- `sum`: falló una vez; al revisarla pasó tres veces seguidas. Es una prueba que depende del tiempo de espera, no un fallo de la app.
