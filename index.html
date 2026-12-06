@@ -8855,6 +8855,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("add").textContent = it ? "Guardar cambios" : "Agregar movimiento";
       document.querySelector(".type-seg").style.display = it ? "none" : "";
       $("qx-w").hidden = !!it; $("qx").value = ""; $("qx-hint").hidden = true;
+      if (mvTouched) { mvTouched.cat = false; mvTouched.acc = false; }
       $("err").textContent = "";
       $("ok").textContent = "";
       if (it) {
@@ -9055,6 +9056,24 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       else msg = "Revisa y toca «Agregar movimiento».";
       $("qx-hint").textContent = msg; $("qx-hint").hidden = false;
     }
+    // La nota escrita a mano también recuerda: si ese comercio o nota ya tiene un movimiento, se ponen su categoría y su cuenta,
+    // salvo que ya las hayas elegido tú en esta hoja. Solo al crear un movimiento, nunca al editar.
+    var mvTouched = { cat: false, acc: false };
+    $("sheet").addEventListener("click", function (e) {
+      if (e.target.closest("#cat-quick, #cat-chips, #cat-btn")) mvTouched.cat = true;
+      if (e.target.closest("#acc-pick")) mvTouched.acc = true;
+    }, true);
+    function noteMemory() {
+      if (state.editId) return;
+      var key = qxNorm($("nota").value).trim(); if (!key) return;
+      var prev = state.items.filter(function (it) { return it.tipo === state.type && it.nota && qxNorm(it.nota).trim() === key; }).sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; })[0];
+      if (!prev) return;
+      if (!mvTouched.cat && prev.cat && $("cat").value !== prev.cat && Array.prototype.some.call($("cat").options, function (o) { return o.value === prev.cat; })) { $("cat").value = prev.cat; $("cat").dispatchEvent(new Event("change", { bubbles: true })); renderCatChips(); }
+      var pa = accById(prev.cuenta);
+      if (!mvTouched.acc && pa && !pa.ahorro && $("cuenta").value !== String(pa.id) && !(parseNum($("monto").value) > 0 && accById($("cuenta").value) && accById($("cuenta").value).moneda !== pa.moneda)) { $("cuenta").value = String(pa.id); $("cuenta").dispatchEvent(new Event("change", { bubbles: true })); renderAccPick(); syncCuenta(); }
+      msUpd();
+    }
+    $("nota").addEventListener("change", noteMemory);
     $("qx").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("qx").blur(); } });
     $("qx").addEventListener("change", qxApply);
     $("qx").addEventListener("input", function () { if (!$("qx").value.trim()) $("qx-hint").hidden = true; });

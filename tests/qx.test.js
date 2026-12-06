@@ -60,6 +60,19 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   await p.evaluate(() => document.getElementById('add').click()); await p.waitForTimeout(600);
   const last = await p.evaluate(() => { const it = JSON.parse(localStorage.getItem('gastos-v1')).items; return it[it.length - 1]; });
   ok('al tocar Agregar se guarda una sola vez y bien', last.monto === 25 && last.cat === 'Alimentación' && last.nota === 'Supermercado' && last.tipo === 'gasto' && (await p.evaluate(() => JSON.parse(localStorage.getItem('gastos-v1')).items.length)) === n0 + 1, JSON.stringify(last));
+  // la nota escrita a mano recuerda la categoría y la cuenta de ese comercio
+  await p.evaluate(() => { document.getElementById('fab').click(); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200);
+  await p.evaluate(() => document.getElementById('ms-nota').click()); await p.waitForTimeout(400);
+  await p.fill('#nota', 'ferretería el clavo'); await p.evaluate(() => document.getElementById('nota').dispatchEvent(new Event('change', { bubbles: true }))); await p.waitForTimeout(400);
+  const nm = await p.evaluate(() => ({ c: document.getElementById('cat').value, cu: document.getElementById('cuenta').value }));
+  ok('nota a mano: pone la categoría y la cuenta de la última vez', nm.c === 'Hogar' && nm.cu === '6', JSON.stringify(nm));
+  await p.evaluate(() => { const b = [...document.querySelectorAll('#cat-quick [data-c], #cat-quick button')].find(x => /Restaurantes/.test(x.textContent)); if (b) b.click(); }); await p.waitForTimeout(300);
+  const c1 = await p.evaluate(() => document.getElementById('cat').value);
+  await p.fill('#nota', 'Ferretería El Clavo'); await p.evaluate(() => document.getElementById('nota').dispatchEvent(new Event('change', { bubbles: true }))); await p.waitForTimeout(400);
+  ok('si ya elegiste la categoría, la respeta', await p.evaluate(() => document.getElementById('cat').value) === c1 && c1 !== 'Hogar', c1);
+  const nn = await p.evaluate(() => JSON.parse(localStorage.getItem('gastos-v1')).items.length);
+  ok('y no guarda nada', nn === n0 + 1);
+  await p.evaluate(() => document.getElementById('sheet-close').click()); await p.waitForTimeout(700);
   // al editar un movimiento la barra no aparece
   await p.evaluate(() => document.querySelector('.tab[data-tab="3"]').click()); await p.waitForTimeout(900);
   await p.evaluate((id) => { const e = document.querySelector('[data-h-edit="' + id + '"]'); if (e) e.click(); }, last.id); await p.waitForTimeout(1000);
