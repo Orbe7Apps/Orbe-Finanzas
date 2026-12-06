@@ -3068,6 +3068,26 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .bal-hero.no-trend .flows { margin-top: 18px; }
 .bal-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; animation: aiUp 0.72s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
 .bal-delta[hidden] { display: none; }
+/* Flujo de caja bajo el total (opción A, 06-12-2026) */
+.cf-w[hidden] { display: none; }
+.cf-line { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 0; border-radius: 999px; padding: 8px 12px 8px 14px; background: var(--fill); color: var(--ink); font: inherit; font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.24s ease; animation: aiUp 0.72s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+.cf-line:active { transform: scale(.96); }
+.cf-line b { font-family: var(--display); font-size: 1rem; font-weight: 700; }
+.cf-line.warn { color: var(--out); background: color-mix(in srgb, var(--out) 13%, transparent); }
+.cf-chev { width: 13px; height: 13px; flex: none; transition: transform 0.64s cubic-bezier(0.33, 0.2, 0.15, 1); }
+.cf-line[aria-expanded="true"] .cf-chev { transform: rotate(180deg); }
+.cf-box { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.67s cubic-bezier(0.33, 0.2, 0.15, 1), opacity 0.48s ease, margin-top 0.67s cubic-bezier(0.33, 0.2, 0.15, 1); margin-top: 0; }
+.cf-w.open .cf-box { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+.cf-in { overflow: hidden; min-height: 0; }
+.cf-rows { border-radius: 20px; background: var(--fill); padding: 6px 16px; text-align: left; }
+.cf-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; font-size: .9rem; }
+.cf-row span { color: var(--muted); }
+.cf-row b { font-family: var(--display); font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cf-row.big span { color: var(--ink); font-weight: 650; }
+.cf-row.big b { font-size: 1.2rem; }
+.cf-gap { height: 6px; }
+.cf-note { margin: 4px 0 8px; font-size: .78rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .cf-box, .cf-chev { transition: none; } .cf-line { animation: none; } }
 .bal-delta.up { color: var(--in); background: color-mix(in srgb, var(--in) 13%, transparent); }
 .bal-delta.down { color: var(--out); background: color-mix(in srgb, var(--out) 13%, transparent); }
 .bal-delta.flat { color: var(--muted); background: var(--fill); }
@@ -4007,6 +4027,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         <div class="disp-pop" id="disp-pop" role="menu" aria-label="Ver en otra moneda" hidden></div>
         <div class="balance-amount fit" id="balance">$0,00</div>
         <div class="bal-note" id="bal-note" hidden></div>
+        <div class="cf-w" id="cf-w" hidden><button type="button" class="cf-line" id="cf-line" aria-expanded="false" aria-controls="cf-box"></button><div class="cf-box" id="cf-box"><div class="cf-in"><div class="cf-rows" id="cf-rows"></div></div></div></div>
         <button type="button" class="bal-delta" id="bal-delta" aria-controls="flows" aria-expanded="false" hidden></button>
       </div>
       <div class="seg" role="group" aria-label="Moneda para mostrar">
@@ -5521,6 +5542,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         if (d && typeof d.pullOff === "boolean") state.pullOff = d.pullOff;
         if (d && (d.trendMode === "30d" || d.trendMode === "none" || d.trendMode === "mes")) state.trendMode = d.trendMode;
         state.sumOpen = !!(d && d.sumOpen);
+        state.cfOpen = !!(d && d.cfOpen);
         if (d && d.wCalc && /^(USD|EUR|USDT|VES)$/.test(d.wCalc.a) && /^(USD|EUR|USDT|VES)$/.test(d.wCalc.b)) state.wCalc = { a: d.wCalc.a, b: d.wCalc.b };
         if (d && Array.isArray(d.widgets)) state.widgets = d.widgets.filter(function (w) { return w && typeof w.k === "string" && /^[abc]$/.test(w.z); }).slice(0, 4);
         if (d && typeof d.sgName === "string") state.sgName = d.sgName.slice(0, 30);
@@ -5558,7 +5580,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   }
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, limitsW: state.limitsW || {}, limCurW: state.limCurW || {}, savTipOff: !!state.savTipOff, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
+      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, cfOpen: !!state.cfOpen, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, limitsW: state.limitsW || {}, limCurW: state.limCurW || {}, savTipOff: !!state.savTipOff, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
       window.__saveFail = 0;
     } catch (e) {
       if (!window.__saveFail && window.__toast) window.__toast("No se pudo guardar en este teléfono (puede estar sin espacio). Guarda una copia en Archivos desde Ajustes.");
@@ -6218,6 +6240,30 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       window.addEventListener("scroll", function () { if (!wrap._h30) clearTimeout(tm); }, { passive: true });
     }
   }
+  // Flujo de caja bajo el total (opción A, 06-12-2026): «Libre para usar» a la vista y, al tocarla, el detalle.
+  // Solo en el mes actual, con cuentas y cuando hay pagos por vencer o el mes quedaría en rojo (si no, sería el mismo número de arriba).
+  function renderCf() {
+    var w = $("cf-w"); if (!w) return;
+    var cur = state.month === today().slice(0, 7), c = cur && state.accounts.some(function (a) { return !a.ahorro; }) ? cashflow(state.disp) : null;
+    var show = !!c && (c.comprometido > 0.004 || !!c.deficit);
+    w.hidden = !show; if (!show) return;
+    var D = c.moneda, m = function (v) { return money(v, D); }, open = !!state.cfOpen, def = c.deficit, dd = def ? def.fecha.split("-") : null;
+    var chev = '<svg class="cf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+    var line = def ? "El " + Number(dd[2]) + " " + MESES_C[Number(dd[1]) - 1] + " quedarías en <b>" + esc(m(def.monto)) + "</b>" : "Libre para usar <b>" + esc(m(c.libre)) + "</b>";
+    var lb = $("cf-line");
+    lb.className = "cf-line" + (def ? " warn" : ""); if (lb._h !== line) { lb.innerHTML = line + chev; lb._h = line; }
+    lb.setAttribute("aria-expanded", String(open)); lb.setAttribute("aria-label", (open ? "Ocultar" : "Ver") + " de dónde sale lo que puedes usar");
+    w.classList.toggle("open", open);
+    var sun = new Date().getDay() !== 0 && c.proySemana !== null;
+    var rows = [["Disponible hoy", m(c.disponible)], ["Pagos por vencer este mes", "−" + m(c.comprometido)], ["Libre para usar", m(c.libre), "big"], ["gap"],
+      ["Reservado (ahorro y metas)", mask(esc(m(c.reservado))), "", 1]];
+    if (c.porCobrar > 0.004) rows.push(["Por cobrar este mes", "+" + m(c.porCobrar)]);
+    if (sun) rows.push(["Al domingo (estimado)", m(c.proySemana)]);
+    if (c.proyMes !== null) rows.push(["A fin de mes (estimado)", m(c.proyMes)]);
+    var html = rows.map(function (r) { return r[0] === "gap" ? '<div class="cf-gap"></div>' : '<div class="cf-row' + (r[2] ? " " + r[2] : "") + '"><span>' + esc(r[0]) + "</span><b>" + (r[3] ? r[1] : esc(r[1])) + "</b></div>"; }).join("");
+    if (c.faltaTasa) html += '<p class="cf-note">Falta la tasa de alguna moneda: no se sumó todo.</p>';
+    if ($("cf-rows")._h !== html) { $("cf-rows").innerHTML = html; $("cf-rows")._h = html; }
+  }
   function drawTrend() {
     var wrap = $("trend-chart"); if (!wrap) return;
     // «Sin gráfico»: solo el total, grande, con lo que cambió en el mes
@@ -6225,7 +6271,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     $("trend").hidden = off; if (hero) hero.classList.toggle("no-trend", off);
     var dl = $("bal-delta");
     // Sin gráfico va bajo el total; con gráfico, centrada debajo del gráfico
-    if (off) { if (dl.parentNode !== $("balance").parentNode) $("bal-note").after(dl); }
+    if (off) { if (dl.parentNode !== $("balance").parentNode) $("cf-w").after(dl); }
     else if (dl.nextElementSibling !== $("flows")) $("flows").before(dl);
     // Píldora «este mes» en todos los modos: despliega u oculta ingresos, gastos y ahorrado
     {
@@ -6239,6 +6285,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       dl.setAttribute("aria-expanded", String(!!state.sumOpen)); dl.setAttribute("aria-label", (state.sumOpen ? "Ocultar" : "Ver") + " ingresos, gastos y ahorrado del mes");
       if (hero) hero.classList.toggle("sum-off", !state.sumOpen);
     }
+    renderCf();
     if (off) return;
     if (state.trendMode === "30d") { drawTrend30(); return; }
     var D = state.disp, m = state.month, q = m.split("-"), nd = new Date(Number(q[0]), Number(q[1]), 0).getDate(), t = today(), curM = t.slice(0, 7);
@@ -14367,6 +14414,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("onb-dots").innerHTML = new Array(ONB.length + 1).join("<i></i>");
       $("onb-tour").addEventListener("click", function () { var b = $("onb-tour"); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
     }
+    $("cf-line").addEventListener("click", function () {
+      state.cfOpen = !state.cfOpen; save(); renderCf();
+      try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
+    });
     $("bal-delta").addEventListener("click", function () {
       state.sumOpen = !state.sumOpen; save(); drawTrend();
       try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
