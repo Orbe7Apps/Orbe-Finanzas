@@ -1334,7 +1334,7 @@ main > .panel::before, main > .panel::after, .bal-hero::before, .bal-hero::after
 .hh-v { font-size: 2.8rem !important; letter-spacing: -0.045em !important; line-height: 1.05 !important; }
 .hh-card.is-neg .hh-v { color: var(--out); }
 .hh-row { border-top: 0 !important; padding-top: 4px !important; grid-template-columns: 1fr 1fr; }
-.hh-row > div + div { border-left: 1px solid var(--line); padding-left: 12px; }
+.hh-row > div + div { padding-left: 12px; }
 .hist-month { margin-bottom: 18px !important; }
 .cal-day.today { box-shadow: none !important; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .cal-day.today.has::after, .cal-day.today.over::after, .cal-day.today.ok::after { background: var(--accent-ink); }
@@ -2162,7 +2162,7 @@ html.bg-lock, html.bg-lock body { overflow: hidden !important; overscroll-behavi
 #hist-list .hday, #ad-list .hday { background: var(--surface); border-radius: 20px; padding: 4px 14px 2px; margin-top: 14px; overflow-x: clip; }
 #hist-list .hday:first-child, #ad-list .hday:first-child { margin-top: 6px; }
 #hist-list .hday-h, #ad-list .hday-h { padding: 12px 2px 4px; }
-#hist-list .hrow, #ad-list .hrow { padding-top: 14px !important; padding-bottom: 14px !important; border-top-color: color-mix(in srgb, var(--line) 70%, transparent); }
+#hist-list .hrow, #ad-list .hrow { padding-top: 9px !important; padding-bottom: 9px !important; border-top: 0 !important; }
 #hist-list .hday-h + .hrow, #ad-list .hday-h + .hrow { border-top: 0; }
 /* Transferir: dos cajas con botón para invertir */
 .tr-pair { position: relative; display: grid; gap: 8px; margin-bottom: 14px; }
@@ -2546,6 +2546,11 @@ input, textarea, [contenteditable="true"], .hd-rows, .siri-url code { -webkit-us
 /* Historial: Ingresos y Gastos centrados, como en el Inicio */
 .hh-row > div { display: flex !important; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 6px; text-align: center; padding-left: 6px !important; padding-right: 6px; }
 .hh-row > div b { flex-basis: 100%; text-align: center; }
+/* Historial: total centrado como en Inicio y Ahorro; ingresos y gastos en dos píldoras, sin línea entre ellos */
+.hh-card { text-align: center; }
+.hh-row { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px !important; margin-top: 14px !important; }
+.hh-row > div { flex-wrap: nowrap !important; column-gap: 6px !important; padding: 7px 13px !important; border-radius: 99px; background: color-mix(in srgb, var(--ink) 6%, transparent); max-width: 100%; }
+.hh-row > div b { flex-basis: auto; font-size: 0.9rem; }
 /* Metas compartidas */
 .sg-sec { margin-top: 26px; }
 .sg-n { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; margin-left: 8px; border-radius: 11px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 0.78rem; font-weight: 700; vertical-align: 3px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -3429,7 +3434,7 @@ html.mono .cv-row2.fast .cv-bar2 i, html.mono .cvd-card.fast .cvd-bar i { backgr
 .earn-card[hidden] { display: none !important; }
 .earn-more { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
 .earn-add[hidden] { display: none !important; }
-.sav-tip1 { display: flex !important; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 10px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: 0.85rem; line-height: 1.35; }
+.sav-tip1 { display: flex !important; align-items: center; gap: 10px; margin: 12px 0 24px; padding: 10px 10px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: 0.85rem; line-height: 1.35; }
 .sav-tip1[hidden] { display: none !important; }
 .sav-tip1 .st-t { flex: 1; min-width: 0; }
 .sav-tip1 .st-go { border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: 0.82rem; padding: 7px 12px; border-radius: 99px; cursor: pointer; flex: none; }
@@ -3826,9 +3831,10 @@ body.w-edit .w-card > :not(.w-tools) { pointer-events: none; opacity: .5; transi
 body.w-edit .tabbar, body.w-edit .fab { opacity: 0; pointer-events: none; }
 /* Botón al final del Inicio */
 .w-add { display: grid; gap: 8px; justify-items: center; margin: 10px 0 0; }
-.w-addb { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--line); background: none; border-radius: 22px; padding: 15px; font: inherit; font-size: 0.95rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.w-addb { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 22px; padding: 15px; font: inherit; font-size: 0.95rem; font-weight: 700; color: var(--ink); cursor: pointer; }
 .w-addb svg { width: 18px; height: 18px; color: var(--accent); }
 .w-addb:disabled { color: var(--muted); cursor: default; }
+.w-meta[hidden] { display: none; }
 .w-meta { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--muted); }
 .w-meta button { border: 0; background: none; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; padding: 4px 6px; }
 .w-done, .w-edhint { display: none !important; }
@@ -10055,7 +10061,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       function counts() {
         var n = list().length;
         $("w-addb").disabled = n >= MAX; $("w-addt").textContent = n >= MAX ? "Tienes " + MAX + " de " + MAX + " widgets" : "Agregar widget";
-        $("w-cnt").textContent = n ? (n >= MAX ? "Llegaste al máximo" : "Te quedan " + (MAX - n)) : "Puedes poner hasta " + MAX;
+        $("w-cnt").textContent = n ? (n >= MAX ? "Llegaste al máximo" : "Te quedan " + (MAX - n)) : "";
+        $("w-cnt").parentNode.hidden = !n;
         $("w-editb").hidden = !n;
         if (!n) editOff();
       }
