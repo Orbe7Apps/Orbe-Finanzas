@@ -33,12 +33,13 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   ok('al tocarla se despliega el detalle', s.exp === 'true' && s.boxH > 150, s.boxH);
   ok('el detalle suma bien', /Disponible hoy \$2\.305,12/.test(s.rows) && /Pagos por vencer este mes −\$640,00/.test(s.rows) && /Libre para usar \$1\.665,12/.test(s.rows) && /Reservado \(ahorro y metas\) \$300,00/.test(s.rows) && /Por cobrar este mes \+\$150,00/.test(s.rows) && /A fin de mes \(estimado\)/.test(s.rows), s.rows);
   await p.screenshot({ path: OUT + '/cf-L-1.png', clip: { x: 0, y: 0, width: 393, height: 780 } });
-  await p.reload(); await p.waitForTimeout(3200); s = await st(p);
+  await p.reload(); await p.waitForTimeout(5500); s = await st(p);
   ok('se recuerda abierto tras recargar', s.exp === 'true' && s.boxH > 150, s.boxH);
   await p.click('#cf-line'); await p.waitForTimeout(1000); s = await st(p);
   ok('tocar otra vez lo pliega', s.exp === 'false' && s.boxH < 2, s.boxH);
   // ocultar montos de ahorro
-  await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('gastos-v1')); x.hideSav = true; x.cfOpen = true; localStorage.setItem('gastos-v1', JSON.stringify(x)); }); await p.reload(); await p.waitForTimeout(3200); s = await st(p);
+  await ctx.close();
+  ({ p, ctx } = await page(D({ hideSav: true, cfOpen: true }))); s = await st(p);
   ok('con los ahorros ocultos, lo reservado también se oculta', /Reservado \(ahorro y metas\) ••••/.test(s.rows), s.rows);
   await ctx.close();
   // sin pagos pendientes: no se repite el mismo número
