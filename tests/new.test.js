@@ -17,7 +17,7 @@ const { chromium, devices } = require('playwright');
   }
   // 1) Montos rápidos en «Nuevo movimiento»
   let { p, ctx } = await open(APP, d);
-  await p.evaluate(() => { document.getElementById('fab').click(); }); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => { document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800);
   await p.evaluate(() => { const s = document.getElementById('cat'); s.value = 'Transporte'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(300);
   const q1 = await p.evaluate(() => [...document.querySelectorAll('#amt-quick button')].map(b => b.textContent));
   ok('Nuevo movimiento: sin montos rápidos', q1.length === 0, JSON.stringify(q1));
@@ -25,7 +25,7 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => { const s = document.getElementById('cat'); s.value = 'Hogar'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(200);
   await p.evaluate(() => document.getElementById('sheet-close').click()); await p.waitForTimeout(500);
   // 2) Plantilla con tres montos rápidos
-  await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(700);
+  await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(700);
   await p.evaluate(() => document.querySelector('[data-tpl-edit="t1"]').click()); await p.waitForTimeout(700);
   ok('el editor tiene los 3 campos de montos rápidos', await p.evaluate(() => ['te-r1', 'te-r2', 'te-r3'].every(id => document.getElementById(id).offsetParent)));
   await p.fill('#te-r1', '1,5'); await p.fill('#te-r2', '3'); await p.fill('#te-r3', '2'); await p.screenshot({ path: OUT + '/nw-2.png' });

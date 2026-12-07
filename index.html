@@ -1742,6 +1742,38 @@ html.sheet-open body::after { opacity: 0; }
 .cv-dl { font-size: 0.72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .cv-dl.g { color: var(--in); } .cv-dl.b { color: var(--out); }
 .hic.k-goal svg { width: 17px !important; height: 17px !important; }
+/* Registro mínimo: Gasto/Ingreso en una píldora chica, categorías en círculos con «Más» */
+#sheet .type-seg { width: max-content; margin: 0 auto 10px; padding: 3px; }
+#sheet .type-seg button { flex: none; padding: 7px 18px; font-size: 0.88rem; min-height: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+#sheet .sheet-head { justify-content: flex-end; }
+#qx-w { animation: fadeUp 0.4s cubic-bezier(0.33, 0.2, 0.15, 1); }
+.ms.ms-mic { width: 44px; padding: 0; justify-content: center; flex: none; }
+.ms.ms-mic svg { width: 18px; height: 18px; }
+.ms.ms-mic[aria-expanded="true"], html.mono .ms.ms-mic[aria-expanded="true"] { background: var(--ink) !important; color: var(--bg) !important; }
+.ms.ms-mic[aria-expanded="true"] svg { color: var(--bg) !important; }
+.ms.ms-mic[hidden] { display: none; }
+.cat-row { display: flex; justify-content: center; gap: 12px; margin: 4px 0 8px; }
+#sheet .cat-row .cat-quick { display: flex; gap: 12px; margin: 0; }
+#sheet .cat-row .cat-quick[hidden] { display: none; }
+#sheet .cat-row .cq, #sheet .cat-row .cat-btn { display: grid; justify-items: center; align-content: start; gap: 6px !important; width: 66px; min-height: 0; padding: 0 !important; border: 0; border-radius: 0 !important; background: none !important; box-shadow: none; color: var(--ink) !important; font-size: 0.72rem !important; font-weight: 600; }
+#sheet .cat-row .cq svg { width: 54px !important; height: 54px !important; padding: 16px; box-sizing: border-box; border-radius: 50%; background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); transition: background 0.26s ease, color 0.26s ease, transform 0.26s var(--spring, ease); }
+#sheet .cat-row .cq.on svg { background: var(--c); color: #fff; }
+#sheet .cat-row .cq:active svg, #sheet .cat-row .cat-btn:active .cb-ic { transform: scale(0.92); }
+#sheet .cat-row .cat-btn .cb-ic { width: 54px; height: 54px; background: var(--c); transition: transform 0.26s var(--spring, ease); }
+#sheet .cat-row .cat-btn .cb-ic svg.ci { width: 22px !important; height: 22px !important; color: #fff !important; }
+#sheet .cat-row .cat-btn .cb-ic.cb-more { background: var(--fill); }
+#sheet .cat-row .cat-btn .cb-ic.cb-more svg { width: 22px; height: 22px; color: var(--ink); }
+#sheet .cat-row .cat-btn > svg { display: none; }
+#sheet .cat-row .cat-btn[aria-expanded="true"] .cb-ic.cb-more { background: var(--ink); }
+#sheet .cat-row .cat-btn[aria-expanded="true"] .cb-ic.cb-more svg { color: var(--bg); }
+#sheet .cat-row .cq.on span { color: var(--ink) !important; }
+#sheet .cat-row .cq, #sheet .cat-row .cat-btn { line-height: 1.2; }
+#sheet .cat-row .cat-btn span { flex: none; margin: 0; }
+#sheet .cat-row .cq span, #sheet .cat-row .cat-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; color: var(--ink); }
+html.mono #sheet .cat-row .cq svg { background: var(--fill) !important; color: var(--ink) !important; }
+html.mono #sheet .cat-row .cq.on svg, html.mono #sheet .cat-row .cat-btn .cb-ic:not(.cb-more) { background: var(--ink) !important; color: var(--bg) !important; }
+html.mono #sheet .cat-row .cat-btn .cb-ic:not(.cb-more) svg.ci { color: var(--bg) !important; }
+html.mono #sheet .cat-row .cq.on span { color: var(--ink) !important; }
 .cat-quick { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
 .cat-quick[hidden] { display: none; }
 .cq { display: inline-flex; align-items: center; gap: 6px; border: 0; font: inherit; font-size: 0.84rem; font-weight: 600; padding: 8px 12px; border-radius: 99px; cursor: pointer; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
@@ -5506,7 +5538,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   </div>
   <div class="sheet-backdrop" id="sheet" hidden>
   <section class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="h-new">
-    <div class="sheet-head"><h2 id="h-new">Nuevo movimiento</h2><button type="button" class="del" id="sheet-close" aria-label="Cerrar">✕</button></div>
+    <div class="sheet-head"><h2 id="h-new" class="sr-only">Nuevo movimiento</h2><button type="button" class="del" id="sheet-close" aria-label="Cerrar">✕</button></div>
     <div class="seg type-seg" role="group" aria-label="Tipo de movimiento">
       <button type="button" data-type="gasto" aria-pressed="true">Gasto</button>
       <button type="button" data-type="ingreso" aria-pressed="false">Ingreso</button>
@@ -5525,6 +5557,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <button type="button" class="ms" id="ms-acc" aria-controls="acc-pick" aria-expanded="false"></button>
       <button type="button" class="ms" id="ms-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span id="ms-date-t"></span></button>
       <button type="button" class="ms" id="ms-nota" aria-controls="nota-w" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span id="ms-nota-t">Nota</span></button>
+      <button type="button" class="ms ms-mic" id="qx-mic" aria-controls="qx-w" aria-expanded="false" aria-label="Escribir o dictar el gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
     </div>
     <div class="grid">
       <div class="acc-w" id="acc-w">
@@ -5538,11 +5571,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       </div>
       <select id="moneda" hidden aria-hidden="true" tabindex="-1"><option value="USD">Dólares ($)</option><option value="VES">Bolívares (Bs)</option><option value="USDT">USDT</option><option value="EUR">Euros (€)</option></select>
       <div class="wide">
-        <label id="cat-l">Categoría</label>
+        <label id="cat-l" class="sr-only">Categoría</label>
         <select id="cat" hidden aria-hidden="true" tabindex="-1"></select>
-        <div class="cat-quick" id="cat-quick"></div>
+        <div class="cat-row"><div class="cat-quick" id="cat-quick"></div><button type="button" class="cat-btn" id="cat-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-l"></button></div>
         <p class="lim-warn" id="lim-warn" role="status" hidden></p>
-        <button type="button" class="cat-btn" id="cat-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-l"></button>
         <div class="cat-chips" id="cat-chips" role="listbox" aria-labelledby="cat-l" hidden></div>
         <div class="sub-row" id="sub-row" role="group" aria-label="Subcategoría"></div>
         <div class="sub-new" id="sub-new" hidden><input type="text" id="sub-in" maxlength="24" placeholder="Nueva subcategoría" aria-label="Nueva subcategoría"><button type="button" id="sub-ok">Agregar</button></div>
@@ -7484,7 +7516,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var cb = $("cat-btn");
     if (cb) { var cc = inc ? colorForIn(cur) : colorFor(cur); cb.style.setProperty("--c", cc); cb.classList.toggle("more", inTop);
       // Si la categoría ya está marcada arriba, el botón no la repite: sirve para elegir otra
-      cb.innerHTML = (inTop ? '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>' : cur ? '<b class="cb-ic">' + catSvg(cur) + "</b>" : "<i></i>") + '<span>' + esc(inTop ? "Otra categoría" : cur || "Elige una categoría") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'; }
+      cb.innerHTML = (inTop ? '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>' : cur ? '<b class="cb-ic">' + catSvg(cur) + "</b>" : '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>') + '<span>' + esc(inTop || !cur ? "Más" : cur) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'; }
     limWarnUpd();
   }
 
@@ -9044,6 +9076,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var a = accById($("cuenta").value);
       if (a) $("moneda").value = a.moneda;
       $("monto-label").textContent = "Monto (" + curLabel($("moneda").value) + ")";
+      // En dólares no hace falta decirlo; en otra moneda queda una etiqueta chica con la divisa
+      $("monto-label").classList.toggle("sr-only", $("moneda").value === "USD");
       renderFormSav();
     }
     var editAccId = null;
@@ -9162,9 +9196,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       }
       state.editId = it ? it.id : null;
       $("h-new").textContent = it ? "Editar movimiento" : "Nuevo movimiento";
-      $("add").textContent = it ? "Guardar cambios" : "Agregar movimiento";
+      $("add").textContent = it ? "Guardar cambios" : "Agregar";
       document.querySelector(".type-seg").style.display = it ? "none" : "";
-      $("qx-w").hidden = !!it; $("qx").value = ""; $("qx-hint").hidden = true;
+      $("qx-w").hidden = true; $("qx-mic").hidden = !!it; $("qx-mic").setAttribute("aria-expanded", "false"); $("qx").value = ""; $("qx-hint").hidden = true;
       if (mvTouched) { mvTouched.cat = false; mvTouched.acc = false; }
       $("err").textContent = "";
       $("ok").textContent = "";
@@ -9527,7 +9561,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       mk.addEventListener("animationend", function (e) { if (e.target === mk) mk.classList.remove("spin"); });
     })();
     function closeDial() { $("dial").hidden = true; document.body.classList.remove("dial-open"); $("fab").setAttribute("aria-expanded", "false"); bgLock(document.documentElement.classList.contains("sheet-open")); }
-    $("fab").addEventListener("click", function () { if ($("dial").hidden) openDial(); else closeDial(); });
+    // Un toque en + abre directo la hoja de gasto; mantener presionado abre el menú con lo demás
+    $("fab").addEventListener("click", function () { if ($("dial").hidden) openSheet(null); else closeDial(); });
     (function () {
       var fab = $("fab"), tmr = 0, fired = false, sx = 0, sy = 0;
       function start(e) {
@@ -9536,8 +9571,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         tmr = setTimeout(function () {
           fired = true;
           if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
-          if (!$("dial").hidden) closeDial();
-          openTpl();
+          if ($("dial").hidden) openDial();
         }, 550);
       }
       function stop() { clearTimeout(tmr); }
@@ -9545,9 +9579,13 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       fab.addEventListener("mousedown", start);
       ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (ev) { fab.addEventListener(ev, stop, { passive: true }); });
       fab.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t && Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) > 12) stop(); }, { passive: true });
-      fab.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      fab.addEventListener("contextmenu", function (e) { e.preventDefault(); if ($("dial").hidden) openDial(); });
       document.addEventListener("click", function (e) { if (fired && e.target.closest("#fab")) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
     })();
+    $("qx-mic").addEventListener("click", function () {
+      var w = $("qx-w"), open = w.hidden; w.hidden = !open; this.setAttribute("aria-expanded", String(open));
+      if (open) { try { $("qx").focus(); } catch (e) {} }
+    });
     $("dial").addEventListener("click", function (e) {
       var it = e.target.closest("[data-dial]");
       if (!it) { if (!e.target.closest(".dial-menu")) closeDial(); return; }

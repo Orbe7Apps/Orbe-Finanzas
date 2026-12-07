@@ -15,7 +15,7 @@ const HOY = new Date('2026-11-12T12:00:00');
     await p.route(/dolarapi|pydolar|supabase|er-api|tasa.json|coingecko/, r => r.abort());
     await p.addInitScript(d => { if (!localStorage.getItem('gastos-v1')) localStorage.setItem('gastos-v1', JSON.stringify(d)); localStorage.setItem('orbe-act', String(Date.now())); }, Object.assign(JSON.parse(JSON.stringify(base)), x || {}));
     await p.goto(APP); await p.waitForTimeout(3200); await p.addStyleTag({ content: '#inst{display:none!important}' });
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(700);
     await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200);
     return { p, ctx };
   }
