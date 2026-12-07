@@ -3147,6 +3147,15 @@ html.mono .sheet-backdrop > .sheet { box-shadow: 0 30vh 0 0 var(--surface), 0 60
 .bal-delta { border: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.24s ease; }
 .bal-delta:active { transform: scale(.96); }
 .bal-hero:not(.no-trend) > .bal-delta:not([hidden]) { display: flex; width: max-content; margin: 16px auto 0; }
+/* Ahorro libre: el total centrado como en Inicio, con lo que cambió en el mes en una píldora */
+.sav-hero { justify-items: center; text-align: center; gap: 0; }
+.sav-hero > .l { font-size: 0.9rem; font-weight: 400; }
+.sav-hero > .sav-big { font-size: clamp(2.8rem, 13vw, 3.6rem); line-height: 1.05; margin-top: 4px; }
+.sav-hero > .sav-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.sav-hero > .sav-delta.up { background: color-mix(in srgb, var(--in) 13%, transparent); }
+.sav-hero > .sav-delta.down { background: color-mix(in srgb, var(--out) 13%, transparent); }
+html.mono .sav-hero > .sav-delta { color: var(--ink) !important; background: var(--fill) !important; }
+.sav-hero > .sav-chart { justify-self: stretch; text-align: left; margin-top: 16px; }
 .bal-delta .bd-chev { width: 13px; height: 13px; margin-left: 2px; transition: transform 0.64s cubic-bezier(0.33, 0.2, 0.15, 1); }
 .bal-delta[aria-expanded="true"] .bd-chev { transform: rotate(180deg); }
 .bal-hero .flows { max-height: 120px; overflow: hidden; transition: max-height 0.72s cubic-bezier(0.33, 0.2, 0.15, 1), opacity 0.48s ease, margin-top 0.72s cubic-bezier(0.33, 0.2, 0.15, 1); }
