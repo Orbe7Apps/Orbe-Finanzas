@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = [];
   const ok = (n, c, x) => console.log((c ? '✓ ' : '✗ FALLA ') + n + (x ? ' — ' + x : ''));
   for (const mono of [false, true]) {
-    const d = require('./datos.js')(); if (mono) d.mono = true;
+    const d = require('./datos.js')(); if (mono) d.mono = true; d.accounts[0].nombre = 'Banco Nacional de Crédito Ahorros';
     const ctx = await b.newContext({ ...devices['iPhone 15'] }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.route(/dolarapi|pydolar|supabase|er-api|tasa.json|coingecko/, r => r.abort());
     await p.addInitScript(x => { if (!localStorage.getItem('gastos-v1')) localStorage.setItem('gastos-v1', JSON.stringify(x)); localStorage.setItem('orbe-act', String(Date.now())); }, d);
@@ -19,6 +19,9 @@ const { chromium, devices } = require('playwright');
     ok(t + 'categorías en una fila con «Más»', s.row && s.mas === 'Más', s.mas);
     ok(t + 'el botón dice «Agregar»', s.add === 'Agregar', s.add);
     ok(t + 'la barra de dictado empieza oculta', s.qx);
+    const ln = await p.evaluate(() => { const r = [...document.querySelectorAll('#mv-strip .ms')].map(e => e.getBoundingClientRect()), m = document.getElementById('qx-mic'), mr = m.getBoundingClientRect(), sr = m.querySelector('svg').getBoundingClientRect(); return { tops: new Set(r.map(x => Math.round(x.top))).size, inside: r.every(x => x.right <= innerWidth), dx: Math.abs(sr.left + sr.width / 2 - mr.left - mr.width / 2), dy: Math.abs(sr.top + sr.height / 2 - mr.top - mr.height / 2) }; });
+    ok(t + 'con un nombre de cuenta largo, fichas y micrófono siguen en una línea', ln.tops === 1 && ln.inside, JSON.stringify(ln));
+    ok(t + 'el micrófono queda centrado en su círculo', ln.dx < 0.5 && ln.dy < 0.5, JSON.stringify(ln));
     await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
     ok(t + 'el micrófono muestra la barra', await p.evaluate(() => !document.getElementById('qx-w').hidden && document.activeElement.id === 'qx'));
     if (mono) {
