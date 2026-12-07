@@ -31,6 +31,7 @@ Cada prueba imprime ✓ o «✗ FALLA», y al final se ven los errores de la pá
 | `bigsave.test.js` | Pago, transferencia, ahorro y meta se guardan con el monto grande |
 | `patrones.test.js` | Patrones del diagnóstico: pagos que se repiten, comercio repetido y día de la semana |
 | `limaviso.test.js` | Aviso de límite en Nuevo movimiento: 80 %, pasarse, semanal o mensual, ingresos y sin límite |
+| `importar.test.js` | Importar del banco: formatos CSV y .xlsx, repetidos, categorías, nada se guarda antes de «Agregar» |
 | `cf.test.js` | «Libre para usar» en Inicio: el número, el detalle al tocarlo, que se recuerda, el ojito de ahorros y el aviso de déficit |
 | `qx.test.js` | Escribe o dicta: el intérprete (monto, moneda, cuenta, fecha, categoría y nota), que la hoja se llena sin guardar y que Agregar guarda una sola vez |
 | `flujo.test.js` | `cashflow()`: disponible, reservado, comprometido, libre, proyecciones y déficit; y que el gráfico del Inicio y «cuánto puedo gastar hoy» quedan iguales que en `main` |

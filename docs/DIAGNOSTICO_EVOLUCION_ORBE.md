@@ -176,7 +176,7 @@ Orden recomendado: 0 → 1 → 2 → 3, en paralelo con 6 cuando haya dominio; l
 
 ## 9. Decisiones de Guillermo
 
-**6 dic 2026: aprobado «como recomiendes».** Plan y orden de fases, reparto Free/Plus de la sección 6 (sin precios), se mantiene la IA con clave propia y el inglés va antes de Plus. Siguen pendientes los puntos 5 y 6. Fase 0 hecha el mismo día. Fase 1: «Escribe o dicta» aplicado con la opción A de la maqueta. Fase 2: «Libre para usar» en Inicio, opción A. Fase 3: aviso de límite antes de guardar, opción B.
+**6 dic 2026: aprobado «como recomiendes».** Plan y orden de fases, reparto Free/Plus de la sección 6 (sin precios), se mantiene la IA con clave propia y el inglés va antes de Plus. Siguen pendientes los puntos 5 y 6. Fase 0 hecha el mismo día. Fase 1: «Escribe o dicta» aplicado con la opción A de la maqueta. Fase 2: «Libre para usar» en Inicio, opción A. Fase 3: aviso de límite antes de guardar, opción B; patrones nuevos; importar del banco (CSV o Excel) en Ajustes, opción B (7 dic). Fase 3 cerrada; sigue la fase 4 (inglés).
 
 Lo que se preguntó:
 
