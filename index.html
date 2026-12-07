@@ -2551,6 +2551,47 @@ input, textarea, [contenteditable="true"], .hd-rows, .siri-url code { -webkit-us
 .hh-row { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px !important; margin-top: 14px !important; }
 .hh-row > div { flex-wrap: nowrap !important; column-gap: 6px !important; padding: 7px 13px !important; border-radius: 99px; background: color-mix(in srgb, var(--ink) 6%, transparent); max-width: 100%; }
 .hh-row > div b { flex-basis: auto; font-size: 0.9rem; }
+/* Historial: el mes en puntos; cada punto crece según lo gastado ese día */
+.hdots { background: var(--surface); border-radius: 22px; padding: 14px 10px 10px; margin: 14px 0 4px; }
+.hdots[hidden] { display: none; }
+.hdots-h { display: flex; justify-content: space-between; align-items: center; min-height: 30px; margin: 0 6px 6px; }
+.hdots-h b { font-size: 0.88rem; }
+.hdots-sh { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink); background: var(--fill); cursor: pointer; }
+.hdots-sh svg { width: 15px; height: 15px; }
+.hdots-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; justify-items: center; }
+.hdots-w { font-size: 0.68rem; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
+.hdot { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; padding: 0; background: none; font: inherit; font-size: 0.68rem; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.hdot i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--accent); transition: transform 0.26s var(--spring, ease); }
+.hdot span { position: relative; z-index: 1; }
+.hdot.on span { color: var(--accent-ink); font-weight: 700; }
+.hdot.fut { cursor: default; opacity: 0.55; }
+.hdot.hoy { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.hdot:active:not(:disabled) i { transform: scale(0.88); }
+.hdots.anim .hdot.on i { animation: hdotIn 0.52s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; animation-delay: calc(var(--i) * 14ms); }
+@keyframes hdotIn { from { transform: scale(0.2); opacity: 0; } }
+@keyframes hdayPick { 0%, 100% { background: var(--surface); } 30% { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); } }
+#hist-list .hday.hday-pick { animation: hdayPick 1.3s ease; }
+#hist-list .hday { scroll-margin-top: 16px; }
+/* «Así cerró» como tarjeta para guardar o compartir */
+.msum-sh { justify-self: start; margin-top: 12px; }
+.shc { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); background: rgba(10, 8, 30, 0.55); animation: fadeIn 0.33s ease; }
+.shc[hidden] { display: none; }
+.shc-w { display: grid; justify-items: center; gap: 16px; width: min(320px, 100%); animation: fadeUp 0.52s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+.shc-x { justify-self: end; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.shc-card { width: 100%; background: var(--surface); border-radius: 30px; padding: 26px 20px 20px; display: grid; justify-items: center; text-align: center; gap: 2px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); color: var(--ink); }
+.shc-m { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.shc-t { margin: 2px 0 10px; font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+.shc-v { font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shc-l { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+.shc-o { position: relative; width: 240px; height: 150px; margin: 4px 0 12px; }
+.shc-o div { position: absolute; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 0.78rem; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--accent) 55%, transparent); }
+.shc-p { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.shc-p span { background: var(--fill); border-radius: 99px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; }
+.shc-b { margin-top: 14px; font-family: var(--display); font-weight: 800; font-size: 0.95rem; display: flex; gap: 6px; align-items: center; }
+.shc-b i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 3.5px var(--ink); }
+.shc-a { display: flex; gap: 10px; }
+.shc-a button { border: 0; border-radius: 99px; padding: 13px 20px; font: inherit; font-weight: 700; background: var(--surface); color: var(--ink); cursor: pointer; }
+.shc-a button.p { background: var(--accent); color: var(--accent-ink); }
 /* Metas compartidas */
 .sg-sec { margin-top: 26px; }
 .sg-n { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; margin-left: 8px; border-radius: 11px; background: var(--accent); color: var(--accent-ink, #fff); font-size: 0.78rem; font-weight: 700; vertical-align: 3px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -4641,6 +4682,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <button type="button" class="cal-nav" id="hist-next" aria-label="Mes siguiente">›</button>
     </div>
     <div class="hist-stats" id="hist-stats"></div>
+    <div class="hdots" id="hist-days" hidden></div>
     <div class="hist-search"><input type="search" id="hist-q" placeholder="Buscar o escribe #etiqueta" autocomplete="off" aria-label="Buscar movimientos"></div>
     <div class="hist-chips" id="hist-chips" role="group" aria-label="Filtrar por tipo">
       <button type="button" data-hf="all" aria-pressed="true">Todo</button>
@@ -7214,6 +7256,32 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     return '<li class="hrow' + (fresh ? "@@F@@" : "") + '" data-hid="' + it.id + '"' + (it.auto ? ' data-auto="1"' : "") + '><span class="hic k-' + (hgo || catIc ? "goal" : k) + '"' + gstyle + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (hgo ? '<path d="M6.5 21V4M6.5 4h11l-2 4 2 4H6.5"></path>' : catIc || H_ICONS[k]) + "</svg></span>" +
       '<div class="hmain"><div class="ht">' + esc(histTitle(it)) + '</div><div class="hs">' + esc(histSub(it)) + '</div></div><div class="ha ' + cls + '">' + amt + "</div>" + menu + "</li>";
   }
+  // El mes en puntos: un punto por día que crece según lo gastado; tocarlo lleva a ese día en la lista
+  function renderHistDays(all, vm, curM, D) {
+    var el = $("hist-days"); if (!el) return;
+    var by = {}, mx = 0, any = false;
+    all.forEach(function (it) {
+      if (it.tipo !== "gasto") return;
+      var v = conv(it.monto, it.moneda, D); if (v === null) return;
+      var d = Number(it.fecha.slice(8, 10)); by[d] = (by[d] || 0) + v; any = true;
+    });
+    if (!any) { el.hidden = true; el._h = ""; el._m = ""; return; }
+    Object.keys(by).forEach(function (k) { if (by[k] > mx) mx = by[k]; });
+    var y = Number(vm.slice(0, 4)), m = Number(vm.slice(5, 7)), nd = new Date(y, m, 0).getDate(), first = (new Date(y, m - 1, 1).getDay() + 6) % 7, td = vm === curM ? Number(today().slice(8, 10)) : 0;
+    var h = '<div class="hdots-h"><b>Gastos por día</b>' + (vm < curM ? '<button type="button" class="hdots-sh" data-share-month="' + vm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>Compartir</button>' : "") + '</div><div class="hdots-g">' +
+      ["L", "M", "M", "J", "V", "S", "D"].map(function (w) { return '<span class="hdots-w" aria-hidden="true">' + w + "</span>"; }).join("");
+    for (var i = 0; i < first; i++) h += "<span></span>";
+    for (var d = 1; d <= nd; d++) {
+      var v = by[d] || 0, fut = td && d > td, sz = v ? Math.round(22 + Math.sqrt(v / mx) * 18) : 0;
+      h += '<button type="button" class="hdot' + (fut ? " fut" : "") + (d === td ? " hoy" : "") + (v ? " on" : "") + '" data-hday="' + vm + "-" + pad2(d) + '" style="--s:' + sz + "px;--i:" + d + '" aria-label="' + d + " de " + MESES[m - 1] + (v ? ", " + money(v, D) : ", sin gastos") + '"' + (fut ? " disabled" : "") + "><i></i><span>" + d + "</span></button>";
+    }
+    h += "</div>";
+    if (el._h !== h) {
+      var anim = el._m !== vm; el.innerHTML = h; el._h = h; el._m = vm;
+      if (anim) { el.classList.remove("anim"); void el.offsetWidth; el.classList.add("anim"); }
+    }
+    el.hidden = false;
+  }
   function renderHistory() {
     var D = state.disp, curM = today().slice(0, 7), vm = state.month;
     var minM = state.items.reduce(function (m, it) { var x = it.fecha.slice(0, 7); return x < m ? x : m; }, curM);
@@ -7238,6 +7306,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     statsHtml += '<button type="button" class="ms-pill" data-msum-open="' + msm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"></path></svg>Así cerró ' + MESES[Number(msm.slice(5, 7)) - 1] + '</button>';
     var st = $("hist-stats");
     if (st._h !== statsHtml) { st.innerHTML = statsHtml; st._h = statsHtml; }
+    renderHistDays(all, vm, curM, D);
     // filtros
     document.querySelectorAll("#hist-chips button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-hf") === hist.f ? "true" : "false"); });
     // por categoría
@@ -7315,7 +7384,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         has = true;
         net += it.tipo === "ingreso" ? v : -v;
       });
-      return '<section class="hday"><div class="hday-h"><span>' + dayLabel(d) + "</span>" +
+      return '<section class="hday" data-day="' + d + '"><div class="hday-h"><span>' + dayLabel(d) + "</span>" +
         (has ? '<span class="net ' + (net >= 0 ? "in" : "out") + '">' + (net >= 0 ? "+" : "−") + money(Math.abs(net), D) + "</span>" : "") + "</div>" +
         '<ul class="hlist">' + byDay[d].map(function (it) { return histRow(it, seen && !seen[it.id]); }).join("") + "</ul></section>";
     }).join("");
@@ -12706,8 +12775,83 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       return (closable ? '<div class="msum-h"><b>Así cerró ' + MESES[Number(pm.slice(5, 7)) - 1].toLowerCase() + '</b><button type="button" class="bn-x" id="msum-x" aria-label="Cerrar resumen">✕</button></div>' : "") +
         '<div class="msum-v' + (libre < 0 ? " neg" : "") + '">' + (libre < 0 ? "−" : "+") + money(Math.abs(libre), D) + '</div><div class="msum-l">' + (libre < 0 ? "gastaste más de lo que entró" : "te quedó libre") + "</div>" +
         '<div class="msum-g"><div><span>Gastaste</span><b>' + money(a.tout, D) + "</b>" + dl(a.tout, b.tout, false) + '</div><div><span>Ahorraste</span><b>' + money(Math.max(0, a.tsv), D) + "</b>" + dl(a.tsv, b.tsv, true) + "</div>" +
-        (topC ? '<div><span>Mayor gasto</span><b>' + esc(topC) + '</b><small>' + money(cd.by[topC], D) + "</small></div>" : "") + "</div>";
+        (topC ? '<div><span>Mayor gasto</span><b>' + esc(topC) + '</b><small>' + money(cd.by[topC], D) + "</small></div>" : "") + "</div>" +
+        (closable ? '<button type="button" class="hdots-sh msum-sh" data-share-month="' + pm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>Compartir</button>' : "");
     }
+    // «Así cerró» como tarjeta para guardar o compartir: lo que quedó, las categorías como orbes y la comparación con el mes anterior
+    var SHC_POS = [[48, 58], [189, 39], [137, 111], [206, 106], [82, 126]], SHC_MAX = [96, 78, 74, 56, 40];
+    function shareData(pm) {
+      var a = monthTot(pm), b = monthTot(prevMonth(pm)), D = state.disp, libre = Math.round((a.tin - a.tout - a.tsv) * 100) / 100;
+      var cd = cvData(pm, "gasto"), keys = Object.keys(cd.by).sort(function (x, y) { return cd.by[y] - cd.by[x]; }).slice(0, 5);
+      var top = keys.length ? cd.by[keys[0]] : 0;
+      var orbs = keys.map(function (k, i) { var sh = cd.tot ? cd.by[k] / cd.tot : 0; return { pct: Math.round(sh * 100), x: SHC_POS[i][0], y: SHC_POS[i][1], s: Math.round(Math.max(34, SHC_MAX[i] * Math.sqrt(cd.by[k] / top))) }; });
+      var mo = MESES[Number(pm.slice(5, 7)) - 1], pmo = MESES[Number(prevMonth(pm).slice(5, 7)) - 1], cmp = "";
+      if (b.tout > 0.004 && a.tout > 0.004) { var q = Math.round((a.tout - b.tout) / b.tout * 100); if (q) cmp = Math.abs(q) + " % " + (q < 0 ? "menos" : "más") + " que " + pmo; }
+      return { pm: pm, mes: mo.charAt(0).toUpperCase() + mo.slice(1) + " " + pm.slice(0, 4), mo: mo, neg: libre < 0, v: (libre < 0 ? "−" : "+") + money(Math.abs(libre), D, 0), l: libre < 0 ? "gastaste más de lo que entró" : "te quedó libre", g: "Gastaste " + money(a.tout, D, 0), cmp: cmp, orbs: orbs };
+    }
+    function shareCanvas(s) {
+      var cs = getComputedStyle(document.documentElement), cv = function (n, f) { return (cs.getPropertyValue(n) || "").trim() || f; };
+      var bg = cv("--bg", "#f4f4f4"), sf = cv("--surface", "#fff"), ink = cv("--ink", "#111"), mu = cv("--muted", "#666"), ac = cv("--accent", "#6a5cf2");
+      var pills = [s.g, s.cmp].filter(Boolean), k = 3, W = 1080, cy = 90;
+      var cardH = (50 + 30 + 52 + 24 + 18 + (s.orbs.length ? 160 : 10) + pills.length * 38 + 22 + 30 + 26) * k, H = cy * 2 + cardH;
+      var c = document.createElement("canvas"); c.width = W; c.height = H;
+      var x = c.getContext("2d"), F = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+      var rr = function (X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+      var txt = function (t, y, sz, wt, col, maxW) { var f = sz; do { x.font = wt + " " + f + "px " + F; f -= 4; } while (maxW && x.measureText(t).width > maxW && f > 20); x.fillStyle = col; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillText(t, W / 2, y); return x.measureText(t).width; };
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      var cw = 300 * k, cx = (W - cw) / 2; x.fillStyle = sf; rr(cx, cy, cw, cardH, 30 * k); x.fill();
+      var y = cy + 50 * k;
+      txt(s.mes, y, 13 * k, "700", mu); y += 30 * k;
+      txt("Así cerró tu mes", y, 20 * k, "700", ink); y += 52 * k;
+      txt(s.v, y, 42 * k, "800", ink, cw - 40 * k); y += 24 * k;
+      txt(s.l, y, 14 * k, "500", mu); y += 18 * k;
+      if (s.orbs.length) {
+        var ox = (W - 240 * k) / 2, oy = y;
+        s.orbs.forEach(function (o) {
+          var X = ox + o.x * k, Y = oy + o.y * k, R = o.s * k / 2;
+          x.fillStyle = sf; x.beginPath(); x.arc(X, Y, R, 0, Math.PI * 2); x.fill();
+          x.globalAlpha = 0.14; x.fillStyle = ac; x.fill(); x.globalAlpha = 0.55; x.strokeStyle = ac; x.lineWidth = 7 * k; x.beginPath(); x.arc(X, Y, R - 3.5 * k, 0, Math.PI * 2); x.stroke(); x.globalAlpha = 1;
+          x.font = "800 " + 12.5 * k + "px " + F; x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(o.pct + "%", X, Y);
+        });
+        y += 160 * k;
+      } else y += 10 * k;
+      pills.forEach(function (t) {
+        x.font = "700 " + 12.5 * k + "px " + F; var w = x.measureText(t).width + 24 * k, h = 30 * k;
+        x.globalAlpha = 0.07; x.fillStyle = ink; rr((W - w) / 2, y, w, h, h / 2); x.fill(); x.globalAlpha = 1;
+        x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, W / 2, y + h / 2 + 1); y += h + 8 * k;
+      });
+      x.textBaseline = "alphabetic"; x.font = "800 " + 16 * k + "px " + F;
+      var bw = x.measureText("Orbe").width, by = y + 30 * k, bx = W / 2 - (bw + 20 * k) / 2;
+      x.strokeStyle = ink; x.lineWidth = 3.5 * k; x.beginPath(); x.arc(bx + 7 * k, by - 6 * k, 5.25 * k, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = ink; x.textAlign = "left"; x.fillText("Orbe", bx + 20 * k, by);
+      return c;
+    }
+    function shareFile(s, cb) { shareCanvas(s).toBlob(function (b) { cb(new File([b], "orbe-" + s.mo + "-" + s.pm.slice(0, 4) + ".png", { type: "image/png" })); }, "image/png"); }
+    function saveFile(f) { var u = URL.createObjectURL(f), a = document.createElement("a"); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+    function openShare(pm) {
+      var s = shareData(pm), el = $("shc");
+      if (!el) {
+        el = document.createElement("div"); el.id = "shc"; el.className = "shc"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Compartir el mes"); document.body.appendChild(el);
+        el.addEventListener("click", function (e) {
+          if (e.target === el || e.target.closest(".shc-x")) { el.hidden = true; return; }
+          var b = e.target.closest("[data-shc]"); if (!b) return;
+          var cur = el._s, act = b.getAttribute("data-shc");
+          var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+          ready.then(function () { shareFile(cur, function (f) {
+            if (act === "share" && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "Así cerró " + cur.mo }).catch(function () {}); return; }
+            saveFile(f);
+          }); });
+        });
+      }
+      el._s = s;
+      var vlen = s.v.length, vsz = vlen > 13 ? 1.7 : vlen > 10 ? 2.1 : 2.6;
+      el.innerHTML = '<div class="shc-w"><button type="button" class="shc-x" aria-label="Cerrar">✕</button><div class="shc-card"><div class="shc-m">' + esc(s.mes) + '</div><div class="shc-t">Así cerró tu mes</div><div class="shc-v" style="font-size:' + vsz + 'rem">' + esc(s.v) + '</div><div class="shc-l">' + s.l + "</div>" +
+        (s.orbs.length ? '<div class="shc-o" aria-hidden="true">' + s.orbs.map(function (o) { return '<div style="left:' + o.x + "px;top:" + o.y + "px;width:" + o.s + "px;height:" + o.s + 'px">' + o.pct + "%</div>"; }).join("") + "</div>" : "") +
+        '<div class="shc-p"><span>' + esc(s.g) + "</span>" + (s.cmp ? "<span>" + esc(s.cmp) + "</span>" : "") + '</div><div class="shc-b"><i></i>Orbe</div></div>' +
+        '<div class="shc-a"><button type="button" data-shc="save">Guardar imagen</button><button type="button" class="p" data-shc="share">Compartir</button></div></div>';
+      el.hidden = false;
+    }
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-share-month]"); if (b) { e.stopPropagation(); openShare(b.getAttribute("data-share-month")); } });
     function renderMsum() {
       var el = $("msum"); if (!el) return;
       var t = today(), pm = prevMonth(t.slice(0, 7));
@@ -13092,6 +13236,20 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       hist.c = b.getAttribute("data-hc"); hist.n = 30; renderHistory();
     });
     $("hist-more").addEventListener("click", function () { hist.n += 30; renderHistory(); });
+    $("hist-days").addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-hday]"); if (!b || b.disabled) return;
+      var d = b.getAttribute("data-hday");
+      var go = function () {
+        var sec = document.querySelector('#hist-list .hday[data-day="' + d + '"]'); if (!sec) return false;
+        var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        sec.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+        sec.classList.remove("hday-pick"); void sec.offsetWidth; sec.classList.add("hday-pick");
+        return true;
+      };
+      if (go()) return;
+      if (hist.f !== "all" || hist.q) { hist.f = "all"; hist.q = ""; $("hist-q").value = ""; }
+      hist.n = 9999; renderHistory(); go();
+    });
     $("hist-list").addEventListener("click", function (e) {
       var dots = e.target.closest(".dots");
       if (dots) {
