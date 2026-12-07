@@ -3305,6 +3305,14 @@ html.kb-up .sheet-backdrop:not([hidden]):not(#ai-sheet):not(#cloud-sheet) { top:
 .mv-strip .ms svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
 .mv-strip .ms .acc-av { width: 24px; height: 24px; font-size: .6rem; flex: none; }
 .mv-strip .ms.on { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Las fichas y el micrófono van siempre en una línea: si el nombre de la cuenta es largo, se recorta */
+#sheet #mv-strip { flex-wrap: nowrap; }
+#sheet #mv-strip .ms { flex: none; }
+#sheet #mv-strip #ms-acc { flex: 0 1 auto; min-width: 0; }
+#sheet #mv-strip #ms-acc > span { max-width: none; min-width: 0; }
+#sheet #mv-strip .ms.ms-mic { width: 40px; height: 40px; min-height: 40px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; }
+#sheet #mv-strip .ms.ms-mic svg { width: 18px; height: 18px; margin: 0; display: block; }
+@media (max-width: 360px) { #sheet #mv-strip { gap: 6px; } #sheet #mv-strip .ms:not(.ms-mic) { padding: 0 11px 0 9px; gap: 5px; } #sheet #mv-strip #ms-acc { min-width: 84px; } }
 #ms-nota:not(.has) span { color: var(--muted); }
 html.mono .mv-strip .ms svg { color: var(--ink); }
 html.mono .mv-strip .ms.on { box-shadow: inset 0 0 0 2px var(--ink); }
