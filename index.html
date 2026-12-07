@@ -659,6 +659,21 @@ body.view-hist .hist-view { display: block; animation: viewIn 0.86s cubic-bezier
 /* Pagos: repetición */
 .pg-rep { display: flex; }
 .pg-rep button { flex: 1; }
+/* Varios días: el mes dentro de la hoja para elegir los días del mismo pago o cobro */
+.pg-days { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0; transition: grid-template-rows 0.5s cubic-bezier(0.33, 0.2, 0.15, 1), opacity 0.4s ease, margin-top 0.5s cubic-bezier(0.33, 0.2, 0.15, 1); }
+.pg-days.open { grid-template-rows: 1fr; opacity: 1; margin-top: 10px; }
+.pg-days-in { overflow: hidden; min-height: 0; }
+.pg-dcal { max-width: 300px; margin: 0 auto; }
+.pg-dcal .cal-head { margin-bottom: 2px; }
+.pg-dcal .pg-dm { font-weight: 650; text-transform: capitalize; }
+.pg-dcal .cal-nav { width: 34px; height: 34px; }
+.pg-dcal .cal-nav::after { width: 15px; height: 15px; }
+.pg-dcal .cal-week span { padding: 2px 0; }
+.pg-dcal .cal-day { font-size: 0.88rem; transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+.pg-dcal .cal-day.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pg-dcal .cal-day:active:not(:disabled) { transform: scale(0.9); }
+.pg-dcal .cal-day:disabled { opacity: 0.35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .pg-days, .pg-dcal .cal-day { transition: none; } }
 .pay-rep { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-weight: 600; }
 .pay-rep svg { width: 12px; height: 12px; }
 /* Ahorro en Binance: guía paso a paso */
@@ -3155,7 +3170,7 @@ html.kb-up .sheet-backdrop:not([hidden]):not(#ai-sheet):not(#cloud-sheet) { top:
 /* Flechas de cambio de mes: dibujadas (no con el carácter ‹ ›, que en iPhone queda descentrado) */
 .cal-nav { position: relative; font-size: 0 !important; color: var(--ink); }
 .cal-nav::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
-.cal-nav#hist-next::after, .cal-nav#cal-next::after, .cal-nav#ai-next::after, .cal-nav#ad-mnext::after, .cal-nav#pay-next::after { transform: scaleX(-1); }
+.cal-nav#hist-next::after, .cal-nav#cal-next::after, .cal-nav#ai-next::after, .cal-nav#ad-mnext::after, .cal-nav#pay-next::after, .cal-nav#pg-dnext::after { transform: scaleX(-1); }
 .pay-cal .cal-nav::after { width: 15px; height: 15px; }
 
 /* Nuevo movimiento: número más grande que salta al escribir, y fichas de cuenta, fecha y nota */
@@ -4649,7 +4664,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
           <input type="text" id="pg-titulo" maxlength="40" placeholder="Ej: Alquiler, internet, cuota del carro">
         </div>
         <div>
-          <label for="pg-monto">Monto a pagar</label>
+          <label for="pg-monto" id="pg-monto-l">Monto a pagar</label>
           <input type="text" id="pg-monto" inputmode="decimal" autocomplete="off" placeholder="0,00">
         </div>
         <div>
@@ -4665,9 +4680,11 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         <div class="wide">
           <label id="pg-rep-l">¿Cada cuánto?</label>
           <div class="seg pg-rep" role="group" aria-labelledby="pg-rep-l">
-            <button type="button" data-pg-rep="once" aria-pressed="true">Una sola vez</button>
-            <button type="button" data-pg-rep="m" aria-pressed="false">Todos los meses</button>
+            <button type="button" data-pg-rep="once" aria-pressed="true">Una vez</button>
+            <button type="button" data-pg-rep="d" id="pg-rep-d" aria-pressed="false">Varios días</button>
+            <button type="button" data-pg-rep="m" aria-pressed="false">Cada mes</button>
           </div>
+          <div class="pg-days" id="pg-days"><div class="pg-days-in"><div class="pg-dcal" id="pg-dcal" role="group" aria-label="Días"></div></div></div>
           <p class="hint" id="pg-rep-hint"></p>
         </div>
       </div>
@@ -9319,8 +9336,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         chip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span></span>';
         var t = chip.querySelector("span"), lab = (wrap.querySelector("label") || {}).textContent || "Fecha";
         chip.setAttribute("aria-label", lab);
-        function upd() { var v = $(hidId).value; t.textContent = v && v === today() ? "Hoy" : ($(labelId).textContent || lab); }
+        function upd() { var v = $(hidId).value, mu = btn.getAttribute("data-multi"); t.textContent = mu ? mu : v && v === today() ? "Hoy" : ($(labelId).textContent || lab); }
         new MutationObserver(upd).observe($(labelId), { childList: true, characterData: true, subtree: true });
+        new MutationObserver(upd).observe(btn, { attributes: true, attributeFilter: ["data-multi"] });
         chip.addEventListener("click", function () { btn.click(); });
         strip.appendChild(chip); after.after(strip); wrap.classList.add("big-hide"); upd();
       }
@@ -12732,16 +12750,77 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     setTimeout(renderDispChip, 0);
     /* ---------- Pagos programados ---------- */
     var pgId = null, pgRep = "once";
-    function renderPgRep() {
-      setPressed("[data-pg-rep]", "data-pg-rep", pgRep);
-      var f = $("pg-fecha").value;
-      $("pg-rep-hint").textContent = pgRep === "m" && f
-        ? "Se repetirá el día " + Number(f.slice(8, 10)) + " de cada mes. Si el mes es más corto, cae el último día."
-        : "";
+    // Varios días (opción A, 07-12-2026): el mismo pago o cobro en los días que elijas; cada día queda como uno aparte.
+    var pgDays = {}, pgDm = null;
+    function pgDaysList() { return Object.keys(pgDays).filter(function (k) { return pgDays[k]; }).sort(); }
+    function drawPgDays() {
+      var t = today(), tm = t.slice(0, 7), q = pgDm.split("-"), y = Number(q[0]), m = Number(q[1]) - 1;
+      var first = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+      var h = '<div class="cal-head"><button type="button" class="cal-nav" id="pg-dprev" aria-label="Mes anterior"' + (pgDm <= tm ? " disabled" : "") + '>‹</button>' +
+        '<span class="pg-dm">' + MESES[m] + " " + y + '</span><button type="button" class="cal-nav" id="pg-dnext" aria-label="Mes siguiente">›</button></div>' +
+        '<div class="cal-week">' + ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map(function (d) { return "<span>" + d + "</span>"; }).join("") + '</div><div class="cal-grid">';
+      for (var i = 0; i < first; i++) h += "<span></span>";
+      for (var d = 1; d <= nd; d++) {
+        var iso = pgDm + "-" + pad2(d), on = !!pgDays[iso];
+        h += '<button type="button" class="cal-day' + (on ? " on" : "") + '" data-pdd="' + iso + '" aria-pressed="' + on + '" aria-label="' + d + " de " + MESES[m] + '"' + (iso < t ? " disabled" : "") + ">" + d + "</button>";
+      }
+      $("pg-dcal").innerHTML = h + "</div>";
     }
+    function pgSaveTxt() {
+      var n = pgRep === "d" && !pgId ? pgDaysList().length : 0;
+      $("pg-save").textContent = pgId ? "Guardar cambios" : n > 1 ? (pgCobro ? "Guardar " + n + " cobros" : "Programar " + n + " pagos") : (pgCobro ? "Guardar cobro" : "Programar pago");
+    }
+    function renderPgRep() {
+      if (pgRep === "d" && pgId) pgRep = "once";
+      setPressed("[data-pg-rep]", "data-pg-rep", pgRep);
+      $("pg-rep-d").hidden = !!pgId;
+      var f = $("pg-fecha").value, multi = pgRep === "d";
+      $("pg-days").classList.toggle("open", multi);
+      $("pg-days").setAttribute("aria-hidden", String(!multi));
+      if (multi) {
+        drawPgDays();
+        var L = pgDaysList(), n = L.length, v = amtVal($("pg-monto").value), cur = $("pg-moneda").value;
+        var nom = pgCobro ? (n === 1 ? "cobro" : "cobros") : (n === 1 ? "pago" : "pagos");
+        $("pg-rep-hint").textContent = !n ? "Toca los días en que " + (pgCobro ? "llega." : "pagas.")
+          : n + " " + nom + (v > 0 ? " de " + money(v, cur) + (n > 1 ? " · " + money(v * n, cur) + " en total" : "") : "");
+        $("pg-fecha-btn").setAttribute("data-multi", !n ? "Elige los días" : n === 1 ? dateLabel(L[0]) : n + " días");
+      } else {
+        $("pg-fecha-btn").removeAttribute("data-multi");
+        $("pg-rep-hint").textContent = pgRep === "m" && f
+          ? "Se repetirá el día " + Number(f.slice(8, 10)) + " de cada mes. Si el mes es más corto, cae el último día."
+          : "";
+      }
+      pgSaveTxt();
+    }
+    $("pg-dcal").addEventListener("click", function (e) {
+      if (e.target.closest("#pg-dprev")) { pgDm = prevYm(pgDm); renderPgRep(); return; }
+      if (e.target.closest("#pg-dnext")) { pgDm = nextYm(pgDm); renderPgRep(); return; }
+      var b = e.target.closest("[data-pdd]"); if (!b || b.disabled) return;
+      var iso = b.getAttribute("data-pdd"); pgDays[iso] = !pgDays[iso]; renderPgRep();
+    });
+    $("pg-monto").addEventListener("input", function () { if (pgRep === "d") renderPgRep(); });
+    $("pg-moneda").addEventListener("change", function () { if (pgRep === "d") renderPgRep(); });
     function setPagoFecha(v) { $("pg-fecha").value = v; $("pg-fecha-label").textContent = dateLabel(v); renderPgRep(); }
     document.querySelectorAll("[data-pg-rep]").forEach(function (b) {
-      b.addEventListener("click", function () { pgRep = b.getAttribute("data-pg-rep"); renderPgRep(); });
+      b.addEventListener("click", function () {
+        var nr = b.getAttribute("data-pg-rep"), f = $("pg-fecha").value, t = today();
+        if (nr === "d" && pgRep !== "d") {
+          // Empieza con la fecha elegida (si no ya pasó) y en su mes
+          if (!pgDaysList().length && f >= t) pgDays[f] = true;
+          pgDm = (f >= t ? f : t).slice(0, 7);
+        } else if (nr !== "d" && pgRep === "d") {
+          var L = pgDaysList(); pgRep = nr; if (L.length) setPagoFecha(L[0]);
+        }
+        var abrir = nr === "d" && pgRep !== "d";
+        pgRep = nr; renderPgRep();
+        // Que el mes quede a la vista mientras se despliega
+        if (abrir) {
+          var rm = matchMedia("(prefers-reduced-motion: reduce)").matches, hecho = false, dd = $("pg-days");
+          var ver = function () { if (hecho) return; hecho = true; dd.removeEventListener("transitionend", fin); var sh = $("pg-sheet").querySelector(".sheet"); if (sh) sh.scrollTo({ top: sh.scrollHeight, behavior: rm ? "auto" : "smooth" }); };
+          var fin = function (e) { if (e.target === dd && e.propertyName === "grid-template-rows") ver(); };
+          if (rm) ver(); else { dd.addEventListener("transitionend", fin); setTimeout(ver, 650); }
+        }
+      });
     });
     // Quita la repetición: borra la serie y los pagos pendientes posteriores al indicado.
     function stopSeries(sid, keepId) {
@@ -12757,7 +12836,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     function syncPgKind() {
       document.querySelectorAll("[data-pg-kind]").forEach(function (x) { x.setAttribute("aria-pressed", String((x.getAttribute("data-pg-kind") === "cobro") === pgCobro)); });
       $("h-pg").textContent = pgId ? (pgCobro ? "Editar cobro" : "Editar pago") : (pgCobro ? "Cobro esperado" : "Programar pago");
-      $("pg-save").textContent = pgId ? "Guardar cambios" : (pgCobro ? "Guardar cobro" : "Programar pago");
+      pgSaveTxt();
+      $("pg-monto-l").textContent = pgCobro ? "Monto a cobrar" : "Monto a pagar";
+      if (pgRep === "d") renderPgRep();
       $("pg-titulo-l").textContent = pgCobro ? "¿De qué es el cobro?" : "¿A qué se debe el pago?";
       $("pg-titulo").placeholder = pgCobro ? "Ej: Sueldo, cliente, alquiler que te pagan" : "Ej: Alquiler, internet, cuota del carro";
     }
@@ -12771,7 +12852,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("pg-monto").value = p ? moneyIn(p.monto) : "";
       $("pg-moneda").value = p ? p.moneda : (state.disp === "VES" ? "VES" : state.disp === "EUR" ? "EUR" : "USD");
       var t = today(), vm = pay.y + "-" + pad2(pay.m + 1);
-      pgRep = p && p.serie && seriesById(p.serie) ? "m" : "once";
+      pgRep = p && p.serie && seriesById(p.serie) ? "m" : "once"; pgDays = {};
       setPagoFecha(p ? p.fecha : (pay.sel || (vm === t.slice(0, 7) ? t : vm + "-01")));
       $("pg-err").textContent = "";
       var pgSer = !!(p && p.serie && seriesById(p.serie));
@@ -12798,13 +12879,25 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     $("pay-new3").addEventListener("click", function () { openPg(null); });
     $("pg-close").addEventListener("click", closePg);
     $("pg-sheet").addEventListener("click", function (e) { if (e.target === $("pg-sheet")) closePg(); });
-    $("pg-fecha-btn").addEventListener("click", function () { openCal("pago"); });
+    $("pg-fecha-btn").addEventListener("click", function () { if (pgRep === "d") { $("pg-days").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; } openCal("pago"); });
     $("pg-save").addEventListener("click", function () {
       var titulo = $("pg-titulo").value.trim(), monto = amtVal($("pg-monto").value), fecha = $("pg-fecha").value, err = $("pg-err");
       if (!titulo) { err.textContent = "Ponle un título al pago, por ejemplo «Alquiler»."; $("pg-titulo").focus(); return; }
       if (!(monto > 0)) { err.textContent = "Escribe la cantidad a pagar."; $("pg-monto").focus(); return; }
-      if (!fecha) { err.textContent = "Elige la fecha del pago."; return; }
       var moneda = $("pg-moneda").value;
+      if (!pgId && pgRep === "d") {
+        var L = pgDaysList();
+        if (!L.length) { err.textContent = pgCobro ? "Toca los días en que llega el cobro." : "Toca los días del pago."; return; }
+        var id0 = Date.now();
+        L.forEach(function (d, i) { state.payments.push({ id: id0 + i, titulo: titulo, monto: monto, moneda: moneda, fecha: d, paid: false, cobro: pgCobro }); });
+        var cm = today().slice(0, 7), fm0 = L[0].slice(0, 7) < cm ? cm : L[0].slice(0, 7);
+        pay.y = Number(fm0.slice(0, 4)); pay.m = Number(fm0.slice(5, 7)) - 1; pay.sel = null;
+        save(); render(); closePg();
+        var n = L.length;
+        showToast(n === 1 ? (pgCobro ? "Cobro guardado." : "Pago programado.") : (pgCobro ? n + " cobros guardados." : n + " pagos programados."));
+        return;
+      }
+      if (!fecha) { err.textContent = "Elige la fecha del pago."; return; }
       var dia = Number(fecha.slice(8, 10)), t0 = today();
       if (pgId) {
         var p = payById(pgId);
