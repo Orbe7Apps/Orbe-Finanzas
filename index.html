@@ -3167,6 +3167,11 @@ html.kb-up .sheet-backdrop:not([hidden]):not(#ai-sheet):not(#cloud-sheet) { top:
 @keyframes amtDrop { 0% { transform: scale(1.03); } 50% { transform: scale(.97); opacity: .8; } 100% { transform: none; } }
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
 .mv-strip { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 2px 0 16px; }
+/* Aviso de límite antes de guardar (opción B, 06-12-2026) */
+.lim-warn { margin: 0 auto 10px; width: fit-content; max-width: 100%; border-radius: 16px; padding: 8px 14px; font-size: .84rem; font-weight: 600; line-height: 1.4; text-align: center; color: var(--out); background: color-mix(in srgb, var(--out) 13%, transparent); animation: aiUp 0.64s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+.lim-warn[hidden] { display: none; }
+.lim-warn b { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lim-warn { animation: none; } }
 /* Escribe o dicta: barra arriba del monto (opción A, 06-12-2026) */
 .qx-strip { margin: 2px 0 10px; }
 .qx-strip[hidden] { display: none; }
@@ -5395,6 +5400,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         <label id="cat-l">Categoría</label>
         <select id="cat" hidden aria-hidden="true" tabindex="-1"></select>
         <div class="cat-quick" id="cat-quick"></div>
+        <p class="lim-warn" id="lim-warn" role="status" hidden></p>
         <button type="button" class="cat-btn" id="cat-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cat-l"></button>
         <div class="cat-chips" id="cat-chips" role="listbox" aria-labelledby="cat-l" hidden></div>
         <div class="sub-row" id="sub-row" role="group" aria-label="Subcategoría"></div>
@@ -7261,6 +7267,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     if (cb) { var cc = inc ? colorForIn(cur) : colorFor(cur); cb.style.setProperty("--c", cc); cb.classList.toggle("more", inTop);
       // Si la categoría ya está marcada arriba, el botón no la repite: sirve para elegir otra
       cb.innerHTML = (inTop ? '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>' : cur ? '<b class="cb-ic">' + catSvg(cur) + "</b>" : "<i></i>") + '<span>' + esc(inTop ? "Otra categoría" : cur || "Elige una categoría") + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'; }
+    limWarnUpd();
   }
 
   var CAT_COL = { "Alimentación": "#5b4cff", "Vivienda": "#e08a00", "Transporte": "#0e9aa7", "Servicios": "#8a3ffc", "Salud": "#e5133f", "Educación": "#00a651", "Ocio": "#6b7b86", "Negocio": "#d6502b", "Otros": "#9a7b00",
@@ -7452,6 +7459,39 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var l = limMap(per)[c]; if (!(l > 0)) return null;
     var lc = limCurMap(per)[c]; if (lc && lc.cur === D) return lc.v;
     return conv(l, "USD", D);
+  }
+  // Aviso de límite en Nuevo movimiento (opción B, 06-12-2026): antes de guardar un gasto, si con él la categoría
+  // llega al 80 % de su límite del mes o de la semana (la del día del gasto), o se pasa. Muestra el más apretado.
+  function limWarnCalc() {
+    if (state.type !== "gasto" || (window.__splitOn && window.__splitOn())) return null;
+    var c = $("cat").value, amt = parseNum($("monto").value), D = state.disp;
+    if (!c || !(amt > 0)) return null;
+    var v = conv(amt, $("moneda").value, D); if (v === null) return null;
+    var f = $("fecha").value || today(), best = null;
+    var d0 = new Date(Number(f.slice(0, 4)), Number(f.slice(5, 7)) - 1, Number(f.slice(8, 10))), wd = (d0.getDay() + 6) % 7;
+    var wa = new Date(d0); wa.setDate(d0.getDate() - wd); var wb = new Date(wa); wb.setDate(wa.getDate() + 6);
+    var iso = function (x) { return x.getFullYear() + "-" + pad2(x.getMonth() + 1) + "-" + pad2(x.getDate()); };
+    [["mes", f.slice(0, 7) + "-01", f.slice(0, 7) + "-31"], ["sem", iso(wa), iso(wb)]].forEach(function (P) {
+      var lim = limAmt(c, P[0], D); if (!(lim > 0)) return;
+      var spent = 0;
+      state.items.forEach(function (it) {
+        if (it.tipo !== "gasto" || it.cat !== c || !it.fecha || it.fecha < P[1] || it.fecha > P[2] || it.id === state.editId) return;
+        var x = conv(it.monto, it.moneda, D); if (x !== null) spent += x;
+      });
+      var after = spent + v, p = after / lim;
+      if (p >= 0.8 && (!best || p > best.p)) best = { per: P[0], p: p, lim: lim, left: lim - after };
+    });
+    return best;
+  }
+  function limWarnUpd() {
+    var el = $("lim-warn"); if (!el) return;
+    var w = limWarnCalc(), D = state.disp, html = "";
+    if (w) {
+      var de = w.per === "sem" ? " semanal" : " del mes";
+      html = w.left < -0.004 ? "Con este gasto te pasas por <b>" + esc(money(-w.left, D)) + "</b> de tu límite" + de
+        : "Con este gasto llegas al <b>" + Math.min(100, Math.floor(w.p * 100)) + " %</b> de tu límite" + de + " · te " + (w.left > 0.004 ? "quedan <b>" + esc(money(w.left, D)) + "</b>" : "queda <b>" + esc(money(0, D)) + "</b>");
+    }
+    if (el._h !== html) { el._h = html; el.innerHTML = html; el.hidden = !html; }
   }
   function catLimit(c) { return limAmt(c, "mes"); }
   function catLimitW(c) { return limAmt(c, "sem"); }
@@ -8733,6 +8773,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       document.querySelector(".amt-ops").classList.toggle("has", ok);
     }
     $("monto").addEventListener("input", renderAmtRes);
+    $("monto").addEventListener("input", limWarnUpd);
+    $("cat").addEventListener("change", limWarnUpd);
     document.querySelector(".amt-ops").addEventListener("pointerdown", function (e) { if (e.target.closest("[data-op]") && document.activeElement === $("monto")) e.preventDefault(); });
     document.querySelector(".amt-ops").addEventListener("click", function (e) {
       var b = e.target.closest("[data-op]"); if (!b) return;
@@ -8826,6 +8868,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     $("acc-moneda").addEventListener("change", renderAccLook);
     function closeAccSheet() { editAccId = null; $("acc-sheet").hidden = true; $("acc-add").focus(); }
     var fSub = "", splitParts = [];
+    window.__splitOn = function () { return splitParts.length > 0; };
     function renderSub() {
       var row = $("sub-row"); if (!row) return;
       var cat = $("cat").value, list = subsFor(cat);
@@ -8857,6 +8900,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       return Math.round((tot - used) * 100) / 100;
     }
     function renderSplit() {
+      limWarnUpd();
       var on = splitParts.length > 0, box = $("split");
       $("split-tog").hidden = true; // «Dividir entre varias categorías» ya no se ofrece
       $("split-tog").setAttribute("aria-expanded", on ? "true" : "false");
@@ -9131,6 +9175,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("ms-date-t").textContent = $("fecha").value === today() ? "Hoy" : ($("fecha-label").textContent || "Fecha");
       var n = $("nota").value.trim();
       $("ms-nota-t").textContent = n || "Nota"; $("ms-nota").classList.toggle("has", !!n);
+      limWarnUpd();
     }
     function msOpen(k, open, instant) {
       var w = $(k === "acc" ? "acc-w" : "nota-w"), b = $(k === "acc" ? "ms-acc" : "ms-nota");

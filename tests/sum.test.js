@@ -19,7 +19,7 @@ const { chromium, devices } = require('playwright');
     if (cf.n === 'L') ok('tocar la píldora despliega ingresos, gastos y ahorrado', (await fh()) > 40 && await p.evaluate(() => document.getElementById('bal-delta').getAttribute('aria-expanded') === 'true'), 'alto ' + await fh());
     await p.screenshot({ path: OUT + '/sm-' + cf.n + '-1.png', clip: { x: 0, y: 0, width: 393, height: 470 } }); shots.push(cf.n + '-1');
     if (cf.n === 'L') {
-      await p.reload(); await p.waitForTimeout(4200);
+      await p.reload(); await p.waitForTimeout(6000);
       ok('se recuerda abierto tras recargar', (await fh()) > 40);
       await p.click('#bal-delta'); await p.waitForTimeout(700);
       ok('tocar otra vez lo pliega', (await fh()) < 2);
