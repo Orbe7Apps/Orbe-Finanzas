@@ -2806,6 +2806,15 @@ main > .panel.fz-today { background: none !important; padding: 0 !important; mar
 .fz-line .pa-t { flex: 1; min-width: 0; }
 .fz-line b { font-variant-numeric: tabular-nums; }
 .fz-line b.neg { color: var(--out); }
+/* «Puedes gastar hoy»: píldora centrada, como «Libre para usar» del Inicio */
+main > .panel.fz-today:not([hidden]) { display: flex !important; justify-content: center; }
+.fz-today .fz-line { display: inline-flex; width: max-content; max-width: 100%; gap: 7px; padding: 8px 12px 8px 14px; border-radius: 999px; background: var(--fill); font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: transform 0.24s ease; animation: aiUp 0.72s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+.fz-today .fz-line:active { transform: scale(.96); }
+.fz-today .fz-line .pa-t { flex: none; white-space: nowrap; }
+.fz-today .fz-line b { font-family: var(--display); font-size: 1rem; font-weight: 700; margin-left: 2px; }
+.fz-today .fz-line > svg:last-child { width: 13px; height: 13px; color: currentColor; opacity: .7; }
+html.mono .fz-today .fz-line .pa-dot { background: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .fz-today .fz-line { animation: none; transition: none; } }
 .fzi-hoy { display: grid; gap: 6px; text-align: center; padding: 14px; margin-bottom: 14px; border-radius: 20px; background: color-mix(in srgb, var(--in) 10%, transparent); }
 .fzi-hoy small { color: var(--muted); font-weight: 600; }
 .fzi-hoy b { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
