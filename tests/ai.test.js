@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
   for (const th of [{ n: 'L', st: {} }, { n: 'D', st: { theme: 'dark' } }, { n: 'M', st: { mono: true, theme: 'dark' } }]) {
     let { p, ctx } = await open(3, { state: Object.assign({ sgName: 'Gabriel Mora', payments: [{ id: 'p1', titulo: 'Alquiler', monto: 300, moneda: 'USD', fecha: iso(4), paid: false }, { id: 'p3', titulo: 'Gimnasio', monto: 20, moneda: 'USD', fecha: iso(-1), paid: false }] }, th.st) });
     await p.evaluate(() => document.querySelector('.tab[data-tab="0"]').click()); await p.waitForTimeout(700);
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('[data-dial="ai"]').click()); await p.waitForTimeout(1100);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('[data-dial="ai"]').click()); await p.waitForTimeout(1100);
     const snap = async n => { await p.screenshot({ path: OUT + '/ai-' + th.n + '-' + n + '.png' }); shots.push(th.n + '-' + n); };
     await snap('0home');
     if (th.n === 'L') {
@@ -58,7 +58,7 @@ const { chromium, devices } = require('playwright');
       ok('«Ver mis metas» cierra el asistente y abre Ahorro', await p.evaluate(() => document.getElementById('ai-sheet').hidden && document.body.classList.contains('view-goals')));
       // al reabrir empieza limpio
       await p.evaluate(() => document.querySelector('.tab[data-tab="0"]').click()); await p.waitForTimeout(700);
-      await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('[data-dial="ai"]').click()); await p.waitForTimeout(1000);
+      await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('[data-dial="ai"]').click()); await p.waitForTimeout(1000);
       ok('al reabrir empieza de nuevo', await p.evaluate(() => !document.getElementById('ai-panel').classList.contains('chat') && !document.querySelector('#ai-thread .ai-msg') && document.getElementById('ai-diag').parentNode.id === 'ai-store'));
       // cambiar de mes reinicia
       await p.evaluate(() => document.querySelector('#ai-sug [data-ask="gasto"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('ai-prev').click()); await p.waitForTimeout(600);

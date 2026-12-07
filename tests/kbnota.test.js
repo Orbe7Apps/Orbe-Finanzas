@@ -15,7 +15,7 @@ const KB = 336;
       const et = new EventTarget(); et.height = innerHeight; et.offsetTop = 0; et.width = innerWidth; et.offsetLeft = 0; et.scale = 1; window.__vv = et;
       Object.defineProperty(window, 'visualViewport', { get: () => et }); }, d);
     await p.goto(APP); await p.waitForTimeout(4000); await p.addStyleTag({ content: '#inst{display:none!important}' });
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400);
     await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800);
     const kbOn = k => p.evaluate(k => { __vv.height = innerHeight - k; __vv.dispatchEvent(new Event('resize')); }, k);
     const check = () => p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), sh = document.querySelector('#sheet .sheet').getBoundingClientRect(), ft = document.querySelector('#sheet .sheet-foot').getBoundingClientRect();

@@ -27,7 +27,7 @@ const { chromium, devices } = require('playwright');
       ok(cf.n + ': y se distinguen entre sí', new Set(cols).size >= Math.min(cols.length, 3), new Set(cols).size + ' tonos distintos');
     }
     // selectores de color (plantilla nueva) y orbe de metas
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(600);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(600);
     await p.evaluate(() => document.getElementById('tpl-new').click()); await p.waitForTimeout(700);
     await p.evaluate(() => { const c = document.getElementById('te-colors'); (c.offsetParent ? c : document.getElementById('te-nota')).scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(300);
     const pick = await p.evaluate(() => { const c = document.getElementById('te-colors'); return { vis: !!c.offsetParent, lbl: !!(c.previousElementSibling && c.previousElementSibling.offsetParent), n: c.children.length, cols: [...c.children].map(x => getComputedStyle(x).backgroundColor) }; });

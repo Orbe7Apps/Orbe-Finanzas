@@ -11,10 +11,10 @@ const { chromium, devices } = require('playwright');
     await p.route(/dolarapi|pydolar|supabase|er-api|tasa.json|coingecko/, r => r.abort());
     await p.addInitScript(x => { if (!sessionStorage.q) { sessionStorage.q = 1; localStorage.setItem('gastos-v1', JSON.stringify(x)); localStorage.setItem('orbe-act', String(Date.now())); } }, d);
     await p.goto(APP); await p.waitForTimeout(4200); await p.addStyleTag({ content: '#inst{display:none!important}' });
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800);
     if (th.n === 'L') {
       ok('cerrada no se ve: ni lupa ni grupos', await p.evaluate(() => { const w = document.getElementById('cat-chips'); return w.hidden && w.getBoundingClientRect().height === 0 && !w.querySelector('.cg-q').offsetParent; }));
-      ok('las tres frecuentes son píldoras bajas en una fila', await p.evaluate(() => { const r = [...document.querySelectorAll('#cat-quick .cq')].map(x => x.getBoundingClientRect()); return r.length > 0 && r.every(q => q.height <= 36) && new Set(r.map(q => Math.round(q.top))).size === 1 && r.every(q => q.left >= 0 && q.right <= innerWidth) && [...document.querySelectorAll('#cat-quick .cq span')].every(x => x.scrollWidth <= x.clientWidth + 1) && Math.abs(r[0].left - document.getElementById('cat-btn').getBoundingClientRect().left) < 1 && Math.abs(r[r.length - 1].right - document.getElementById('cat-btn').getBoundingClientRect().right) < 1; }), await p.evaluate(() => [...document.querySelectorAll('#cat-quick .cq')].map(x => Math.round(x.getBoundingClientRect().height)).join(',')));
+      ok('las frecuentes y «Más» son círculos en una fila', await p.evaluate(() => { const r = [...document.querySelectorAll('#cat-quick .cq'), document.getElementById('cat-btn')].map(x => x.getBoundingClientRect()); return r.length > 1 && new Set(r.map(q => Math.round(q.top))).size === 1 && r.every(q => q.left >= 0 && q.right <= innerWidth) && [...document.querySelectorAll('#cat-quick .cq svg')].every(s => Math.abs(s.getBoundingClientRect().width - s.getBoundingClientRect().height) < 1); }), await p.evaluate(() => [...document.querySelectorAll('#cat-quick .cq')].map(x => Math.round(x.getBoundingClientRect().top)).join(',')));
       await p.screenshot({ path: OUT + '/cg-L-cerrada.png' });
     }
     await p.evaluate(() => { window.__hs = []; const w = document.getElementById('cat-chips'); document.getElementById('cat-btn').click(); let t = 0; const iv = setInterval(() => { window.__hs.push(Math.round(w.getBoundingClientRect().height)); if (++t > 9) clearInterval(iv); }, 50); }); await p.waitForTimeout(700);
@@ -50,7 +50,7 @@ const { chromium, devices } = require('playwright');
     }
     await p.evaluate(() => document.querySelectorAll('.sheet-backdrop:not([hidden])').forEach(x => { const c = x.querySelector('.sheet-head .del'); if (c) c.click(); })); await p.waitForTimeout(500);
     // Editor de plantillas
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="plantilla"]').click()); await p.waitForTimeout(700);
     await p.evaluate(() => document.querySelector('[data-tpl-edit="t1"]').click()); await p.waitForTimeout(700);
     await p.evaluate(() => { document.getElementById('te-cats').scrollIntoView({ block: 'start' }); document.querySelector('#te-sheet .sheet').scrollBy(0, -50); }); await p.waitForTimeout(300);
     await p.screenshot({ path: OUT + '/cg-' + th.n + '-te.png' });

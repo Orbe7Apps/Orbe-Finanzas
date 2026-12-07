@@ -33,7 +33,7 @@ function jumps(tv) { const v = tv.map(x => x[1]); let mx = 0, rev = 0, dir = 0; 
     await p.evaluate(() => document.querySelector('.tab[data-tab="3"]').click()); await p.waitForTimeout(600);
     await p.evaluate(() => document.querySelector('.tab[data-tab="0"]').click()); await p.waitForTimeout(700);
     // Abrir la hoja de Nuevo movimiento: sube de abajo sin rebotes raros
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400);
     let pr = p.evaluate(() => __rec(() => document.querySelector('#sheet .sheet').getBoundingClientRect().top, 900));
     await p.evaluate(() => document.querySelector('[data-dial="mov"]').click());
     let v = await pr, j = jumps(v); v = v.map(x => x[1]); ok(v[0] > v[v.length - 1] && j.mx < 200, th + ' hoja: abre ' + JSON.stringify(j) + ' ' + Math.round(v[0]) + '→' + Math.round(v[v.length - 1]));
@@ -83,7 +83,7 @@ function jumps(tv) { const v = tv.map(x => x[1]); let mx = 0, rev = 0, dir = 0; 
       const et = new EventTarget(); et.height = innerHeight; et.offsetTop = 0; et.width = innerWidth; et.offsetLeft = 0; et.scale = 1; window.__vv = et; Object.defineProperty(window, 'visualViewport', { get: () => et }); }, d0);
     await p.goto(APP); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => !document.getElementById('splash')), 'reducir movimiento: la carga se va rápido');
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.getElementById('monto').focus()); await p.evaluate(k => { __vv.height = innerHeight - k; __vv.dispatchEvent(new Event('resize')); }, KB); await p.waitForTimeout(100);
     let r = await p.evaluate(() => { const s = document.querySelector('#sheet .sheet'); return { b: Math.round(s.getBoundingClientRect().bottom), tr: s.style.transform }; });
