@@ -3975,6 +3975,35 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
 .trend-chart.quiet .ln, .trend-chart.quiet .area, .trend-chart.quiet .now { animation: none !important; }
 .trend-chart.quiet .ln.bal { stroke-dasharray: none !important; }
 .trend-chart.quiet .ln.proj { animation: lnFade 0.4s ease both !important; }
+/* Importar del banco */
+#im-sheet .im-acc { margin: 2px 0 6px; }
+#im-sheet .im-acc label, #im-sheet .im-cols label { display: block; margin: 0 0 6px; font-size: .84rem; color: var(--muted); font-weight: 600; }
+#im-sheet .im-sum { margin: 10px 0 6px; color: var(--muted); font-size: .86rem; text-align: center; }
+#im-sheet .im-sum:empty { display: none; }
+#im-sheet .im-cols { margin: 6px 0 4px; border-radius: 16px; background: var(--fill, color-mix(in srgb, var(--muted) 10%, transparent)); padding: 0 14px; }
+#im-sheet .im-cols summary { min-height: 44px; display: flex; align-items: center; font-weight: 650; font-size: .92rem; cursor: pointer; list-style: none; }
+#im-sheet .im-cols summary::-webkit-details-marker { display: none; }
+#im-sheet .im-cols summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-2px); transition: transform .38s var(--spring, ease); }
+#im-sheet .im-cols[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+#im-sheet .im-cols .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 12px; }
+#im-sheet .im-pos { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; }
+#im-sheet .im-pos .tx { flex: 1; }
+#im-sheet .im-pos b { display: block; font-size: .9rem; }
+#im-sheet .im-pos small { color: var(--muted); font-size: .78rem; }
+#im-sheet .im-err:empty { display: none; }
+#im-sheet .im-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+#im-sheet .im-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--fill, color-mix(in srgb, var(--muted) 10%, transparent)); cursor: pointer; transition: opacity .38s var(--spring, ease); -webkit-tap-highlight-color: transparent; }
+#im-sheet .im-row .ck { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: transparent; box-shadow: inset 0 0 0 2px var(--muted); color: var(--accent-ink, #fff); transition: background .38s var(--spring, ease), box-shadow .38s var(--spring, ease); }
+#im-sheet .im-row.on .ck { background: var(--accent); box-shadow: none; }
+#im-sheet .im-row .ck svg { width: 14px; height: 14px; }
+#im-sheet .im-row:not(.on) { opacity: .5; }
+#im-sheet .im-row .tx { min-width: 0; }
+#im-sheet .im-row b { display: block; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#im-sheet .im-row small { color: var(--muted); font-size: .78rem; }
+#im-sheet .im-cat { position: relative; display: inline-block; }
+#im-sheet .im-cat select { position: absolute; inset: -8px -6px; width: calc(100% + 12px); height: calc(100% + 16px); opacity: 0; cursor: pointer; font-size: 16px; }
+#im-sheet .im-row .am { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#im-sheet .im-row .am.in { color: var(--in); }
 </style>
 </head>
 <body>
@@ -4354,8 +4383,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <button type="button" class="set-row " id="bk-load"><span class="tx"><b>Restaurar una copia</b><small>Carga un archivo guardado antes. Reemplaza lo que tienes ahora.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <button type="button" class="set-row " id="siri-open"><span class="tx"><b>Atajo de Siri «Agregar gasto»</b><small>Di «Oye Siri, agregar gasto» y Orbe se abre con el monto listo.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <button type="button" class="set-row " id="snap-open"><span class="tx"><b>Copias automáticas</b><small id="snap-sub">Orbe guarda sola una copia cada día en este teléfono, por si necesitas volver atrás.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      <button type="button" class="set-row " id="im-all"><span class="tx"><b>Importar movimientos del banco</b><small>Un archivo CSV o Excel de tu banco. Revisas antes de agregar.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <button type="button" class="set-row " id="ex-all"><span class="tx"><b>Exportar movimientos a Excel</b><small>Un archivo con todos tus movimientos para abrir en Excel o Numbers.</small></span><svg class="chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       <input type="file" id="bk-file" accept=".json,application/json" hidden>
+      <input type="file" id="im-file" accept=".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     </div>
     <p class="hint set-note" id="bk-note">Guarda una copia de vez en cuando en iCloud Drive.</p>
     <div class="set-h" hidden>Ahorro</div>
@@ -4773,6 +4804,26 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <p class="hint">Cada día, la primera vez que abres Orbe, se guarda cómo estaban tus datos. Se guardan las últimas 7. Toca una para volver a ese día.</p>
       <div class="set-group snap-list" id="snap-list"></div>
       <p class="hint snap-note">Estas copias viven dentro de este teléfono. Para no perder nada si cambias de teléfono, guarda también una copia en Archivos desde «Guardar una copia».</p>
+    </section>
+  </div>
+  <div class="sheet-backdrop" id="im-sheet" hidden>
+    <section class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="h-im">
+      <div class="sheet-head"><h2 id="h-im">Importar del banco</h2><button type="button" class="del" id="im-close" aria-label="Cerrar">✕</button></div>
+      <div class="im-acc" id="im-acc-w"><label for="im-acc">¿A qué cuenta van?</label><select id="im-acc"></select></div>
+      <p class="im-sum" id="im-sum"></p>
+      <details class="im-cols" id="im-cols">
+        <summary>Columnas del archivo</summary>
+        <div class="grid">
+          <div><label for="im-cf">Fecha</label><select id="im-cf"></select></div>
+          <div><label for="im-cd">Descripción</label><select id="im-cd"></select></div>
+          <div><label for="im-cm" id="im-cm-l">Monto</label><select id="im-cm"></select></div>
+          <div id="im-cr-w" hidden><label for="im-cc">Abonos (ingresos)</label><select id="im-cc"></select></div>
+        </div>
+        <div class="im-pos" id="im-pos-w"><span class="tx"><b>Los montos positivos son gastos</b><small>Actívalo si tu banco pone los gastos sin el signo menos.</small></span><button type="button" class="switch" id="im-pos" role="switch" aria-checked="false" aria-label="Los montos positivos son gastos"><span></span></button></div>
+      </details>
+      <p class="hint im-err" id="im-err" role="alert"></p>
+      <div class="im-list" id="im-list"></div>
+      <div class="sheet-foot"><button type="button" class="primary" id="im-go">Agregar movimientos</button></div>
     </section>
   </div>
   <div class="sheet-backdrop" id="ms-sheet" hidden>
@@ -8721,6 +8772,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         "cq-row": '<path d="M12 4v16M6 20h12M5 8h14"></path><path d="M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"></path>',
         "siri-open": '<rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path>',
         "snap-open": '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+        "im-all": '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M3 15h18M9 4v16"></path>',
         "ex-all": '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M3 15h18M9 4v16"></path>'
       };
       Object.keys(map).forEach(function (id) { var r = document.getElementById(id); if (r && !r.querySelector(".set-ic")) r.insertAdjacentHTML("afterbegin", I(map[id])); });
@@ -9049,7 +9101,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         ["Comisiones bancarias", "comision|comisiones"]
       ],
       ingreso: [
-        ["Sueldo", "sueldo|salario|quincena|nomina|pago del trabajo|me pagaron en el trabajo"],
+        ["Sueldo", "sueldo|salario|quincena|nomina|pago del trabajo|me pagaron en el trabajo|payroll|salary|paycheck"],
         ["Freelance", "freelance|cliente|proyecto|honorarios|trabajo extra"],
         ["Ventas", "venta|ventas|vendi"],
         ["Remesas", "remesa|remesas"],
@@ -9413,6 +9465,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       else if (!$("gm-sheet").hidden) closeGm();
       else if (!$("ge-sheet").hidden) closeGe();
       else if (!$("hd-sheet").hidden) closeHd();
+      else if (!$("im-sheet").hidden) closeIm();
       else if (!$("snap-sheet").hidden) $("snap-sheet").hidden = true;
       else if (!$("siri-sheet").hidden) $("siri-sheet").hidden = true;
       else if (!$("cloud-sheet").hidden) $("cloud-sheet").hidden = true;
@@ -11299,6 +11352,278 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       });
       shareOrDownload(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }), "orbe-movimientos-" + today() + ".csv", "Movimientos de Orbe", "Archivo listo. Se abre en Excel o Numbers.");
     });
+    /* ---------- Importar movimientos del banco (CSV o Excel) ----------
+       Lee el archivo en el teléfono, propone categoría y marca los que ya están. No guarda nada hasta «Agregar N movimientos». */
+    var IMP = { rows: [], head: null, cols: null, data: [], acc: null, posG: false, name: "" };
+    function impN(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
+    var IMP_H = {
+      fecha: /^(fecha|date|dia|transaction date|trans date|fecha (de )?(la )?(operacion|transaccion|movimiento|compra)|fecha valor|fecha contable|posting date|post date|posted date|booking date)$/,
+      desc: /^(descripcion|concepto|description|detalle|detalles|memo|payee|nombre|comercio|merchant|establecimiento|movimiento|transaccion|nota|glosa|details|name|referencia descriptiva|descripcion del movimiento)$/,
+      monto: /^(monto|importe|amount|valor|cantidad|total|monto (en )?\w+|importe \w+)$/,
+      deb: /^(debito|debitos|cargo|cargos|retiro|retiros|debit|debits|withdrawal|withdrawals|egreso|egresos|salida|salidas|debe)$/,
+      cred: /^(credito|creditos|abono|abonos|deposito|depositos|credit|credits|deposit|deposits|ingreso|ingresos|entrada|entradas|haber)$/,
+      cat: /^(categoria|category)$/
+    };
+    function impCsv(text) {
+      text = text.replace(/^﻿/, "");
+      var first = text.split(/\r?\n/).slice(0, 15).join("\n"), best = ",", bn = -1;
+      [";", ",", "\t", "|"].forEach(function (d) { var n = first.split(d).length; if (n > bn) { bn = n; best = d; } });
+      var rows = [], row = [], cell = "", q = false, i, ch;
+      for (i = 0; i < text.length; i++) {
+        ch = text[i];
+        if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+        if (ch === '"' && cell === "") q = true;
+        else if (ch === best) { row.push(cell); cell = ""; }
+        else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+        else cell += ch;
+      }
+      if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+      return rows.map(function (r) { return r.map(function (c) { return c.trim(); }); }).filter(function (r) { return r.some(function (c) { return c !== ""; }); });
+    }
+    // .xlsx: es un zip con XML adentro; se abre con lo que trae el navegador (sin librerías)
+    function impXlsx(buf) {
+      var u = new Uint8Array(buf), dv = new DataView(buf), e = -1, i;
+      for (i = u.length - 22; i >= 0 && i > u.length - 70000; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+      if (e < 0) return Promise.reject(new Error("zip"));
+      var n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true), files = {};
+      for (i = 0; i < n; i++) {
+        var meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+        var name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+        files[name] = { meth: meth, csz: csz, off: off };
+        p += 46 + nl + xl + cl;
+      }
+      function get(name) {
+        var f = files[name]; if (!f) return Promise.resolve("");
+        var s = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = u.subarray(s, s + f.csz);
+        if (f.meth === 0) return Promise.resolve(new TextDecoder().decode(data));
+        if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("inflate"));
+        return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      }
+      var sheet = Object.keys(files).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort()[0];
+      if (!sheet) return Promise.reject(new Error("sheet"));
+      return Promise.all([get("xl/sharedStrings.xml"), get(sheet)]).then(function (r) {
+        var P = new DOMParser(), ss = [];
+        if (r[0]) [].forEach.call(P.parseFromString(r[0], "application/xml").getElementsByTagName("si"), function (si) { ss.push([].map.call(si.getElementsByTagName("t"), function (t) { return t.textContent; }).join("")); });
+        var doc = P.parseFromString(r[1], "application/xml"), out = [];
+        [].forEach.call(doc.getElementsByTagName("row"), function (rw) {
+          var row = [];
+          [].forEach.call(rw.getElementsByTagName("c"), function (c) {
+            var ref = c.getAttribute("r") || "", col = 0, m = ref.match(/^[A-Z]+/);
+            if (m) for (var k = 0; k < m[0].length; k++) col = col * 26 + m[0].charCodeAt(k) - 64;
+            col = m ? col - 1 : row.length;
+            var t = c.getAttribute("t"), v = c.getElementsByTagName("v")[0], val = v ? v.textContent : "";
+            if (t === "s") val = ss[Number(val)] || "";
+            else if (t === "inlineStr") { var is = c.getElementsByTagName("t")[0]; val = is ? is.textContent : ""; }
+            else if (t !== "str" && t !== "b" && t !== "e" && val !== "") val = { n: Number(val) };
+            while (row.length < col) row.push("");
+            row[col] = val;
+          });
+          if (row.some(function (x) { return x !== ""; })) out.push(row);
+        });
+        return out;
+      });
+    }
+    function impNum(v) {
+      if (v && typeof v === "object") return isFinite(v.n) ? v.n : null;
+      var s = String(v || "").replace(/[\s ]/g, ""); if (!s || !/\d/.test(s)) return null;
+      var neg = /^\(.*\)$/.test(s) || /^[^\d]*[-−]/.test(s) || /[-−]$/.test(s) || /(db|dr)$/i.test(s);
+      s = s.replace(/[^\d.,]/g, "");
+      var hasD = s.indexOf(".") >= 0, hasC = s.indexOf(",") >= 0, x;
+      if (hasD && hasC) { var ld = Math.max(s.lastIndexOf("."), s.lastIndexOf(",")); x = Number(s.slice(0, ld).replace(/[.,]/g, "") + "." + s.slice(ld + 1)); }
+      else if (hasD || hasC) {
+        var pt = s.split(hasD ? "." : ",");
+        if (pt.length > 2 || (pt[1].length === 3 && pt[0] !== "0")) x = Number(pt.join(""));
+        else x = Number(pt[0] + "." + pt[1]);
+      } else x = Number(s);
+      return isFinite(x) ? (neg ? -x : x) : null;
+    }
+    var IMP_MES = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+    function impParts(v) {
+      if (v && typeof v === "object") { if (v.n > 20000 && v.n < 80000) { var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v.n) * 86400000); return { y: d.getUTCFullYear(), a: d.getUTCMonth() + 1, b: d.getUTCDate(), iso: true }; } return null; }
+      var s = impN(v), m;
+      if ((m = String(v).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return { y: +m[1], a: +m[2], b: +m[3], iso: true };
+      if ((m = String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})\b/))) return { y: +m[3] < 100 ? 2000 + +m[3] : +m[3], a: +m[1], b: +m[2] };
+      if ((m = s.match(/^(\d{1,2}) (?:de )?([a-z]{3})[a-z]* (?:de )?(\d{2,4})/)) && IMP_MES[m[2]]) return { y: +m[3] < 100 ? 2000 + +m[3] : +m[3], a: IMP_MES[m[2]], b: +m[1], iso: true };
+      if ((m = s.match(/^([a-z]{3})[a-z]* (\d{1,2}) (\d{4})/)) && IMP_MES[m[1]]) return { y: +m[3], a: IMP_MES[m[1]], b: +m[2], iso: true };
+      return null;
+    }
+    function impIso(p, mdy) {
+      if (!p) return "";
+      var mo = p.iso || mdy ? p.a : p.b, da = p.iso || mdy ? p.b : p.a;
+      if (!(mo >= 1 && mo <= 12 && da >= 1 && da <= 31 && p.y > 1990 && p.y < 2100)) return "";
+      var d = new Date(p.y, mo - 1, da); if (d.getMonth() !== mo - 1) return "";
+      return p.y + "-" + pad2(mo) + "-" + pad2(da);
+    }
+    // Encuentra la fila de títulos y qué columna es cada cosa; si no hay títulos, mira el contenido
+    function impDetect(rows) {
+      var hi = -1, c = null, i, j;
+      for (i = 0; i < Math.min(rows.length, 30) && hi < 0; i++) {
+        var h = rows[i].map(impN), f = -1, d = -1, mo = -1, db = -1, cr = -1, ca = -1;
+        h.forEach(function (x, k) {
+          if (f < 0 && IMP_H.fecha.test(x)) f = k; else if (d < 0 && IMP_H.desc.test(x)) d = k;
+          else if (mo < 0 && IMP_H.monto.test(x)) mo = k; else if (db < 0 && IMP_H.deb.test(x)) db = k; else if (cr < 0 && IMP_H.cred.test(x)) cr = k; else if (ca < 0 && IMP_H.cat.test(x)) ca = k;
+        });
+        if (f >= 0 && (mo >= 0 || db >= 0 || cr >= 0)) { hi = i; c = { f: f, d: d, m: mo, db: mo >= 0 ? -1 : db, cr: mo >= 0 ? -1 : cr, ca: ca }; }
+      }
+      var body = rows.slice(hi + 1), w = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+      if (!c) {
+        var sc = [];
+        for (j = 0; j < w; j++) { var nd = 0, nn = 0, len = 0; body.slice(0, 60).forEach(function (r) { if (impParts(r[j])) nd++; else if (impNum(r[j]) !== null && /\d/.test(String(r[j] && r[j].n !== undefined ? r[j].n : r[j]))) nn++; else len += String(r[j] || "").length; }); sc.push({ nd: nd, nn: nn, len: len }); }
+        var by = function (k, ex) { var b = -1; sc.forEach(function (s, q) { if (ex.indexOf(q) < 0 && (b < 0 || s[k] > sc[b][k])) b = q; }); return b; };
+        var f0 = by("nd", []); if (f0 < 0 || !sc[f0].nd) return null;
+        var m0 = -1; sc.forEach(function (s, q) { if (q !== f0 && s.nn >= sc[f0].nd * 0.6) m0 = q; });
+        if (m0 < 0) return null;
+        c = { f: f0, d: by("len", [f0, m0]), m: m0, db: -1, cr: -1, ca: -1 };
+      }
+      if (c.d < 0) { var bl = -1, bv = 0; for (j = 0; j < w; j++) { if (j === c.f || j === c.m || j === c.db || j === c.cr) continue; var L = 0; body.slice(0, 40).forEach(function (r) { if (typeof r[j] === "string" && impNum(r[j]) === null) L += r[j].length; }); if (L > bv) { bv = L; bl = j; } } c.d = bl; }
+      return { head: hi, cols: c, width: w };
+    }
+    function impCap(s) {
+      s = String(s || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (s.length > 3 && s === s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(s)) s = s.toLowerCase().replace(/(^|[\s\-\/*.])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      return s;
+    }
+    function impCat(desc, tipo, catCell) {
+      var list = CATS[tipo] || [], i;
+      if (catCell) { var cc = list.filter(function (x) { return impN(x) === impN(catCell); })[0]; if (cc) return cc; }
+      if (desc) {
+        // Primero lo que ya hiciste: la categoría que usaste antes con esa misma descripción
+        var key = qxNorm(desc).trim(), prev = state.items.filter(function (it) { return it.tipo === tipo && it.nota && qxNorm(it.nota).trim() === key && list.indexOf(it.cat) >= 0; }).sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; })[0];
+        if (prev) return prev.cat;
+        var nn = " " + qxNorm(desc).replace(/[^\w\s]/g, " ").replace(/\s+/g, " ") + " ";
+        for (i = 0; i < list.length; i++) if (nn.indexOf(" " + qxNorm(list[i]).trim() + " ") >= 0) return list[i];
+        var rr = QX_CAT[tipo] || [];
+        for (i = 0; i < rr.length; i++) if (list.indexOf(rr[i][0]) >= 0 && new RegExp("\\b(" + rr[i][1] + ")\\b").test(nn)) return rr[i][0];
+      }
+      return tipo === "ingreso" ? (list.indexOf("Otros ingresos") >= 0 ? "Otros ingresos" : list[list.length - 1]) : (list.indexOf("Otros") >= 0 ? "Otros" : list[list.length - 1]);
+    }
+    // Arma la lista con las columnas elegidas: tipo por el signo, categoría propuesta y repetidos apagados
+    function impBuild() {
+      var c = IMP.cols, body = IMP.rows.slice(IMP.head + 1), mdy = false, dmy = false, out = [], skip = 0;
+      if (!c || c.f < 0) { IMP.data = []; return; }
+      body.forEach(function (r) { var p = impParts(r[c.f]); if (p && !p.iso) { if (p.a > 12) dmy = true; else if (p.b > 12) mdy = true; } });
+      var useMdy = mdy && !dmy ? true : dmy ? false : LOC.id === "US";
+      var anyNeg = false;
+      if (c.m >= 0) body.forEach(function (r) { var v = impNum(r[c.m]); if (v < 0) anyNeg = true; });
+      if (IMP.posG === null) IMP.posG = c.m >= 0 && !anyNeg;
+      body.forEach(function (r, k) {
+        var fecha = impIso(impParts(r[c.f]), useMdy), v = null;
+        if (c.m >= 0) { v = impNum(r[c.m]); if (v !== null && IMP.posG) v = -v; }
+        else { var dv = c.db >= 0 ? impNum(r[c.db]) : null, cv = c.cr >= 0 ? impNum(r[c.cr]) : null; if (dv !== null || cv !== null) v = Math.abs(cv || 0) - Math.abs(dv || 0); }
+        if (!fecha || v === null || Math.round(Math.abs(v) * 100) === 0) { skip++; return; }
+        var tipo = v < 0 ? "gasto" : "ingreso", desc = c.d >= 0 ? impCap(typeof r[c.d] === "object" ? String(r[c.d].n) : r[c.d]) : "";
+        out.push({ k: k, fecha: fecha, tipo: tipo, monto: Math.round(Math.abs(v) * 100) / 100, nota: desc, cat: impCat(desc, tipo, c.ca >= 0 ? r[c.ca] : ""), on: true, dup: false });
+      });
+      out.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.k - b.k; });
+      IMP.data = out; IMP.skip = skip;
+      impDups();
+    }
+    // Ya está en Orbe: misma cuenta, mismo día, mismo tipo y mismo monto. Cada movimiento de Orbe cuenta una sola vez.
+    function impDups() {
+      var a = IMP.acc, used = {};
+      IMP.data.forEach(function (x) {
+        var m = a ? state.items.filter(function (it) { return !used[it.id] && it.cuenta === a.id && it.tipo === x.tipo && it.fecha === x.fecha && Math.abs(it.monto - x.monto) < 0.005; })[0] : null;
+        var was = x.dup; x.dup = !!m; if (m) used[m.id] = true;
+        if (x.dup !== was) x.on = !x.dup;
+      });
+    }
+    var IMP_CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+    function impColOpts(sel, val, none) {
+      var hr = IMP.head >= 0 ? IMP.rows[IMP.head] : null, html = none ? '<option value="-1">' + none + "</option>" : "";
+      for (var j = 0; j < IMP.width; j++) { var t = hr && hr[j] ? String(hr[j]) : "Columna " + (j + 1), ex = IMP.rows[IMP.head + 1] ? IMP.rows[IMP.head + 1][j] : ""; if (ex && typeof ex === "object") ex = String(ex.n); html += '<option value="' + j + '">' + esc(t + (ex && !hr ? " · " + String(ex).slice(0, 18) : "")) + "</option>"; }
+      $(sel).innerHTML = html; $(sel).value = String(val);
+    }
+    function impRender() {
+      var a = IMP.acc, d = IMP.data, on = d.filter(function (x) { return x.on; }).length, dups = d.filter(function (x) { return x.dup; }).length;
+      $("h-im").textContent = a ? "Importar a " + a.nombre : "Importar del banco";
+      var s = d.length + (d.length === 1 ? " movimiento" : " movimientos") + " del archivo";
+      if (dups) s += " · " + dups + (dups === 1 ? " ya estaba (no se agrega)" : " ya estaban (no se agregan)");
+      if (IMP.skip) s += " · " + IMP.skip + (IMP.skip === 1 ? " fila sin fecha o monto" : " filas sin fecha o monto");
+      $("im-sum").textContent = d.length ? s : "";
+      $("im-err").textContent = d.length ? "" : "No encontré fechas y montos en este archivo. Revisa las columnas.";
+      if (!d.length) $("im-cols").open = true;
+      $("im-list").innerHTML = d.slice(0, 600).map(function (x, i) {
+        var cats = (CATS[x.tipo] || []).map(function (c) { return '<option' + (c === x.cat ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
+        return '<div class="im-row' + (x.on ? " on" : "") + (x.dup ? " dup" : "") + '" data-im="' + i + '" role="checkbox" tabindex="0" aria-checked="' + x.on + '">' +
+          '<span class="ck">' + (x.on ? IMP_CK : "") + '</span><span class="tx"><b>' + esc(x.nota || (x.tipo === "ingreso" ? "Ingreso" : "Gasto")) + '</b><small>' + esc(dateLabel(x.fecha).replace(/ \d{4}$/, x.fecha.slice(0, 4) === today().slice(0, 4) ? "" : " " + x.fecha.slice(0, 4))) + ' · <span class="im-cat">' + (x.dup ? "Ya está en Orbe" : esc(x.cat)) + (x.dup ? "" : '<select data-imc="' + i + '" aria-label="Categoría">' + cats + "</select>") + "</span></small></span>" +
+          '<span class="am' + (x.tipo === "ingreso" ? " in" : "") + '">' + (x.tipo === "ingreso" ? "+" : "−") + esc(money(x.monto, a ? a.moneda : "USD")) + "</span></div>";
+      }).join("");
+      $("im-go").textContent = on ? "Agregar " + on + (on === 1 ? " movimiento" : " movimientos") : "Agregar movimientos";
+      $("im-go").disabled = !on || !a;
+    }
+    function impFill() {
+      var accs = state.accounts.filter(function (a) { return !a.ahorro; });
+      $("im-acc").innerHTML = accs.map(function (a) { return '<option value="' + esc(String(a.id)) + '">' + esc(a.nombre + " · " + curLabel(a.moneda)) + "</option>"; }).join("");
+      var la = accById(state.lastAcc); IMP.acc = la && !la.ahorro ? la : accs[0] || null;
+      if (IMP.acc) $("im-acc").value = String(IMP.acc.id);
+      $("im-acc-w").hidden = !accs.length;
+      var c = IMP.cols || { f: -1, d: -1, m: -1, db: -1, cr: -1, ca: -1 };
+      impColOpts("im-cf", c.f); impColOpts("im-cd", c.d, "Ninguna"); impColOpts("im-cm", c.m >= 0 ? c.m : c.db, "");
+      $("im-cm-l").textContent = c.db >= 0 ? "Cargos (gastos)" : "Monto";
+      $("im-cr-w").hidden = c.db < 0; if (c.db >= 0) impColOpts("im-cc", c.cr, "Ninguna");
+      $("im-pos").setAttribute("aria-checked", String(!!IMP.posG)); $("im-pos-w").hidden = c.db >= 0;
+      $("im-cols").open = false;
+    }
+    function impOpen(rows, name) {
+      var det = impDetect(rows);
+      IMP.rows = rows; IMP.name = name; IMP.posG = null;
+      IMP.head = det ? det.head : -1; IMP.width = det ? det.width : Math.max.apply(null, rows.map(function (r) { return r.length; }).concat([1]));
+      IMP.cols = det ? det.cols : null;
+      impFill();
+      impBuild();
+      if (!state.accounts.filter(function (a) { return !a.ahorro; }).length) { showToast("Primero crea la cuenta a la que van estos movimientos."); return; }
+      $("im-pos").setAttribute("aria-checked", String(!!IMP.posG));
+      impRender();
+      $("im-sheet").hidden = false;
+      var bx = document.querySelector("#im-sheet .sheet"); if (bx) bx.scrollTop = 0;
+    }
+    function closeIm() { $("im-sheet").hidden = true; IMP.rows = []; IMP.data = []; }
+    $("im-all").addEventListener("click", function () { $("im-file").value = ""; $("im-file").click(); });
+    $("im-file").addEventListener("change", function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { showToast("Ese archivo es muy grande. Descarga solo los últimos meses."); return; }
+      var name = f.name || "", isX = /\.xlsx$/i.test(name) || /sheet/.test(f.type);
+      if (/\.xls$/i.test(name)) { showToast("Ese Excel es de un formato viejo. Guárdalo como .xlsx o CSV y vuelve a intentarlo."); return; }
+      f.arrayBuffer().then(function (buf) {
+        if (isX) return impXlsx(buf);
+        var t; try { t = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder("windows-1252").decode(buf); }
+        return impCsv(t);
+      }).then(function (rows) {
+        if (!rows || rows.length < 1) { showToast("El archivo está vacío."); return; }
+        impOpen(rows, name);
+      }).catch(function () { showToast("No pude leer el archivo. Prueba descargarlo de tu banco como CSV."); });
+    });
+    window.__impOpenText = function (text) { impOpen(impCsv(text), "prueba.csv"); };
+    window.__impParse = function (text) { var rows = impCsv(text), d = impDetect(rows); IMP.rows = rows; IMP.head = d ? d.head : -1; IMP.cols = d ? d.cols : null; IMP.posG = null; IMP.acc = null; impBuild(); return IMP.data.map(function (x) { return { fecha: x.fecha, tipo: x.tipo, monto: x.monto, nota: x.nota, cat: x.cat }; }); };
+    $("im-acc").addEventListener("change", function () { IMP.acc = accById(this.value); impDups(); impRender(); });
+    function impColsChange() {
+      var c = IMP.cols || (IMP.cols = { f: -1, d: -1, m: -1, db: -1, cr: -1, ca: -1 });
+      c.f = Number($("im-cf").value); c.d = Number($("im-cd").value);
+      if (c.m >= 0 || c.db < 0) c.m = Number($("im-cm").value); else { c.db = Number($("im-cm").value); c.cr = Number($("im-cc").value); }
+      impBuild(); impRender();
+    }
+    ["im-cf", "im-cd", "im-cm", "im-cc"].forEach(function (id) { $(id).addEventListener("change", impColsChange); });
+    $("im-pos").addEventListener("click", function () { IMP.posG = !IMP.posG; this.setAttribute("aria-checked", String(IMP.posG)); impBuild(); impRender(); });
+    $("im-list").addEventListener("change", function (e) {
+      var s = e.target.closest("[data-imc]"); if (!s) return;
+      var x = IMP.data[Number(s.getAttribute("data-imc"))]; if (!x) return;
+      x.cat = s.value; impRender();
+    });
+    function impToggle(row) { var x = IMP.data[Number(row.getAttribute("data-im"))]; if (!x) return; x.on = !x.on; impRender(); }
+    $("im-list").addEventListener("click", function (e) { if (e.target.closest("select")) return; var r = e.target.closest("[data-im]"); if (r) impToggle(r); });
+    $("im-list").addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && e.target.matches("[data-im]")) { e.preventDefault(); impToggle(e.target); var k = e.target.getAttribute("data-im"); var n = document.querySelector('[data-im="' + k + '"]'); if (n) n.focus(); } });
+    $("im-go").addEventListener("click", function () {
+      var a = IMP.acc, sel = IMP.data.filter(function (x) { return x.on; });
+      if (!a || !sel.length) return;
+      var base = Date.now();
+      sel.forEach(function (x, i) { state.items.push({ id: base + i, tipo: x.tipo, monto: x.monto, moneda: a.moneda, cuenta: a.id, cat: x.cat, fecha: x.fecha, nota: x.nota, src: "banco" }); });
+      state.lastAcc = a.id;
+      save(); render();
+      closeIm();
+      showToast("Listo: " + sel.length + (sel.length === 1 ? " movimiento agregado a " : " movimientos agregados a ") + a.nombre + ".");
+    });
+    $("im-close").addEventListener("click", closeIm);
+    $("im-sheet").addEventListener("click", function (e) { if (e.target === $("im-sheet")) closeIm(); });
     var nudgeOff = false;
     function renderNudge() {
       var el = $("bk-nudge"), n = state.items.length;
