@@ -29,6 +29,7 @@ Cada prueba imprime ✓ o «✗ FALLA», y al final se ven los errores de la pá
 | `kbnota.test.js` | Con el teclado abierto, la hoja de Nuevo movimiento sube y el monto y la nota quedan a la vista |
 | `c.test.js` | Nuevo movimiento: fichas de Cuenta, Fecha y Nota, número que salta y guardado |
 | `bigsave.test.js` | Pago, transferencia, ahorro y meta se guardan con el monto grande |
+| `patrones.test.js` | Patrones del diagnóstico: pagos que se repiten, comercio repetido y día de la semana |
 | `limaviso.test.js` | Aviso de límite en Nuevo movimiento: 80 %, pasarse, semanal o mensual, ingresos y sin límite |
 | `cf.test.js` | «Libre para usar» en Inicio: el número, el detalle al tocarlo, que se recuerda, el ojito de ahorros y el aviso de déficit |
 | `qx.test.js` | Escribe o dicta: el intérprete (monto, moneda, cuenta, fecha, categoría y nota), que la hoja se llena sin guardar y que Agregar guarda una sola vez |

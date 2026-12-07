@@ -6489,11 +6489,53 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       if (!ant && cur.catN[c] >= 6 && cur.cat[c] / cur.exp >= 0.1 && (cur.cat[c] / cur.catN[c]) / cur.exp < 0.05) ant = c;
     });
     if (ant) add("tip", "Gastos pequeños que se acumulan", "Tienes " + cur.catN[ant] + " gastos en " + ant + " con un promedio de " + m(cur.cat[ant] / cur.catN[ant]) + ". Juntos suman " + m(cur.cat[ant]) + ": revisa cuáles puedes evitar.");
+    // Patrones (06-12-2026): pagos que se repiten cada mes, el comercio al que más vuelves y el día de la semana en que más gastas
+    patternInsights(mstr).forEach(function (x) { add(x[0], x[1], x[2]); });
     if (cur.miss) add("info", "Faltan datos de tasa", "Algunos movimientos no se incluyeron porque falta la tasa de cambio.");
     var rank = { warn: 0, tip: 1, info: 2, good: 3 };
     out = out.map(function (o, i) { o.i = i; return o; }).sort(function (a, b) { return rank[a.kind] - rank[b.kind] || a.i - b.i; }).slice(0, 7);
     return { cur: cur, prev: prev, items: out };
   }
+  function patternInsights(mstr) {
+    var D = state.disp, out = [], m = function (n) { return money(n, D); };
+    var nk = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); };
+    var gastos = state.items.filter(function (it) { return it.tipo === "gasto" && it.fecha && !it.auto; });
+    // 1. Pagos que se repiten: misma nota, en 3 meses seguidos hasta este (o 2 y este), con monto parecido (±10 %)
+    var ms = [mstr, prevMonth(mstr), prevMonth(prevMonth(mstr))], by = {};
+    gastos.forEach(function (it) {
+      var mo = it.fecha.slice(0, 7), k = nk(it.nota); if (!k || ms.indexOf(mo) < 0) return;
+      var v = conv(it.monto, it.moneda, D); if (v === null) return;
+      (by[k] = by[k] || { n: it.nota, mo: {} }).mo[mo] = (by[k].mo[mo] || 0) + v;
+    });
+    var subs = [];
+    Object.keys(by).forEach(function (k) {
+      var x = by[k], vals = ms.map(function (mo) { return x.mo[mo] || 0; }), hit = vals.filter(function (v) { return v > 0; });
+      if (hit.length < 2 || !(vals[1] > 0)) return;
+      var lo = Math.min.apply(null, hit), hi = Math.max.apply(null, hit);
+      if (hi > lo * 1.1 + 0.01) return;
+      subs.push({ n: x.n, v: vals[1] });
+    });
+    if (subs.length >= 2) {
+      subs.sort(function (a, b) { return b.v - a.v; });
+      var tot = subs.reduce(function (s0, x) { return s0 + x.v; }, 0);
+      out.push(["info", "Pagos que se repiten cada mes", subs.slice(0, 4).map(function (x) { return x.n + " " + m(x.v); }).join(" · ") + (subs.length > 4 ? " y " + (subs.length - 4) + " más" : "") + ". Suman unos " + m(tot) + " al mes: revisa si todos te siguen sirviendo."]);
+    }
+    // 2. El comercio al que más vuelves este mes (4 veces o más)
+    var cnt = {};
+    gastos.forEach(function (it) { if (it.fecha.slice(0, 7) !== mstr) return; var k = nk(it.nota); if (!k) return; var v = conv(it.monto, it.moneda, D); if (v === null) return; var c = cnt[k] = cnt[k] || { n: it.nota, c: 0, v: 0 }; c.c++; c.v += v; });
+    var top = Object.keys(cnt).map(function (k) { return cnt[k]; }).filter(function (x) { return x.c >= 4; }).sort(function (a, b) { return b.c - a.c || b.v - a.v; })[0];
+    if (top) out.push(["tip", "Vas mucho a " + top.n, top.c + " veces este mes, " + m(top.v) + " en total (unos " + m(top.v / top.c) + " cada vez)."]);
+    // 3. El día de la semana en que más gastas (últimos 60 días, con al menos 12 gastos): si se lleva el 30 % o más
+    var end = mstr === today().slice(0, 7) ? today() : mstr + "-31", from = addDaysIso(end > today() ? today() : end, -60), wd = [0, 0, 0, 0, 0, 0, 0], tot2 = 0, n2 = 0;
+    gastos.forEach(function (it) { if (it.fecha < from || it.fecha > end) return; var v = conv(it.monto, it.moneda, D); if (v === null) return; var d = new Date(Number(it.fecha.slice(0, 4)), Number(it.fecha.slice(5, 7)) - 1, Number(it.fecha.slice(8, 10))).getDay(); wd[d] += v; tot2 += v; n2++; });
+    if (n2 >= 12 && tot2 > 0) {
+      var bi = wd.indexOf(Math.max.apply(null, wd)), sh = wd[bi] / tot2;
+      var DN = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
+      if (sh >= 0.3) out.push(["info", "Los " + DN[bi] + " gastas más", "Se llevan el " + Math.round(sh * 100) + "% de tus gastos de los últimos 2 meses (" + m(wd[bi]) + "). Planear ese día te ayuda a gastar menos."]);
+    }
+    return out;
+  }
+  window.__patterns = function (m) { return patternInsights(m || state.month); };
   function aiPrompt(mstr) {
     var D = state.disp, cur = monthAgg(mstr), prev = monthAgg(prevMonth(mstr));
     function f(n) { return Math.round(n * 100) / 100; }
