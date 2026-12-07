@@ -10,7 +10,7 @@ const { chromium, devices } = require('playwright');
     const et = new EventTarget(); et.height = innerHeight; et.offsetTop = 0; et.width = innerWidth; et.offsetLeft = 0; et.scale = 1; window.__vv = et;
     Object.defineProperty(window, 'visualViewport', { get: () => et }); }, d);
   await p.goto(APP); await p.waitForTimeout(4000); await p.addStyleTag({ content: '#inst{display:none!important}' });
-  await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800); await p.focus('#monto');
+  await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(800); await p.focus('#monto');
   await p.evaluate(() => { __vv.height = innerHeight - 330; __vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(500);
   const r = await p.evaluate(() => { const f = document.getElementById('kb-fill'), cs = getComputedStyle(f); return [cs.display, cs.height, cs.backgroundColor, getComputedStyle(document.querySelector('#sheet .sheet')).backgroundColor]; });
   console.log('relleno', r, await p.evaluate(() => document.activeElement.id));

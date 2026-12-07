@@ -6,7 +6,7 @@ await p.addInitScript(x=>{localStorage.setItem('gastos-v1',JSON.stringify(x));lo
  const et=new EventTarget();et.height=innerHeight;et.offsetTop=0;et.width=innerWidth;et.offsetLeft=0;et.scale=1;window.__vv=et;Object.defineProperty(window,'visualViewport',{get:()=>et});
  window.__rec=(f,ms)=>new Promise(res=>{const v=[],t0=performance.now();(function s(n){v.push(f());if(n-t0<ms)requestAnimationFrame(s);else res(v);})(t0);});},require('./datos.js')());
 await p.goto(APP);await p.waitForTimeout(4000);
-await p.evaluate(()=>document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-dial="mov"]').click());await p.waitForTimeout(900);
+await p.evaluate(()=>document.getElementById('fab').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-dial="mov"]').click());await p.waitForTimeout(900);
 const kb=async(f,k)=>{const pr=p.evaluate(()=>__rec(()=>Math.round(document.querySelector('#sheet .sheet').getBoundingClientRect().bottom),1400));
  await p.evaluate(f=>{if(f==='nota')document.getElementById('ms-nota').click();else document.getElementById(f).focus();},f);await p.waitForTimeout(300);
  await p.evaluate(k=>{__vv.height=innerHeight-k;__vv.dispatchEvent(new Event('resize'));},k);const v=await pr;

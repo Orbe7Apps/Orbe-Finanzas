@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright');
     await p.route(/dolarapi|pydolar|supabase|er-api|tasa.json|coingecko/, r => r.abort());
     await p.addInitScript(x => { if (!localStorage.getItem('gastos-v1')) localStorage.setItem('gastos-v1', JSON.stringify(x)); localStorage.setItem('orbe-act', String(Date.now())); }, d);
     await p.goto(APP); await p.waitForTimeout(3800); await p.addStyleTag({ content: '#inst{display:none!important}' });
-    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1000);
+    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1000);
     const vis = id => p.evaluate(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); return r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; }, id);
     if (th === 'light') {
       ok('fichas visibles: cuenta, Hoy, Nota (y el micrófono)', await p.evaluate(() => [...document.querySelectorAll('#mv-strip .ms:not(.ms-mic)')].map(b => b.textContent.trim()).map(t => t.replace(/^[A-Z]{1,2}(?=[A-Z][a-z])/, '')).join('|')) === 'Binance|Hoy|Nota', await p.evaluate(() => [...document.querySelectorAll('#mv-strip .ms')].map(b => b.textContent.trim()).join('|')));
