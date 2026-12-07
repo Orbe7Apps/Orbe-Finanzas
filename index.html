@@ -2591,7 +2591,9 @@ input, textarea, [contenteditable="true"], .hd-rows, .siri-url code { -webkit-us
 .hh-row > div { flex-wrap: nowrap !important; column-gap: 6px !important; padding: 7px 13px !important; border-radius: 99px; background: color-mix(in srgb, var(--ink) 6%, transparent); max-width: 100%; }
 .hh-row > div b { flex-basis: auto; font-size: 0.9rem; }
 /* Historial: el mes en puntos; cada punto crece según lo gastado ese día */
-.hdots { background: var(--surface); border-radius: 22px; padding: 14px 10px 10px; margin: 14px 0 4px; }
+.hdots { background: var(--surface); border-radius: 22px; padding: 14px 10px 10px; margin: 14px 0 18px; }
+.hdots .cal-more { margin-top: 2px; }
+.hdots-g { animation: fadeIn 0.39s ease; }
 .hdots[hidden] { display: none; }
 .hdots-h { display: flex; justify-content: space-between; align-items: center; min-height: 30px; margin: 0 6px 6px; }
 .hdots-h b { font-size: 0.88rem; }
@@ -7325,12 +7327,17 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var y = Number(vm.slice(0, 4)), m = Number(vm.slice(5, 7)), nd = new Date(y, m, 0).getDate(), first = (new Date(y, m - 1, 1).getDay() + 6) % 7, td = vm === curM ? Number(today().slice(8, 10)) : 0;
     var h = '<div class="hdots-h"><b>Gastos por día</b>' + (vm < curM ? '<button type="button" class="hdots-sh" data-share-month="' + vm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>Compartir</button>' : "") + '</div><div class="hdots-g">' +
       ["L", "M", "M", "J", "V", "S", "D"].map(function (w) { return '<span class="hdots-w" aria-hidden="true">' + w + "</span>"; }).join("");
-    for (var i = 0; i < first; i++) h += "<span></span>";
+    var cells = [];
+    for (var i = 0; i < first; i++) cells.push("<span></span>");
     for (var d = 1; d <= nd; d++) {
       var v = by[d] || 0, fut = td && d > td, sz = v ? Math.round(22 + Math.sqrt(v / mx) * 18) : 0;
-      h += '<button type="button" class="hdot' + (fut ? " fut" : "") + (d === td ? " hoy" : "") + (v ? " on" : "") + '" data-hday="' + vm + "-" + pad2(d) + '" style="--s:' + sz + "px;--i:" + d + '" aria-label="' + d + " de " + MESES[m - 1] + (v ? ", " + money(v, D) : ", sin gastos") + '"' + (fut ? " disabled" : "") + "><i></i><span>" + d + "</span></button>";
+      cells.push('<button type="button" class="hdot' + (fut ? " fut" : "") + (d === td ? " hoy" : "") + (v ? " on" : "") + '" data-hday="' + vm + "-" + pad2(d) + '" style="--s:' + sz + "px;--i:" + d + '" aria-label="' + d + " de " + MESES[m - 1] + (v ? ", " + money(v, D) : ", sin gastos") + '"' + (fut ? " disabled" : "") + "><i></i><span>" + d + "</span></button>");
     }
-    h += "</div>";
+    // Plegado como en Pagos: en el mes actual solo la semana de hoy; «Ver todo el mes» abre el resto
+    var folded = !hist.calOpen && !!td;
+    if (folded) { var wk = Math.floor((first + td - 1) / 7); cells = cells.slice(wk * 7, wk * 7 + 7); }
+    h += cells.join("") + "</div>";
+    if (td) h += '<button type="button" class="cal-more" data-cal-more>' + (folded ? "Ver todo el mes" : "Ver solo esta semana") + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (folded ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6") + '"></path></svg></button>';
     if (el._h !== h) {
       var anim = el._m !== vm; el.innerHTML = h; el._h = h; el._m = vm;
       if (anim) { el.classList.remove("anim"); void el.offsetWidth; el.classList.add("anim"); }
@@ -13298,6 +13305,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     });
     $("hist-more").addEventListener("click", function () { hist.n += 30; renderHistory(); });
     $("hist-days").addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-cal-more]")) { hist.calOpen = !hist.calOpen; renderHistory(); return; }
       var b = e.target.closest && e.target.closest("[data-hday]"); if (!b || b.disabled) return;
       var d = b.getAttribute("data-hday");
       var go = function () {
