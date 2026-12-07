@@ -49,7 +49,7 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   const r1 = await P('algo raro 7'); ok('sin categoría reconocible: no inventa una', !r1.cat);
   // 2. En la hoja: llena, no guarda, y guarda bien al tocar Agregar
   const n0 = await p.evaluate(() => JSON.parse(localStorage.getItem('gastos-v1')).items.length);
-  await p.evaluate(() => { document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+  await p.evaluate(() => { document.getElementById('fab').click(); });
   await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
   ok('la barra está arriba del monto', await p.evaluate(() => { const q = document.getElementById('qx-w'); return !q.hidden && q.getBoundingClientRect().bottom <= document.getElementById('amt-card').getBoundingClientRect().top + 1; }));
   await p.fill('#qx', 'Gasté 25 dólares en supermercado'); await p.press('#qx', 'Enter'); await p.waitForTimeout(500);
@@ -61,7 +61,7 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   const last = await p.evaluate(() => { const it = JSON.parse(localStorage.getItem('gastos-v1')).items; return it[it.length - 1]; });
   ok('al tocar Agregar se guarda una sola vez y bien', last.monto === 25 && last.cat === 'Alimentación' && last.nota === 'Supermercado' && last.tipo === 'gasto' && (await p.evaluate(() => JSON.parse(localStorage.getItem('gastos-v1')).items.length)) === n0 + 1, JSON.stringify(last));
   // la nota escrita a mano recuerda la categoría y la cuenta de ese comercio
-  await p.evaluate(() => { document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.getElementById('fab').click(); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
   await p.evaluate(() => document.getElementById('ms-nota').click()); await p.waitForTimeout(400);
   await p.fill('#nota', 'ferretería el clavo'); await p.evaluate(() => document.getElementById('nota').dispatchEvent(new Event('change', { bubbles: true }))); await p.waitForTimeout(400);
   const nm = await p.evaluate(() => ({ c: document.getElementById('cat').value, cu: document.getElementById('cuenta').value }));
@@ -81,7 +81,7 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   await p.evaluate(() => document.getElementById('sheet-close').click()); await p.waitForTimeout(700);
   await p.evaluate(() => document.querySelector('.tab[data-tab="0"]') && document.querySelector('.tab[data-tab="0"]').click()); await p.waitForTimeout(700);
   // ingreso cambia el tipo de la hoja
-  await p.evaluate(() => { document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { document.getElementById('fab').click(); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
   ok('al abrir de nuevo la barra está vacía', await p.evaluate(() => document.getElementById('qx').value === '' && document.getElementById('qx-hint').hidden));
   await p.fill('#qx', 'me pagaron la quincena 450'); await p.press('#qx', 'Enter'); await p.waitForTimeout(500);
   ok('un ingreso cambia la hoja a Ingreso', await p.evaluate(() => document.querySelector('.type-seg [data-type="ingreso"]').getAttribute('aria-pressed') === 'true' && document.getElementById('cat').value === 'Sueldo'));
@@ -91,7 +91,7 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   // 4. Capturas en oscuro y blanco y negro
   for (const [n, cf] of [['D', { cs: 'dark', st: { theme: 'dark' } }], ['M', { st: { mono: true } }]]) {
     ({ p, ctx } = await page(cf));
-    await p.evaluate(() => { document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { document.getElementById('fab').click(); }); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(1200); await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
     await p.screenshot({ path: OUT + '/qx-' + n + '-0.png' });
     await p.fill('#qx', 'Gasté 25 dólares en supermercado'); await p.press('#qx', 'Enter'); await p.waitForTimeout(700);
     await p.screenshot({ path: OUT + '/qx-' + n + '.png' });

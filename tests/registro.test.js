@@ -1,4 +1,4 @@
-// Registro mínimo (opción B, 07-12-2026): el + abre directo la hoja de gasto; mantener presionado abre el menú.
+// Registro mínimo (opción B, 07-12-2026): el + abre el menú y «Nuevo movimiento» abre la hoja limpia; mantener presionado abre Plantillas.
 // La hoja no tiene títulos, el dictado es un micrófono junto a las fichas y las categorías son círculos con «Más».
 const path = require('path');
 const APP = 'file://' + path.resolve(__dirname, '../index.html');
@@ -12,8 +12,10 @@ const { chromium, devices } = require('playwright');
     await p.addInitScript(x => { if (!localStorage.getItem('gastos-v1')) localStorage.setItem('gastos-v1', JSON.stringify(x)); localStorage.setItem('orbe-act', String(Date.now())); }, d);
     await p.goto(APP); await p.waitForTimeout(3500);
     const t = mono ? 'b/n: ' : '';
-    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(900);
-    ok(t + 'un toque en + abre la hoja sin el menú', await p.evaluate(() => !document.getElementById('sheet').hidden && document.getElementById('dial').hidden));
+    await p.evaluate(() => document.getElementById('fab').click()); await p.waitForTimeout(500);
+    ok(t + 'un toque en + abre el menú', await p.evaluate(() => !document.getElementById('dial').hidden && document.getElementById('sheet').hidden));
+    await p.evaluate(() => document.querySelector('[data-dial="mov"]').click()); await p.waitForTimeout(900);
+    ok(t + '«Nuevo movimiento» abre la hoja', await p.evaluate(() => !document.getElementById('sheet').hidden));
     const s = await p.evaluate(() => ({ title: getComputedStyle(document.getElementById('h-new')).position === 'absolute', lab: document.getElementById('monto-label').classList.contains('sr-only'), qx: document.getElementById('qx-w').hidden, mas: document.querySelector('#cat-btn span').textContent, row: !!document.querySelector('.cat-row #cat-quick') && !!document.querySelector('.cat-row #cat-btn'), add: document.getElementById('add').textContent }));
     ok(t + 'sin título ni «Monto ($)» a la vista', s.title && s.lab, JSON.stringify(s));
     ok(t + 'categorías en una fila con «Más»', s.row && s.mas === 'Más', s.mas);
@@ -33,8 +35,9 @@ const { chromium, devices } = require('playwright');
     await p.waitForTimeout(200); await p.evaluate(() => document.getElementById('add').click()); await p.waitForTimeout(700);
     const it = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('gastos-v1')); return [s.items.length, s.items[s.items.length - 1]]; });
     ok(t + 'guarda el gasto con la categoría tocada', it[0] === n0 + 1 && it[1].monto === 7 && it[1].tipo === 'gasto', JSON.stringify(it[1]));
-    await p.evaluate(() => document.getElementById('fab').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))); await p.waitForTimeout(500);
-    ok(t + 'mantener presionado abre el menú', await p.evaluate(() => !document.getElementById('dial').hidden && document.getElementById('sheet').hidden));
+    const fb = await p.evaluate(() => { const r = document.getElementById('fab').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await p.mouse.move(fb[0], fb[1]); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(700);
+    ok(t + 'mantener presionado el + abre Plantillas', await p.evaluate(() => !document.getElementById('tpl-sheet').hidden && document.getElementById('dial').hidden));
     await ctx.close();
   }
   ok('sin errores de la página', !errs.length, errs.join(' | '));

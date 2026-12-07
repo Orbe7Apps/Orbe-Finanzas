@@ -9569,8 +9569,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       mk.addEventListener("animationend", function (e) { if (e.target === mk) mk.classList.remove("spin"); });
     })();
     function closeDial() { $("dial").hidden = true; document.body.classList.remove("dial-open"); $("fab").setAttribute("aria-expanded", "false"); bgLock(document.documentElement.classList.contains("sheet-open")); }
-    // Un toque en + abre directo la hoja de gasto; mantener presionado abre el menú con lo demás
-    $("fab").addEventListener("click", function () { if ($("dial").hidden) openSheet(null); else closeDial(); });
+    $("fab").addEventListener("click", function () { if ($("dial").hidden) openDial(); else closeDial(); });
     (function () {
       var fab = $("fab"), tmr = 0, fired = false, sx = 0, sy = 0;
       function start(e) {
@@ -9579,7 +9578,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         tmr = setTimeout(function () {
           fired = true;
           if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
-          if ($("dial").hidden) openDial();
+          if (!$("dial").hidden) closeDial();
+          openTpl();
         }, 550);
       }
       function stop() { clearTimeout(tmr); }
@@ -9587,7 +9587,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       fab.addEventListener("mousedown", start);
       ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (ev) { fab.addEventListener(ev, stop, { passive: true }); });
       fab.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t && Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) > 12) stop(); }, { passive: true });
-      fab.addEventListener("contextmenu", function (e) { e.preventDefault(); if ($("dial").hidden) openDial(); });
+      fab.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       document.addEventListener("click", function (e) { if (fired && e.target.closest("#fab")) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
     })();
     $("qx-mic").addEventListener("click", function () {
