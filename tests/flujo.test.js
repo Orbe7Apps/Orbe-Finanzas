@@ -102,6 +102,12 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
   const c8 = await p.evaluate(() => window.__cashflow('USD'));
   ok('el gasto ya usado por un pago marcado no tapa el siguiente', c8.comprometido === 90, c8.comprometido);
   await ctx.close();
+  // Un ingreso de la semana pasada igual al sueldo de esta no da por cobrado el sueldo pendiente
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { items: it3.concat([{ id: 'sw', tipo: 'ingreso', monto: 200, moneda: 'USD', cuenta: 1, cat: 'Sueldo', fecha: '2026-11-07' }]),
+    payments: d3.payments.concat([{ id: 'q7', titulo: 'Sueldo', monto: 200, moneda: 'USD', fecha: '2026-11-14', paid: false, cobro: true }]) })));
+  const c9 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('el sueldo de la semana pasada no tapa el pendiente de esta', c9.porCobrar === 400, c9.porCobrar);
+  await ctx.close();
   // 3. Lo que no es proyección no cambia: el saldo de arriba y «cuánto puedo gastar hoy»
   const d0 = Object.assign(require('./datos.js')(), { trendMode: 'mes' });
   const snap = async (url, data) => {

@@ -6365,7 +6365,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       fuera: fuera.sort(function (a, b) { return b.v - a.v; }) };
   }
   // Pagos y cobros pendientes en Pagos que ya anotaste como gasto o ingreso, aunque no los marcaras como hechos:
-  // si hay un movimiento hasta hoy del mismo tipo, monto igual (±2 %, o ±10 % en otra moneda) y a 10 días o menos de su fecha,
+  // si hay un movimiento hasta hoy del mismo tipo, monto igual (±2 %, o ±10 % en otra moneda), hasta 10 días después de su fecha
+  // o poco antes (un pago hasta 5 días antes, por si pagaste adelantado; un cobro solo 1 día antes),
   // la predicción lo da por hecho, para no restarlo (o sumarlo) dos veces. Cada movimiento sirve para un solo pago:
   // primero los toman los pagos ya marcados, después los pendientes, el más cercano en fecha.
   function settledPays(D) {
@@ -6378,8 +6379,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var tipo = x.cobro ? "ingreso" : "gasto", best = null, bd = 99;
       mv.forEach(function (it) {
         if (it.tipo !== tipo || used[it.id]) return;
-        var v = conv(it.monto, it.moneda, D), dd = Math.abs(dn(it.fecha) - dn(x.fecha));
-        if (v === null || dd > 10 || Math.abs(v - pv) > Math.max(0.01, pv * (x.moneda === it.moneda ? 0.02 : 0.1))) return;
+        // Así el sueldo de la semana pasada no tapa el de esta
+        var v = conv(it.monto, it.moneda, D), df = dn(it.fecha) - dn(x.fecha), dd = Math.abs(df);
+        if (v === null || df < (x.cobro ? -1 : -5) || df > 10 || Math.abs(v - pv) > Math.max(0.01, pv * (x.moneda === it.moneda ? 0.02 : 0.1))) return;
         if (dd < bd) { bd = dd; best = it; }
       });
       if (best) { used[best.id] = true; if (!x.paid) done[x.id] = true; }
