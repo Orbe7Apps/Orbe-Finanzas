@@ -21,9 +21,14 @@ const { chromium, devices } = require('playwright');
     ok(t + 'categorías en una fila con «Más»', s.row && s.mas === 'Más', s.mas);
     ok(t + 'el botón dice «Agregar»', s.add === 'Agregar', s.add);
     ok(t + 'la barra de dictado empieza oculta', s.qx);
-    const ln = await p.evaluate(() => { const r = [...document.querySelectorAll('#mv-strip .ms')].map(e => e.getBoundingClientRect()), m = document.getElementById('qx-mic'), mr = m.getBoundingClientRect(), sr = m.querySelector('svg').getBoundingClientRect(); return { tops: new Set(r.map(x => Math.round(x.top))).size, inside: r.every(x => x.right <= innerWidth), dx: Math.abs(sr.left + sr.width / 2 - mr.left - mr.width / 2), dy: Math.abs(sr.top + sr.height / 2 - mr.top - mr.height / 2) }; });
+    const ln = await p.evaluate(() => { const r = [...document.querySelectorAll('#mv-strip .ms')].map(e => e.getBoundingClientRect()), m = document.getElementById('qx-mic'), mr = m.getBoundingClientRect(), sr = m.querySelector('svg').getBoundingClientRect(); const row = document.getElementById('ms-row').getBoundingClientRect(); return { tops: new Set(r.map(x => Math.round(x.top))).size, inside: row.right <= mr.left && mr.right <= innerWidth, dx: Math.abs(sr.left + sr.width / 2 - mr.left - mr.width / 2), dy: Math.abs(sr.top + sr.height / 2 - mr.top - mr.height / 2) }; });
     ok(t + 'con un nombre de cuenta largo, fichas y micrófono siguen en una línea', ln.tops === 1 && ln.inside, JSON.stringify(ln));
     ok(t + 'el micrófono queda centrado en su círculo', ln.dx < 0.5 && ln.dy < 0.5, JSON.stringify(ln));
+    // Con una nota muy larga, la cuenta no se sale de su burbuja: la fila se desliza de lado y el micrófono queda fijo (opción A, 08-12-2026)
+    await p.evaluate(() => { const n = document.getElementById('nota'); n.value = 'Compra en el supermercado Central Madeirense de la avenida'; n.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
+    const nl = await p.evaluate(() => { const a = document.getElementById('ms-acc'), ar = a.getBoundingClientRect(), av = a.querySelector('.acc-av').getBoundingClientRect(), r = document.getElementById('ms-row'), m = document.getElementById('qx-mic').getBoundingClientRect(); const before = r.scrollLeft; r.scrollLeft = 999; const moved = r.scrollLeft > before; r.scrollLeft = 0; return { avIn: av.left >= ar.left - 0.5 && av.right <= ar.right + 0.5, moved, mic: m.right <= innerWidth && m.width === 40, fade: r.style.getPropertyValue('--fr') }; });
+    ok(t + 'con una nota larga la cuenta no se sale de su burbuja y la fila se desliza', nl.avIn && nl.moved && nl.mic && nl.fade === '22px', JSON.stringify(nl));
+    await p.evaluate(() => { const n = document.getElementById('nota'); n.value = ''; n.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(100);
     await p.evaluate(() => document.getElementById('qx-mic').click()); await p.waitForTimeout(300);
     ok(t + 'el micrófono muestra la barra', await p.evaluate(() => !document.getElementById('qx-w').hidden && document.activeElement.id === 'qx'));
     if (mono) {

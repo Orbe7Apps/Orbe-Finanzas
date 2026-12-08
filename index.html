@@ -3383,14 +3383,18 @@ html.kb-up .sheet-backdrop:not([hidden]):not(#ai-sheet):not(#cloud-sheet) { top:
 .mv-strip .ms svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
 .mv-strip .ms .acc-av { width: 24px; height: 24px; font-size: .6rem; flex: none; }
 .mv-strip .ms.on { box-shadow: inset 0 0 0 2px var(--accent); }
-/* Las fichas y el micrófono van siempre en una línea: si el nombre de la cuenta es largo, se recorta */
+/* Las fichas y el micrófono van siempre en una línea. Si Cuenta, Fecha y Nota no caben (una nota larga),
+   su fila se desliza de lado con el dedo y se desvanece en el borde que tiene más; el micrófono queda fijo (opción A, 08-12-2026) */
 #sheet #mv-strip { flex-wrap: nowrap; }
 #sheet #mv-strip .ms { flex: none; }
-#sheet #mv-strip #ms-acc { flex: 0 1 auto; min-width: 0; }
-#sheet #mv-strip #ms-acc > span { max-width: none; min-width: 0; }
+#sheet #mv-strip .ms-row { display: flex; gap: 8px; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; margin: -4px 0; padding: 4px 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); }
+#sheet #mv-strip .ms-row::-webkit-scrollbar { display: none; }
+#sheet #mv-strip #ms-acc > span { max-width: 150px; }
+#sheet #mv-strip #ms-nota > span { max-width: 220px; }
 #sheet #mv-strip .ms.ms-mic { width: 40px; height: 40px; min-height: 40px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; }
 #sheet #mv-strip .ms.ms-mic svg { width: 18px; height: 18px; margin: 0; display: block; }
-@media (max-width: 360px) { #sheet #mv-strip { gap: 6px; } #sheet #mv-strip .ms:not(.ms-mic) { padding: 0 11px 0 9px; gap: 5px; } #sheet #mv-strip #ms-acc { min-width: 84px; } }
+@media (max-width: 360px) { #sheet #mv-strip, #sheet #mv-strip .ms-row { gap: 6px; } #sheet #mv-strip .ms:not(.ms-mic) { padding: 0 11px 0 9px; gap: 5px; } }
 #ms-nota:not(.has) span { color: var(--muted); }
 html.mono .mv-strip .ms svg { color: var(--ink); }
 html.mono .mv-strip .ms.on { box-shadow: inset 0 0 0 2px var(--ink); }
@@ -5651,9 +5655,11 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     </div>
     <div class="amt-quick" id="amt-quick" role="group" aria-label="Montos rápidos" hidden></div>
     <div class="mv-strip" id="mv-strip">
+      <div class="ms-row" id="ms-row">
       <button type="button" class="ms" id="ms-acc" aria-controls="acc-pick" aria-expanded="false"></button>
       <button type="button" class="ms" id="ms-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span id="ms-date-t"></span></button>
       <button type="button" class="ms" id="ms-nota" aria-controls="nota-w" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span id="ms-nota-t">Nota</span></button>
+      </div>
       <button type="button" class="ms ms-mic" id="qx-mic" aria-controls="qx-w" aria-expanded="false" aria-label="Escribir o dictar el gasto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
     </div>
     <div class="grid">
@@ -9389,7 +9395,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("h-new").textContent = it ? "Editar movimiento" : "Nuevo movimiento";
       $("add").textContent = it ? "Guardar cambios" : "Agregar";
       document.querySelector(".type-seg").style.display = it ? "none" : "";
-      $("qx-w").hidden = true; $("qx-mic").hidden = !!it; $("qx-mic").setAttribute("aria-expanded", "false"); $("qx").value = ""; $("qx-hint").hidden = true;
+      $("ms-row").scrollLeft = 0; $("qx-w").hidden = true; $("qx-mic").hidden = !!it; $("qx-mic").setAttribute("aria-expanded", "false"); $("qx").value = ""; $("qx-hint").hidden = true;
       if (mvTouched) { mvTouched.cat = false; mvTouched.acc = false; }
       $("err").textContent = "";
       $("ok").textContent = "";
@@ -9628,6 +9634,15 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     }
     $("ms-acc").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; msOpen("acc", o); if (o) msOpen("nota", false); });
     window.__msUpd = msUpd;
+    /* Fila de fichas deslizable: el borde se desvanece solo donde queda algo por ver */
+    (function () {
+      var r = $("ms-row");
+      function fade() { var m = r.scrollWidth - r.clientWidth; r.style.setProperty("--fl", r.scrollLeft > 1 ? "22px" : "0px"); r.style.setProperty("--fr", r.scrollLeft < m - 1 ? "22px" : "0px"); }
+      r.addEventListener("scroll", fade, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(fade).observe(r);
+      new MutationObserver(fade).observe(r, { subtree: true, childList: true, characterData: true });
+      fade();
+    })();
     $("ms-date").addEventListener("click", function () { $("fecha-btn").click(); });
     $("ms-nota").addEventListener("click", function () {
       var o = this.getAttribute("aria-expanded") !== "true"; msOpen("nota", o); if (o) { msOpen("acc", false); $("nota").focus(); }
