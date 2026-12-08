@@ -72,6 +72,17 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
   ok('fin de mes: comida, sueldo, gimnasio, suscripción y cobro esperados', c3.proyMes === Math.round((c3.disponible + 1455) * 100) / 100, (c3.proyMes - c3.disponible).toFixed(2));
   ok('sin déficit falso', c3.deficit === null, JSON.stringify(c3.deficit));
   await ctx.close();
+  // Compra fuera de lo normal (televisor de 600): baja el saldo, pero no sube el ritmo diario
+  const r3 = (x) => Math.round(x * 100) / 100;
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { items: it3.concat([{ id: 'tv', tipo: 'gasto', monto: 600, moneda: 'USD', cuenta: 1, cat: 'Hogar', fecha: '2026-11-05' }]) })));
+  const c4 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('compra grande de una vez: el saldo baja 600 pero el ritmo sigue en 10/día', c4.disponible === r3(c3.disponible - 600) && c4.proySemana === r3(c4.disponible + 1420) && c4.proyMes === r3(c4.disponible + 1455), (c4.proyMes - c4.disponible).toFixed(2));
+  await ctx.close();
+  // Mercado de 100 cada semana (en Alimentación, donde lo habitual es 10): se repite, así que sí cuenta en el ritmo
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { items: it3.concat(['2026-10-17', '2026-10-24', '2026-10-31', '2026-11-07'].map((f, i) => ({ id: 'm' + i, tipo: 'gasto', monto: 100, moneda: 'USD', cuenta: 1, cat: 'Alimentación', fecha: f }))) })));
+  const c5 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('gasto grande que se repite (mercado semanal): suma al ritmo 400/30 por día', c5.proySemana === r3(c5.disponible + 1420 - 5 * 400 / 30) && c5.proyMes === r3(c5.disponible + 1455 - 20 * 400 / 30), (c5.proyMes - c5.disponible).toFixed(2));
+  await ctx.close();
   // 3. Lo que no es proyección no cambia: el saldo de arriba y «cuánto puedo gastar hoy»
   const d0 = Object.assign(require('./datos.js')(), { trendMode: 'mes' });
   const snap = async (url, data) => {
