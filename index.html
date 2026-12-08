@@ -3166,9 +3166,9 @@ html.mono .cg-row[aria-checked="true"], html.mono .cg-row[aria-selected="true"] 
 html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet .wide:has(> #te-colors) { display: none !important; }
 
 /* Inicio «Sin gráfico»: el total grande y centrado, con lo que cambió en el mes */
-.bal-hero.no-trend .balance-head > div:first-child { display: grid; justify-items: center; text-align: center; padding: 22px 0 6px; }
-.bal-hero.no-trend .bal-lrow { justify-content: center; }
-.bal-hero.no-trend .balance-amount { font-size: clamp(2.8rem, 13vw, 3.6rem) !important; margin-top: 8px; }
+.bal-hero .balance-head > div:first-child { display: grid; justify-items: center; text-align: center; padding: 22px 0 6px; }
+.bal-hero .bal-lrow { justify-content: center; }
+.bal-hero .balance-amount { font-size: clamp(2.8rem, 13vw, 3.6rem) !important; margin-top: 8px; }
 .bal-hero.no-trend .flows { margin-top: 18px; }
 .bal-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; animation: aiUp 0.58s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
 .bal-delta[hidden] { display: none; }
@@ -3228,8 +3228,8 @@ html.mono .sheet-backdrop > .sheet { box-shadow: 0 30vh 0 0 var(--surface), 0 60
 }
 /* Saldo total: el equivalente en dólares va debajo, pequeño, no al lado */
 #balance small.usd { display: block; font-size: max(.9rem, .3em); font-weight: 600; letter-spacing: 0; color: var(--muted); margin-top: 6px; line-height: 1.2; }
-.bal-hero.no-trend .balance-head > div:first-child { padding-top: 0 !important; }
-.bal-hero.no-trend .balance-amount { margin-top: 4px !important; }
+.bal-hero .balance-head > div:first-child { padding-top: 0 !important; }
+.bal-hero .balance-amount { margin-top: 4px !important; }
 .bal-hero.no-trend .bal-delta { margin-top: 14px; }
 
 /* Sin gráfico: el resumen del mes se pliega y la píldora lo despliega */
