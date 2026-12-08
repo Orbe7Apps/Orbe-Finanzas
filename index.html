@@ -6225,21 +6225,27 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     }
     return out + '<path class="ln bal ' + cur + '" d="' + d + '"></path>';
   }
-  // Ingresos que se repiten: si en 2 de los últimos 3 meses entró un ingreso de la misma categoría,
+  // Ingresos y gastos fijos que se repiten: si en 2 de los últimos 3 meses hubo un movimiento de la misma categoría,
   // con monto parecido (±15 %) y por la misma fecha (±3 días), se espera también este mes.
-  // Devuelve [{ day, v, cat }] con el día del mes (desde mañana) en que se suma a la proyección.
-  function expectedIncomes(m, last, nd, D, pays) {
+  // Gastos: solo en categorías de pocos gastos al mes (alquiler, servicios, suscripciones), no en las del día a día.
+  // Devuelve { exp: [{ day, v, cat }] con el día del mes (desde mañana) en que entra a la proyección, fijos: [{ cat, day, v }] }.
+  function recurringFlows(tipo, m, last, nd, D) {
     var months = [], ym = m;
     for (var k = 0; k < 3; k++) { ym = prevYm(ym); months.push(ym); }
-    var byCat = {};
+    var byCat = {}, cnt = {};
     state.items.forEach(function (it) {
-      if (it.tipo !== "ingreso" || it.auto || !it.fecha || it.cat === "Ajustes de saldo") return;
+      if (it.tipo !== tipo || it.auto || !it.fecha || it.cat === "Ajustes de saldo") return;
       var mo = it.fecha.slice(0, 7); if (months.indexOf(mo) < 0) return;
       var v = conv(it.monto, it.moneda, D); if (v === null || v <= 0) return;
+      cnt[it.cat] = (cnt[it.cat] || 0) + 1;
       (byCat[it.cat] = byCat[it.cat] || []).push({ day: Number(it.fecha.slice(8, 10)), v: v, mo: mo });
     });
-    var out = [];
+    var near = function (a, b) { return Math.abs(a - b) <= b * 0.15; };
+    // Pagos y cobros de este mes en Pagos (pagados o no): si ya están ahí, se cuentan una sola vez
+    var mp = (state.payments || []).filter(function (x) { return x.fecha && x.fecha.slice(0, 7) === m && !!x.cobro === (tipo === "ingreso"); });
+    var out = [], fijos = [];
     Object.keys(byCat).forEach(function (cat) {
+      if (tipo === "gasto" && cnt[cat] / 3 > 6) return;
       var cl = [];
       byCat[cat].sort(function (a, b) { return a.day - b.day; }).forEach(function (x) {
         var c = cl.filter(function (c) { return Math.abs(x.day - c.day) <= 3 && Math.abs(x.v - c.v) <= c.v * 0.15 && c.mos.indexOf(x.mo) < 0; })[0];
@@ -6248,35 +6254,62 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       });
       cl.forEach(function (c) {
         if (c.mos.length < 2) return;
+        fijos.push({ cat: cat, day: c.day, v: c.v });
         var day = Math.min(nd, Math.round(c.day));
-        // Ya llegó este mes (misma categoría, por esa fecha): no se espera otra vez
-        var got = state.items.some(function (it) { return it.tipo === "ingreso" && it.cat === cat && it.fecha && it.fecha.slice(0, 7) === m && Math.abs(Number(it.fecha.slice(8, 10)) - day) <= 3; });
+        // Ya llegó o ya se pagó este mes (misma categoría, por esa fecha): no se espera otra vez
+        var got = state.items.some(function (it) {
+          if (it.tipo !== tipo || it.cat !== cat || !it.fecha || it.fecha.slice(0, 7) !== m || Math.abs(Number(it.fecha.slice(8, 10)) - day) > 3) return false;
+          if (tipo === "ingreso") return true;
+          var v = conv(it.monto, it.moneda, D); return v !== null && near(v, c.v);
+        });
         if (got) return;
-        // Ya está anotado como cobro en Pagos: se cuenta una sola vez
-        var dup = (pays || []).some(function (x) { if (!x.cobro || x.fecha.slice(0, 7) !== m) return false; var v = conv(x.monto, x.moneda, D); return v !== null && Math.abs(Number(x.fecha.slice(8, 10)) - day) <= 3 && Math.abs(v - c.v) <= c.v * 0.15; });
+        var dup = mp.some(function (x) { var v = conv(x.monto, x.moneda, D); return v !== null && Math.abs(Number(x.fecha.slice(8, 10)) - day) <= 3 && near(v, c.v); });
         if (dup) return;
         // Si la fecha ya pasó y no llegó: se espera hasta 3 días después; luego deja de contarse
         if (day <= last) { if (last - day > 3 || last >= nd) return; day = last + 1; }
         out.push({ day: day, v: c.v, cat: cat });
       });
     });
-    return out;
+    return { exp: out, fijos: fijos };
   }
-  // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto,
-  // los pagos y cobros pendientes el día que vencen, los ingresos que se repiten y lo ya anotado con fecha futura.
+  // Ritmo de gasto del día a día: lo gastado en los últimos 30 días (o desde tu primer movimiento) dividido entre esos días.
+  // No cuenta los gastos fijos que se repiten cada mes ni los que corresponden a un pago de Pagos (alquiler, servicios…):
+  // esos entran a la proyección una vez, el día que vencen, y no como si se repitieran todos los días.
+  function spendRate(D, t, fijos) {
+    var start = addDaysIso(t, -29), first = null;
+    state.items.forEach(function (it) { if (it.fecha && it.fecha <= t && (!first || it.fecha < first)) first = it.fecha; });
+    if (!first) return 0;
+    if (first > start) start = first;
+    var days = Math.round((new Date(t + "T12:00:00") - new Date(start + "T12:00:00")) / 864e5) + 1;
+    var pays = (state.payments || []).filter(function (x) { return !x.cobro && x.fecha; });
+    var dDiff = function (a, b) { return Math.abs(new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 864e5; };
+    var sum = 0;
+    state.items.forEach(function (it) {
+      if (it.tipo !== "gasto" || !it.fecha || it.fecha < start || it.fecha > t || it.cat === "Ajustes de saldo") return;
+      var a = accById(it.cuenta); if (a && a.ahorro) return;
+      var v = conv(it.monto, it.moneda, D); if (v === null || v <= 0) return;
+      var dd = Number(it.fecha.slice(8, 10));
+      if (fijos.some(function (f) { return f.cat === it.cat && Math.abs(dd - f.day) <= 3 && Math.abs(v - f.v) <= f.v * 0.15; })) return;
+      if (pays.some(function (x) { var pv = conv(x.monto, x.moneda, D); return pv !== null && Math.abs(pv - v) <= Math.max(0.01, pv * 0.02) && dDiff(x.fecha, it.fecha) <= 10; })) return;
+      sum += v;
+    });
+    return sum / Math.max(1, days);
+  }
+  // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto del día a día,
+  // los pagos y cobros pendientes el día que vencen, los ingresos y gastos fijos que se repiten y lo ya anotado con fecha futura.
   // p0: saldo de hoy sin lo anotado con fecha futura. Devuelve [hoy, mañana, …, fin de mes].
   // La usan el gráfico del Inicio y cashflow(), así los dos dicen lo mismo.
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
-    var spent = 0; state.items.forEach(function (it) { if (it.tipo === "gasto" && it.fecha && it.fecha.slice(0, 7) === m && it.fecha <= t) { var v = conv(it.monto, it.moneda, D); if (v !== null) spent += v; } });
-    var rate = spent / Math.max(1, last), p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
+    var rate = spendRate(D, t, gas.fijos), p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
-    var expInc = expectedIncomes(m, last, nd, D, pays);
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
         p -= rate; var iso2 = m + "-" + pad2(d2);
         pays.forEach(function (x) { if (x.fecha === iso2) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
-        expInc.forEach(function (e) { if (e.day === d2) p += e.v; });
+        inc.exp.forEach(function (e) { if (e.day === d2) p += e.v; });
+        gas.exp.forEach(function (e) { if (e.day === d2) p -= e.v; });
         // Movimientos ya anotados con fecha futura de este mes: entran el día que corresponden
         if (hasAcc) ev.forEach(function (e) { if (e[0] === iso2) p += e[1]; });
       }

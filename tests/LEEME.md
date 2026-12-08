@@ -34,7 +34,7 @@ Cada prueba imprime ✓ o «✗ FALLA», y al final se ven los errores de la pá
 | `importar.test.js` | Importar del banco: formatos CSV y .xlsx, repetidos, categorías, nada se guarda antes de «Agregar» |
 | `cf.test.js` | «Libre para usar» en Inicio: el número, el detalle al tocarlo, que se recuerda, el ojito de ahorros y el aviso de déficit |
 | `qx.test.js` | Escribe o dicta: el intérprete (monto, moneda, cuenta, fecha, categoría y nota), que la hoja se llena sin guardar y que Agregar guarda una sola vez |
-| `flujo.test.js` | `cashflow()`: disponible, reservado, comprometido, libre, proyecciones y déficit; y que el gráfico del Inicio y «cuánto puedo gastar hoy» quedan iguales que en `main` |
+| `flujo.test.js` | `cashflow()`: disponible, reservado, comprometido, libre, proyecciones (ritmo del día a día, sin gastos fijos; cobros, ingresos y gastos fijos esperados) y déficit; y que el saldo de arriba y «cuánto puedo gastar hoy» quedan iguales que en `main` |
 | `hcal.test.js` | Historial: «Gastos por día» plegado a la semana de hoy, «Ver todo el mes» y separación de la búsqueda |
 | `sum.test.js` | La píldora «este mes» despliega u oculta el resumen y se recuerda |
 | `notrend.test.js` | Modos del gráfico de Inicio: mes, 30 días y sin gráfico |
