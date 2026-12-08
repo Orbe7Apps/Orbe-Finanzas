@@ -15279,7 +15279,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         h += top.map(function (x) { return '<div class="pr-cat"><span>' + esc(x.cat) + "</span><b>" + m(x.v) + '</b><div class="pr-bar"><i style="width:' + Math.max(3, Math.min(100, x.v / mx * 100)).toFixed(1) + '%"></i></div></div>'; }).join("");
       }
       if (P.fuera.length) h += '<div class="pr-h">No cuentan en el promedio (fuera de lo normal)</div><div class="pr-card out">' + P.fuera.slice(0, 6).map(function (x) { return '<div class="pr-row"><span>' + esc(x.nota ? x.cat + " · " + x.nota : x.cat) + "</span><b>" + m(x.v) + "</b></div>"; }).join("") + "</div>";
-      h += '<p class="pr-lead" style="margin-top:16px">Los pagos que tienes programados (como el condominio) y los gastos fijos de cada mes no entran en el promedio: se restan una sola vez, el día que vencen.</p>';
+      h += '<p class="pr-lead" style="margin-top:16px">Los pagos que tienes programados (como el alquiler o los servicios) y los gastos fijos de cada mes no entran en el promedio: se restan una sola vez, el día que vencen.</p>';
       $("pr-body").innerHTML = h; return true;
     }
     $("cf-rows").addEventListener("click", function (e) {
