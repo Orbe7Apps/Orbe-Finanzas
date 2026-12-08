@@ -90,6 +90,18 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
   const c6 = await p.evaluate(() => window.__cashflow('USD'));
   ok('pago en otra moneda: el Wifi en Bs cuenta como el pago de Internet', c6.proyMes === r3(c6.disponible + 1455) && c6.calc.prom.fuera.length === 0, (c6.proyMes - c6.disponible).toFixed(2));
   await ctx.close();
+  // Pago pendiente que ya se anotó como gasto (sin marcarlo en Pagos): no se resta dos veces
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { items: it3.concat([{ id: 'cd', tipo: 'gasto', monto: 90, moneda: 'USD', cuenta: 1, cat: 'Vivienda', fecha: '2026-11-08', nota: 'Condominio' }]),
+    payments: d3.payments.concat([{ id: 'q4', titulo: 'Condominio', monto: 90, moneda: 'USD', fecha: '2026-11-12', paid: false }]) })));
+  const c7 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('pago pendiente ya anotado como gasto: no se resta otra vez', c7.comprometido === 0 && c7.proyMes === r3(c7.disponible + 1455), c7.comprometido + ' / ' + (c7.proyMes - c7.disponible).toFixed(2));
+  await ctx.close();
+  // …pero si el gasto es del mes anterior y ese pago ya está marcado, el pendiente de este mes sí se resta
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { items: it3.concat([{ id: 'cd', tipo: 'gasto', monto: 90, moneda: 'USD', cuenta: 1, cat: 'Vivienda', fecha: '2026-11-08' }]),
+    payments: d3.payments.concat([{ id: 'q5', titulo: 'Condominio', monto: 90, moneda: 'USD', fecha: '2026-11-05', paid: true }, { id: 'q6', titulo: 'Condominio', monto: 90, moneda: 'USD', fecha: '2026-11-15', paid: false }]) })));
+  const c8 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('el gasto ya usado por un pago marcado no tapa el siguiente', c8.comprometido === 90, c8.comprometido);
+  await ctx.close();
   // 3. Lo que no es proyección no cambia: el saldo de arriba y «cuánto puedo gastar hoy»
   const d0 = Object.assign(require('./datos.js')(), { trendMode: 'mes' });
   const snap = async (url, data) => {

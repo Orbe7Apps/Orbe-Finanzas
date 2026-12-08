@@ -6356,6 +6356,28 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       cats: Object.keys(cats).map(function (k) { return { cat: k, v: cats[k] }; }).sort(function (a, b) { return b.v - a.v; }),
       fuera: fuera.sort(function (a, b) { return b.v - a.v; }) };
   }
+  // Pagos y cobros pendientes en Pagos que ya anotaste como gasto o ingreso, aunque no los marcaras como hechos:
+  // si hay un movimiento hasta hoy del mismo tipo, monto igual (±2 %, o ±10 % en otra moneda) y a 10 días o menos de su fecha,
+  // la predicción lo da por hecho, para no restarlo (o sumarlo) dos veces. Cada movimiento sirve para un solo pago:
+  // primero los toman los pagos ya marcados, después los pendientes, el más cercano en fecha.
+  function settledPays(D) {
+    var t = today(), used = {}, done = {};
+    var dn = function (a) { return new Date(a + "T12:00:00").getTime() / 864e5; };
+    var mv = state.items.filter(function (it) { return (it.tipo === "gasto" || it.tipo === "ingreso") && it.fecha && it.fecha <= t; });
+    var ps = (state.payments || []).filter(function (x) { return x.fecha; }).slice().sort(function (a, b) { return (b.paid ? 1 : 0) - (a.paid ? 1 : 0) || (a.fecha < b.fecha ? -1 : 1); });
+    ps.forEach(function (x) {
+      var pv = conv(x.monto, x.moneda, D); if (pv === null) return;
+      var tipo = x.cobro ? "ingreso" : "gasto", best = null, bd = 99;
+      mv.forEach(function (it) {
+        if (it.tipo !== tipo || used[it.id]) return;
+        var v = conv(it.monto, it.moneda, D), dd = Math.abs(dn(it.fecha) - dn(x.fecha));
+        if (v === null || dd > 10 || Math.abs(v - pv) > Math.max(0.01, pv * (x.moneda === it.moneda ? 0.02 : 0.1))) return;
+        if (dd < bd) { bd = dd; best = it; }
+      });
+      if (best) { used[best.id] = true; if (!x.paid) done[x.id] = true; }
+    });
+    return done;
+  }
   // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto del día a día,
   // los pagos y cobros pendientes el día que vencen, los ingresos y gastos fijos que se repiten y lo ya anotado con fecha futura.
   // p0: saldo de hoy sin lo anotado con fecha futura. Devuelve [hoy, mañana, …, fin de mes].
@@ -6363,7 +6385,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
     var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
-    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
@@ -6407,8 +6429,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var gm = goalMap(), metas = 0;
     (state.goals || []).forEach(function (g) { var v = gm[g.id] || 0; if (Math.abs(v) < 0.005) return; var c = conv(v, g.moneda, D); if (c === null) falta = true; else metas += c; });
     var end = m + "-" + pad2(nd), comp = 0, cobr = 0;
+    var sp = settledPays(D);
     (state.payments || []).forEach(function (x) {
-      if (x.paid || !x.fecha || x.fecha > end) return;
+      if (x.paid || sp[x.id] || !x.fecha || x.fecha > end) return;
       var v = conv(x.monto, x.moneda, D); if (v === null) { falta = true; return; }
       if (x.cobro) cobr += v; else comp += v;
     });
