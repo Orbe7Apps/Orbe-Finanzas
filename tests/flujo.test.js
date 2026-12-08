@@ -83,6 +83,13 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
   const c5 = await p.evaluate(() => window.__cashflow('USD'));
   ok('gasto grande que se repite (mercado semanal): suma al ritmo 400/30 por día', c5.proySemana === r3(c5.disponible + 1420 - 5 * 400 / 30) && c5.proyMes === r3(c5.disponible + 1455 - 20 * 400 / 30), (c5.proyMes - c5.disponible).toFixed(2));
   await ctx.close();
+  // Internet de 30 $ en Pagos, pagado en bolívares (7.200 Bs a 230 = 31,30 $): se reconoce como el pago y no entra al ritmo
+  ({ p, ctx } = await open(APP, Object.assign({}, d3, { accounts: d3.accounts.concat([{ id: 2, nombre: 'Bs', moneda: 'VES', saldo: 0, creado: '2026-08-01' }]),
+    items: it3.concat([{ id: 'w', tipo: 'gasto', monto: 7200, moneda: 'VES', cuenta: 2, cat: 'Servicios', fecha: '2026-11-04', nota: 'Wifi' }]),
+    payments: d3.payments.concat([{ id: 'q3', titulo: 'Internet', monto: 30, moneda: 'USD', fecha: '2026-11-02', paid: true }]) })));
+  const c6 = await p.evaluate(() => window.__cashflow('USD'));
+  ok('pago en otra moneda: el Wifi en Bs cuenta como el pago de Internet', c6.proyMes === r3(c6.disponible + 1455) && c6.calc.prom.fuera.length === 0, (c6.proyMes - c6.disponible).toFixed(2));
+  await ctx.close();
   // 3. Lo que no es proyección no cambia: el saldo de arriba y «cuánto puedo gastar hoy»
   const d0 = Object.assign(require('./datos.js')(), { trendMode: 'mes' });
   const snap = async (url, data) => {

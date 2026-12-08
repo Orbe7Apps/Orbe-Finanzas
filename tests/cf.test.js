@@ -50,9 +50,9 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   ok('si el mes queda en rojo, avisa el día', !s.hid && /El 20 nov quedarías en/.test(s.line) && s.cf.deficit && s.cf.deficit.fecha === '2026-11-20', s.line);
   await p.screenshot({ path: OUT + '/cf-L-def.png', clip: { x: 0, y: 0, width: 393, height: 700 } });
   await ctx.close();
-  // con gráfico: sigue bajo el total y la píldora va debajo del gráfico
+  // con gráfico: la línea y la píldora siguen bajo el total, antes del gráfico
   ({ p, ctx } = await page(D({ trendMode: 'mes' })));
-  ok('con gráfico: la línea sigue bajo el total y la píldora bajo el gráfico', await p.evaluate(() => { const t = id => document.getElementById(id).getBoundingClientRect().top; return !document.getElementById('cf-w').hidden && t('cf-w') < t('trend') && document.getElementById('bal-delta').nextElementSibling === document.getElementById('flows'); }));
+  ok('con gráfico: la línea y la píldora siguen bajo el total', await p.evaluate(() => { const t = id => document.getElementById(id).getBoundingClientRect().top; return !document.getElementById('cf-w').hidden && t('cf-w') < t('bal-delta') && t('bal-delta') < t('trend') && document.getElementById('bal-delta').previousElementSibling === document.getElementById('cf-w'); }));
   await ctx.close();
   // oscuro y blanco y negro
   for (const [n, x, cs] of [['D', { theme: 'dark', cfOpen: true }, 'dark'], ['M', { mono: true, cfOpen: true }, 'light'], ['Mdef', { mono: true, payments: pays(true) }, 'light']]) {

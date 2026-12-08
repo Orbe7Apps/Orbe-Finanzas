@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
       await p.click('#bal-delta'); await p.waitForTimeout(700);
       ok('tocar otra vez lo pliega', (await fh()) < 2);
       await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('gastos-v1')); s.trendMode = 'mes'; localStorage.setItem('gastos-v1', JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(4200);
-      ok('con gráfico la píldora va debajo del gráfico', await p.evaluate(() => { const d = document.getElementById('bal-delta'); return !d.hidden && d.nextElementSibling === document.getElementById('flows'); }));
+      ok('con gráfico la píldora va bajo el total y el resumen antes del gráfico', await p.evaluate(() => { const d = document.getElementById('bal-delta'), t = id => document.getElementById(id).getBoundingClientRect().top; return !d.hidden && d.previousElementSibling === document.getElementById('cf-w') && t('bal-delta') < t('flows') && t('flows') < t('trend'); }));
     }
     await ctx.close();
   }
