@@ -36,7 +36,7 @@ const base = { onb: true, disp: 'USD', rate: 230, rateDate: '2026-12-10', trendM
     ok(n + ': la burbuja muestra el gasto por día', /Gastas por día \(promedio\)\$/.test(row), row.match(/Gastas por día[^|]*/));
     await p.click('#cf-how'); await p.waitForTimeout(1200);
     const s = await p.evaluate(() => ({ vis: !document.getElementById('pr-sheet').hidden, txt: document.getElementById('pr-body').textContent }));
-    ok(n + ': «Cómo se calcula» abre la hoja con la cuenta', s.vis && /A fin de mes/.test(s.txt) && /por día ×/.test(s.txt) && /Nevera/.test(s.txt));
+    ok(n + ': «Cómo se calcula» abre la hoja con la cuenta', s.vis && /A fin de mes/.test(s.txt) && /por día ×/.test(s.txt) && /Nevera/.test(s.txt) && /Gastas por día \(promedio\)/.test(s.txt));
     if (x.mono) ok('blanco y negro sin color en la hoja', await p.evaluate(() => [...document.querySelectorAll('#pr-sheet .pr-bar i, #pr-sheet .pr-step b, #pr-sheet h2')].every(e => { const c = getComputedStyle(e)[e.tagName === 'I' ? 'backgroundColor' : 'color'].match(/\d+/g).map(Number); return c[0] === c[1] && c[1] === c[2]; })));
     await p.screenshot({ path: OUT + '/pr-' + n + '.png' });
     await p.click('#pr-close'); await p.waitForTimeout(900);

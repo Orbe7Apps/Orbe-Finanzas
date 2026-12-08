@@ -3197,14 +3197,19 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .cf-row span { color: var(--muted); }
 .cf-row b { font-family: var(--display); font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cf-row.big span { color: var(--ink); font-weight: 650; }
-.cf-row.big b { font-size: 1.2rem; }
+.cf-row.big b { font-size: 1rem; }
 .cf-gap { height: 6px; }
 .cf-note { margin: 4px 0 8px; font-size: .78rem; color: var(--muted); }
-.cf-how { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; border: 0; border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
+.cf-how { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 6px auto 10px; border: 0; border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
 .cf-how:active { transform: scale(.96); }
 .cf-how svg { width: 12px; height: 12px; flex: none; }
 /* «Cómo se calcula»: la cuenta de fin de mes paso a paso y de dónde sale el gasto por día */
-.pr-lead { margin: 0 0 12px; font-size: .86rem; color: var(--muted); line-height: 1.4; }
+.pr-lead { margin: 0 0 12px; font-size: .86rem; color: var(--muted); line-height: 1.4; text-align: center; }
+.pr-avg { margin-top: 14px; border-radius: 20px; background: var(--fill); padding: 14px 16px; text-align: center; }
+.pr-avg span { display: block; font-size: .84rem; color: var(--muted); }
+.pr-avg b { display: block; margin: 2px 0; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.pr-avg small { display: block; font-size: .78rem; color: var(--muted); }
+.pr-card.out { margin-top: 6px; }
 .pr-card { border-radius: 20px; background: var(--fill); padding: 6px 16px; }
 .pr-step { display: grid; grid-template-columns: 18px 1fr auto; align-items: baseline; gap: 8px; padding: 9px 0; font-size: .9rem; }
 .pr-step i { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--muted); text-align: center; }
@@ -15268,13 +15273,13 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       h += st("=", "A fin de mes", m(c.proyMes), "eq") + "</div>";
       if (!P.cats.length) h += '<p class="pr-lead" style="margin-top:14px">Aún no hay gastos del día a día en los últimos 30 días.</p>';
       else {
-        h += '<div class="pr-h">Gastas ' + m(k.ritmo) + " por día: " + m(P.sum) + " en " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + "</div>";
+        h += '<div class="pr-avg"><span>Gastas por día (promedio)</span><b>' + m(k.ritmo) + "</b><small>" + m(P.sum) + " en los últimos " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + '</small></div><div class="pr-h">En qué se va</div>';
         var top = P.cats.slice(0, 5), rest = P.cats.slice(5), mx = P.cats[0].v || 1;
         if (rest.length) top.push({ cat: rest.length === 1 ? rest[0].cat : "Otras " + rest.length + " categorías", v: rest.reduce(function (s, x) { return s + x.v; }, 0) });
         h += top.map(function (x) { return '<div class="pr-cat"><span>' + esc(x.cat) + "</span><b>" + m(x.v) + '</b><div class="pr-bar"><i style="width:' + Math.max(3, Math.min(100, x.v / mx * 100)).toFixed(1) + '%"></i></div></div>'; }).join("");
       }
-      if (P.fuera.length) h += '<div class="pr-h">No cuentan en el promedio (fuera de lo normal)</div>' + P.fuera.slice(0, 6).map(function (x) { return '<div class="pr-row"><span>' + esc(x.nota ? x.cat + " · " + x.nota : x.cat) + "</span><b>" + m(x.v) + "</b></div>"; }).join("");
-      h += '<p class="pr-lead" style="margin-top:14px">Los pagos de Pagos y los gastos fijos de cada mes no entran en el promedio: se restan una vez, el día que vencen.</p>';
+      if (P.fuera.length) h += '<div class="pr-h">No cuentan en el promedio (fuera de lo normal)</div><div class="pr-card out">' + P.fuera.slice(0, 6).map(function (x) { return '<div class="pr-row"><span>' + esc(x.nota ? x.cat + " · " + x.nota : x.cat) + "</span><b>" + m(x.v) + "</b></div>"; }).join("") + "</div>";
+      h += '<p class="pr-lead" style="margin-top:16px">Los pagos que tienes programados (como el condominio) y los gastos fijos de cada mes no entran en el promedio: se restan una sola vez, el día que vencen.</p>';
       $("pr-body").innerHTML = h; return true;
     }
     $("cf-rows").addEventListener("click", function (e) {
