@@ -1,4 +1,5 @@
-// Flujo de caja (fase 0): cashflow() da los números correctos y el gráfico del Inicio sigue igual que antes.
+// Flujo de caja: cashflow() da los números correctos, la proyección usa el ritmo del día a día (sin gastos fijos)
+// con cobros, ingresos y gastos fijos esperados, y el saldo de arriba y «cuánto puedo gastar hoy» siguen igual que antes.
 // Uso: node tests/flujo.test.js   (compara con index.html de main; otra base: ORBE_BASE=ruta/al/index.html)
 const path = require('path'), fs = require('fs'), { execSync } = require('child_process');
 const APP = 'file://' + path.resolve(__dirname, '../index.html');
@@ -42,27 +43,44 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
   ok('comprometido: solo pagos sin pagar de este mes', c.comprometido === 300, c.comprometido);
   ok('por cobrar', c.porCobrar === 100, c.porCobrar);
   ok('libre = disponible − comprometido', c.libre === 520, c.libre);
-  ok('fin de mes: ritmo 3/día × 20, gasto futuro, pago y cobro', c.proyMes === 540, c.proyMes);
-  ok('domingo 15: ritmo 3/día × 5 y el gasto futuro', c.proySemana === 785, c.proySemana);
+  // Ritmo: 30 gastados en los 9 días desde el primer movimiento (2 nov) = 3,33/día
+  ok('fin de mes: ritmo 3,33/día × 20, gasto futuro, pago y cobro', c.proyMes === 533.33, c.proyMes);
+  ok('domingo 15: ritmo 3,33/día × 5 y el gasto futuro', c.proySemana === 783.33, c.proySemana);
   ok('sin déficit', c.deficit === null);
   await ctx.close();
   ({ p, ctx } = await open(APP, Object.assign({}, d1, { payments: pays(true) })));
   const c2 = await p.evaluate(() => window.__cashflow('USD'));
-  ok('déficit: el día del pago grande queda en rojo', c2.deficit && c2.deficit.fecha === '2026-11-20' && c2.deficit.monto === -130, JSON.stringify(c2.deficit));
+  ok('déficit: el día del pago grande queda en rojo', c2.deficit && c2.deficit.fecha === '2026-11-20' && c2.deficit.monto === -133.33, JSON.stringify(c2.deficit));
   await ctx.close();
-  // 2. Lo que se ve no cambia: gráfico del Inicio (normal y manteniendo presionado) y «Cuánto puedo gastar hoy»
+  // 2. Caso real: alquiler ya pagado, servicio pagado desde Pagos, comida diaria, sueldo, suscripción y gimnasio que se repiten, y un cobro pendiente
+  const days = (a, n) => { const o = []; const d = new Date(a + 'T12:00:00'); for (let i = 0; i < n; i++) { o.push(d.toISOString().slice(0, 10)); d.setDate(d.getDate() + 1); } return o; };
+  const it3 = [];
+  ['2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01'].forEach((f, i) => it3.push({ id: 'r' + i, tipo: 'gasto', monto: 800, moneda: 'USD', cuenta: 1, cat: 'Vivienda', fecha: f }));
+  days('2026-10-11', 31).forEach((f, i) => it3.push({ id: 'c' + i, tipo: 'gasto', monto: 10, moneda: 'USD', cuenta: 1, cat: 'Alimentación', fecha: f }));
+  ['2026-09-15', '2026-10-15'].forEach((f, i) => it3.push({ id: 's' + i, tipo: 'ingreso', monto: 1500, moneda: 'USD', cuenta: 1, cat: 'Salario', fecha: f }));
+  ['2026-09-20', '2026-10-20'].forEach((f, i) => it3.push({ id: 'n' + i, tipo: 'gasto', monto: 15, moneda: 'USD', cuenta: 1, cat: 'Suscripciones', fecha: f }));
+  ['2026-09-12', '2026-10-12'].forEach((f, i) => it3.push({ id: 'y' + i, tipo: 'gasto', monto: 30, moneda: 'USD', cuenta: 1, cat: 'Gimnasio', fecha: f }));
+  it3.push({ id: 'i1', tipo: 'gasto', monto: 50, moneda: 'USD', cuenta: 1, cat: 'Servicios', fecha: '2026-11-03', nota: 'Internet' });
+  const d3 = { onb: true, disp: 'USD', rate: 230, rateDate: '2026-11-10', trendMode: 'mes', goals: [], items: it3,
+    accounts: [{ id: 1, nombre: 'Banco', moneda: 'USD', saldo: 3000, creado: '2026-08-01' }],
+    payments: [{ id: 'q1', titulo: 'Internet', monto: 50, moneda: 'USD', fecha: '2026-11-03', paid: true }, { id: 'q2', titulo: 'Cliente', monto: 200, moneda: 'USD', fecha: '2026-11-25', paid: false, cobro: true }] };
+  ({ p, ctx } = await open(APP, d3));
+  const c3 = await p.evaluate(() => window.__cashflow('USD'));
+  console.log('  ', JSON.stringify(c3));
+  // Ritmo 10/día (solo la comida). Al domingo 15: −50 + sueldo 1500 − gimnasio 30. A fin de mes: −200 + 1500 − 30 − 15 + 200
+  ok('el alquiler y el servicio pagado no cuentan como gasto de todos los días', c3.proySemana === Math.round((c3.disponible + 1420) * 100) / 100, (c3.proySemana - c3.disponible).toFixed(2));
+  ok('fin de mes: comida, sueldo, gimnasio, suscripción y cobro esperados', c3.proyMes === Math.round((c3.disponible + 1455) * 100) / 100, (c3.proyMes - c3.disponible).toFixed(2));
+  ok('sin déficit falso', c3.deficit === null, JSON.stringify(c3.deficit));
+  await ctx.close();
+  // 3. Lo que no es proyección no cambia: el saldo de arriba y «cuánto puedo gastar hoy»
   const d0 = Object.assign(require('./datos.js')(), { trendMode: 'mes' });
   const snap = async (url, data) => {
     const { p, ctx } = await open(url, data);
-    const r = await p.evaluate(() => {
-      const w = document.getElementById('trend-chart'), a = w.innerHTML; w._hold = true;
-      return { a, bal: document.getElementById('balance').textContent, hoy: window.__dayBudget && JSON.stringify(window.__dayBudget()) };
-    });
+    const r = await p.evaluate(() => ({ bal: document.getElementById('balance').textContent, hoy: window.__dayBudget && JSON.stringify(window.__dayBudget()) }));
     await ctx.close(); return r;
   };
   for (const [n, d] of [['datos de ejemplo', d0], ['datos armados', d1]]) {
     const A = await snap('file://' + base, d), B = await snap(APP, d);
-    ok(n + ': el gráfico del Inicio es idéntico al de antes', A.a === B.a && A.a.length > 100, A.a.length + ' / ' + B.a.length);
     ok(n + ': el saldo de arriba y «cuánto puedo gastar hoy» no cambian', A.bal === B.bal && A.hoy === B.hoy, B.bal);
   }
   console.log('errores', errs); await b.close();
