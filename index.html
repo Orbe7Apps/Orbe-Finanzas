@@ -6322,7 +6322,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var v = conv(it.monto, it.moneda, D); if (v === null || v <= 0) return;
       var dd = Number(it.fecha.slice(8, 10));
       if (fijos.some(function (f) { return f.cat === it.cat && Math.abs(dd - f.day) <= 3 && Math.abs(v - f.v) <= f.v * 0.15; })) return;
-      if (pays.some(function (x) { var pv = conv(x.monto, x.moneda, D); return pv !== null && Math.abs(pv - v) <= Math.max(0.01, pv * 0.02) && dDiff(x.fecha, it.fecha) <= 10; })) return;
+      // Gasto que es un pago de Pagos: monto igual (±2 %), o parecido (±10 %) si se pagó en otra moneda, porque la tasa cambia
+      if (pays.some(function (x) { var pv = conv(x.monto, x.moneda, D); return pv !== null && Math.abs(pv - v) <= Math.max(0.01, pv * (x.moneda === it.moneda ? 0.02 : 0.1)) && dDiff(x.fecha, it.fecha) <= 10; })) return;
       vars.push({ cat: it.cat, v: v, fecha: it.fecha, nota: it.nota || "" });
     });
     var med = function (a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
