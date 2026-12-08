@@ -2126,7 +2126,15 @@ html.loc-none [data-disp="VES"], html.loc-none .rc-usd { display: none !importan
 /* ===== Marca Orbe y pantalla de carga ===== */
 .orbe-mk { width: 0.82em; height: 0.82em; margin-right: 0.28em; vertical-align: -0.06em; }
 .splash { position: fixed; inset: 0; z-index: 300; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.46s ease, transform 0.51s cubic-bezier(0.33, 0.2, 0.15, 1); }
-.splash.out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+/* Salida: primero el logo se recoge sobre el fondo; después el fondo se aclara mientras Inicio entra (Inicio no se ve antes) */
+.splash.out { pointer-events: none; }
+.splash > * { transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.33, 0.2, 0.15, 1); }
+.splash.out > * { opacity: 0; transform: scale(0.92); }
+.splash.gone { opacity: 0; }
+html.hold main, html.hold .tabbar, html.hold .fab { opacity: 0 !important; }
+main { transition: opacity 0.35s ease; }
+.fab { transition: transform 0.44s var(--spring), bottom 0.71s var(--spring), opacity 0.46s ease; }
+@media (prefers-reduced-motion: reduce) { .splash.out > * { transform: none; } }
 .sp-rings { width: 124px; height: 124px; margin-bottom: 18px; }
 .sp-arc { animation: spDraw 1.27s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
 @keyframes spDraw { from { stroke-dasharray: 0 400; } }
@@ -2503,6 +2511,7 @@ input, textarea, [contenteditable="true"], .hd-rows, .siri-url code { -webkit-us
 .cq-ok { color: var(--in); font-weight: 600; padding: 6px 0; animation: fadeUp 0.41s cubic-bezier(0.33, 0.2, 0.15, 1); }
 .cq-alert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: center; border-radius: 16px; padding: 12px 14px; margin: 0 0 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); animation: fadeUp 0.51s cubic-bezier(0.33, 0.2, 0.15, 1); }
 .cq-alert[hidden] { display: none; }
+.cq-alert { animation-fill-mode: backwards; }
 .cq-alert .acc-av { width: 34px; height: 34px; }
 .cq-q { font-size: 0.9rem; line-height: 1.35; }
 .cq-q b { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -4161,7 +4170,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
 (function () {
   document.documentElement.classList.add("hold");
   var el = document.getElementById("splash"), t0 = Date.now(), quick = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function hide() { var wait = Math.max(0, (quick ? 300 : 1800) - (Date.now() - t0)); setTimeout(function () { el.classList.add("out"); window.__splashDone = true; if (window.__release) window.__release(); setTimeout(function () { el.remove(); }, 510); }, wait); }
+  function hide() { var wait = Math.max(0, (quick ? 300 : 1800) - (Date.now() - t0)); setTimeout(function () { el.classList.add("out"); setTimeout(function () { el.classList.add("gone"); window.__splashDone = true; if (window.__release) window.__release(); setTimeout(function () { el.remove(); }, 470); }, 360); }, wait); }
   if (document.readyState === "complete") hide(); else window.addEventListener("load", hide);
 })();
 </script>

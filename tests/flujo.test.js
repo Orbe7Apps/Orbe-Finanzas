@@ -16,7 +16,7 @@ if (!base) { base = '/tmp/orbe-base-index.html'; fs.writeFileSync(base, execSync
     await p.clock.setFixedTime(HOY);
     await p.route(/dolarapi|pydolar|supabase|er-api|tasa.json|coingecko/, r => r.abort());
     await p.addInitScript(x => { localStorage.setItem('gastos-v1', JSON.stringify(x)); localStorage.setItem('orbe-act', String(Date.now())); }, data);
-    await p.goto(url); await p.waitForTimeout(3000);
+    await p.goto(url); await p.waitForTimeout(3600);
     return { p, ctx };
   }
   // 1. Datos armados a mano
