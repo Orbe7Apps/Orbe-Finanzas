@@ -6275,23 +6275,37 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   // Ritmo de gasto del día a día: lo gastado en los últimos 30 días (o desde tu primer movimiento) dividido entre esos días.
   // No cuenta los gastos fijos que se repiten cada mes ni los que corresponden a un pago de Pagos (alquiler, servicios…):
   // esos entran a la proyección una vez, el día que vencen, y no como si se repitieran todos los días.
+  // Tampoco cuenta las compras fuera de lo normal (un electrodoméstico, un viaje): ya bajaron tu saldo, pero no se repiten.
+  // Es fuera de lo normal si vale 4 veces o más lo habitual de su categoría (u 8 veces lo habitual de todos tus gastos,
+  // si la categoría tiene menos de 4 gastos) y en los últimos 90 días no hubo otro de esa categoría de al menos la mitad.
   function spendRate(D, t, fijos) {
-    var start = addDaysIso(t, -29), first = null;
+    var start = addDaysIso(t, -29), from = addDaysIso(t, -89), first = null;
     state.items.forEach(function (it) { if (it.fecha && it.fecha <= t && (!first || it.fecha < first)) first = it.fecha; });
     if (!first) return 0;
     if (first > start) start = first;
     var days = Math.round((new Date(t + "T12:00:00") - new Date(start + "T12:00:00")) / 864e5) + 1;
     var pays = (state.payments || []).filter(function (x) { return !x.cobro && x.fecha; });
     var dDiff = function (a, b) { return Math.abs(new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 864e5; };
-    var sum = 0;
+    var vars = [];
     state.items.forEach(function (it) {
-      if (it.tipo !== "gasto" || !it.fecha || it.fecha < start || it.fecha > t || it.cat === "Ajustes de saldo") return;
+      if (it.tipo !== "gasto" || !it.fecha || it.fecha < from || it.fecha > t || it.cat === "Ajustes de saldo") return;
       var a = accById(it.cuenta); if (a && a.ahorro) return;
       var v = conv(it.monto, it.moneda, D); if (v === null || v <= 0) return;
       var dd = Number(it.fecha.slice(8, 10));
       if (fijos.some(function (f) { return f.cat === it.cat && Math.abs(dd - f.day) <= 3 && Math.abs(v - f.v) <= f.v * 0.15; })) return;
       if (pays.some(function (x) { var pv = conv(x.monto, x.moneda, D); return pv !== null && Math.abs(pv - v) <= Math.max(0.01, pv * 0.02) && dDiff(x.fecha, it.fecha) <= 10; })) return;
-      sum += v;
+      vars.push({ cat: it.cat, v: v, fecha: it.fecha });
+    });
+    var med = function (a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
+    var all = vars.map(function (x) { return x.v; }), gMed = med(all), byCat = {};
+    vars.forEach(function (x) { (byCat[x.cat] = byCat[x.cat] || []).push(x.v); });
+    var sum = 0;
+    vars.forEach(function (x) {
+      if (x.fecha < start) return;
+      var cv = byCat[x.cat], big = cv.length >= 4 ? x.v >= 4 * med(cv) : all.length >= 8 && x.v >= 8 * gMed;
+      // Si se repite algo de ese tamaño en la categoría (el mercado de la semana), es parte de tu ritmo
+      if (big && cv.filter(function (v) { return v >= x.v * 0.5; }).length < 2) return;
+      sum += x.v;
     });
     return sum / Math.max(1, days);
   }
