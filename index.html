@@ -6572,7 +6572,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     lb.setAttribute("aria-expanded", String(open)); lb.setAttribute("aria-label", (open ? "Ocultar" : "Ver") + " de dónde sale lo que puedes usar");
     w.classList.toggle("open", open);
     var sun = new Date().getDay() !== 0 && c.proySemana !== null;
-    var rows = [["Disponible hoy", m(c.disponible)], ["Pagos por vencer este mes", "−" + m(c.comprometido)], ["Libre para usar", m(c.libre), "big"], ["gap"],
+    var rows = [["Disponible hoy", m(c.disponible)], ["Pagos por vencer este mes", "−" + m(c.comprometido)], ["Libre para usar", m(c.libre), "big"],
       ["Reservado (ahorro y metas)", mask(esc(m(c.reservado))), "", 1]];
     if (c.porCobrar > 0.004) rows.push(["Por cobrar este mes", "+" + m(c.porCobrar)]);
     if (sun) rows.push(["Al domingo (estimado)", m(c.proySemana)]);
