@@ -33,7 +33,7 @@ Léelo al empezar cualquier sesión nueva. Las reglas de diseño y de trabajo es
 - **`drawTrend()`:** gráfico de Inicio. `state.trendMode` puede ser `"mes"`, `"30d"` o `"none"`; el valor por defecto es `"none"`, y el modo se elige al empezar y en Ajustes.
   - La píldora «este mes» (`#bal-delta`) despliega u oculta Ingresos, Gastos y Ahorrado.
   - Ese estado queda en `state.sumOpen`.
-  - Sin gráfico, la píldora va bajo el total; con gráfico, centrada debajo del gráfico.
+  - La píldora va bajo el total en todos los modos (08-12-2026). Con gráfico, el orden es total, píldora, resumen del mes y gráfico (`drawTrend()` mueve `#trend` tras `#flows`).
   - El rótulo «Saldo total» con su ficha de moneda y el total van centrados y del mismo tamaño en todos los modos, con o sin gráfico (08-12-2026, solo CSS sobre `.bal-hero`).
 - **Colores por tono:** `tone()`, `toneTable()` y `TONE_STEP`.
   - Con un color de app distinto de Orbe (azul, verde, rosa o naranja), las categorías, cuentas y metas se ven en 11 tonos de ese color. El matiz casi no cambia; varían la luz y la saturación.
