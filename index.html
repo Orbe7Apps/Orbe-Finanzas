@@ -3245,6 +3245,35 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .pr-row span { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-row b { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .pr-bar i { animation: none; } .cf-how { transition: none; } }
+/* Detalle de la meta, opción A (08-12-2026): como «Cómo se calcula», sin degradados ni líneas finas */
+.gd-hero { text-align: center; margin: 2px 0 16px; }
+.gd-big { font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 10vw, 2.5rem); line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.gd-of { margin-top: 4px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.gd-bar { height: 10px; margin-top: 14px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+.gd-bar i { display: block; height: 100%; border-radius: 999px; background: var(--gc); transform-origin: left; animation: growX 1.4s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+.gd-body.done .gd-bar i { background: var(--in); }
+.gd-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.gd-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 14px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gd-chip b { color: var(--ink); font-family: var(--display); }
+.gd-chart { padding: 16px 16px 12px; }
+.gd-chart .gd-spark .ln { stroke-width: 2.4; }
+.gd-chart .gd-spark .dot { stroke: none; }
+.gd-cap { margin-top: 8px; text-align: center; font-size: .8rem; color: var(--muted); }
+.gd-h { text-align: center; }
+.gd-body .pr-row { align-items: center; }
+.gd-body .pr-row b { display: inline-flex; align-items: baseline; color: var(--ink); }
+.gd-body .pr-row b span { color: inherit; overflow: visible; }
+.gd-body.done .gd-spark .ln { stroke: var(--in); }
+.gd-body.done .gd-spark .dot { fill: var(--in); }
+.gd-body .pr-row b small { margin-left: 1px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.gd-body .pr-lead { margin-top: 4px; }
+.gd-acts { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+.gd-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.gd-pill:active { transform: scale(.96); }
+.gd-pill svg { width: 17px; height: 17px; flex: none; }
+.gd-del { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--out); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+html.mono .gd-del { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .gd-bar i { animation: none; } .gd-pill { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .cf-box, .cf-chev { transition: none; } .cf-line { animation: none; } }
 .bal-delta.up { color: var(--in); background: color-mix(in srgb, var(--in) 13%, transparent); }
 .bal-delta.down { color: var(--out); background: color-mix(in srgb, var(--out) 13%, transparent); }
@@ -7003,12 +7032,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var base = H - pad, top = pad + 4;
     var xy = pts.map(function (p) { return [pad + daysBetween(startIso, p.d) / span * (W - 2 * pad), base - p.v / maxV * (base - top)]; });
     var d = smoothLine(xy);
-    var area = d + " L" + xy[xy.length - 1][0].toFixed(1) + " " + base + " L" + xy[0][0].toFixed(1) + " " + base + " Z";
-    var gid = "gsg-" + g.id, last = xy[xy.length - 1];
-    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" style="stop-color:var(--gc);stop-opacity:0.32"></stop><stop offset="1" style="stop-color:var(--gc);stop-opacity:0"></stop></linearGradient></defs>' +
-      '<line class="base" x1="' + pad + '" y1="' + base + '" x2="' + (W - pad) + '" y2="' + base + '"></line>' +
-      '<path class="area" d="' + area + '" fill="url(#' + gid + ')"></path><path class="ln" d="' + d + '"></path>' +
+    var last = xy[xy.length - 1];
+    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path class="ln" d="' + d + '"></path>' +
       '<circle class="dot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4"></circle></svg>';
   }
   function goalDoneDate(g, evs) {
@@ -12861,15 +12886,32 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var li = $("goal-list").querySelector('.goal[data-gid="' + gdId + '"]'), g = goalById(gdId);
       if (!li || !g) { closeGd(); return; }
       $("h-gd").textContent = g.nombre;
-      var head = li.querySelector(".goal-head").cloneNode(true);
-      var body = '<div class="gd-top" style="' + li.getAttribute("style") + '">' + head.querySelector(".ring").outerHTML + head.querySelector(".goal-main").outerHTML + "</div>" +
-        li.querySelector(".gbar").outerHTML + li.querySelector(".goal-eta").outerHTML +
-        '<div class="gd-more">' + li.querySelector(".goal-detail").innerHTML + "</div>";
+      // Opción A (08-12-2026): monto grande centrado, barra lisa, píldoras y burbujas como «Cómo se calcula»; sin degradados
+      var bal = Math.max(0, goalMap()[g.id] || 0), done = li.classList.contains("done"), pct = g.meta > 0 ? Math.min(100, bal / g.meta * 100) : 0;
+      var evs = goalEvents(g), pace = goalPace(g, evs, bal), rem = Math.max(0, g.meta - bal), M = function (v) { return mask(money(v, g.moneda)); };
+      var chips = [], cap = "";
+      if (done) { var dd = goalDoneDate(g, evs); chips.push("<span class=\"gd-chip\">" + (dd ? "Lograda el <b>" + shortDate(dd) + "</b>" : "<b>¡Meta lograda!</b>") + "</span>"); }
+      else {
+        chips.push('<span class="gd-chip">Te faltan <b>' + M(rem) + "</b></span>");
+        if (pace.kind === "eta") { var ep = pace.eta.split("-"); chips.push('<span class="gd-chip">' + (pace.months < 1 ? "Lista <b>este mes</b>" : "Lista en <b>" + MESES_C[Number(ep[1]) - 1] + " " + ep[0] + "</b>") + "</span>"); cap = "Al ritmo actual de " + M(pace.monthly) + " por mes"; }
+        else cap = pace.kind === "none" ? "Haz tu primer depósito para empezar." : pace.kind === "wait" ? "Haz otro aporte en unos días y calcularé tu ritmo." : "Sin avance reciente. Un depósito retoma el ritmo.";
+      }
+      if (done) cap = "¡Felicitaciones!";
+      var body = '<div class="gd-hero"><div class="gd-big">' + M(bal) + '</div><div class="gd-of">de ' + M(g.meta) + " · " + (done ? "100%" : fmtPct(pct)) + "</div>" +
+        '<div class="gd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><i style="width:' + (done ? 100 : pct).toFixed(2) + '%"></i></div>' +
+        '<div class="gd-chips">' + chips.join("") + "</div></div>";
+      body += evs.length ? '<div class="pr-card gd-chart"><div class="gd-spark">' + goalSpark(g, evs) + '</div><div class="gd-cap">' + cap + "</div></div>" : '<p class="pr-lead">' + cap + "</p>";
+      if (!done) body += '<div class="pr-h gd-h">Para lograrla</div><div class="pr-card"><div class="pr-row"><span>En 6 meses</span><b>' + M(rem / 6) + '<small>/mes</small></b></div><div class="pr-row"><span>En 12 meses</span><b>' + M(rem / 12) + "<small>/mes</small></b></div></div>";
+      var last = evs.slice(-5).reverse();
+      if (last.length) body += '<div class="pr-h gd-h">' + (last.some(function (e) { return !e.dep; }) ? "Últimos movimientos" : "Últimos aportes") + '</div><div class="pr-card">' + last.map(function (e) {
+        var a = evAcc(e), side = e.dep ? e.it.desde : e.it.hacia, nm = a ? (side.k === "ahorro" ? "ahorros de " : "") + a.nombre : "cuenta";
+        return '<div class="pr-row"><span>' + shortDate(e.fecha) + " · " + (e.dep ? "desde " : "retiro a ") + esc(nm) + "</span><b>" + mask((e.dep ? "+" : "−") + money(Math.abs(e.delta), g.moneda)) + "</b></div>";
+      }).join("") + "</div>";
       // Igual que en metas compartidas: acciones en filas, «Eliminar» abajo y la principal en el pie
-      var funds = (goalMap()[g.id] || 0) > 0.004, rows = [];
-      if (funds) rows.push('<button type="button" class="set-row" data-goal-ret="' + g.id + '"><span class="ic">' + sgSvg("out") + '</span><span class="tx"><b>Retirar fondos</b><small>Pasa el dinero de la meta a una cuenta</small></span></button>');
-      rows.push('<button type="button" class="set-row" data-goal-edit="' + g.id + '"><span class="ic">' + sgSvg("edit") + '</span><span class="tx"><b>Editar meta</b><small>Nombre, monto, símbolo y color</small></span></button>');
-      body += '<div class="sgd-more">' + rows.join("") + '</div><button type="button" class="ad-del sgd-del" data-goal-del="' + g.id + '">Eliminar meta</button>';
+      var funds = bal > 0.004, rows = [];
+      if (funds) rows.push('<button type="button" class="gd-pill" data-goal-ret="' + g.id + '">' + sgSvg("out") + "Retirar</button>");
+      rows.push('<button type="button" class="gd-pill" data-goal-edit="' + g.id + '">' + sgSvg("edit") + "Editar</button>");
+      body += '<div class="gd-acts">' + rows.join("") + '</div><button type="button" class="gd-del" data-goal-del="' + g.id + '">Eliminar meta</button>';
       var foot = '<button type="button" class="primary" data-goal-dep="' + g.id + '">Depositar</button>';
       if ($("gd-foot")._h !== foot) { $("gd-foot").innerHTML = foot; $("gd-foot")._h = foot; }
       var w = $("gd-body");
