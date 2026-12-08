@@ -3203,6 +3203,20 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .cf-note { margin: 4px 0 8px; font-size: .78rem; color: var(--muted); }
 .cf-how { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 6px auto 10px; border: 0; border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
 .cf-how:active { transform: scale(.96); }
+.cf-row.soon { align-items: center; padding: 6px 0; }
+.cf-soon { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 6px 11px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
+.cf-soon:active { transform: scale(.96); }
+.cf-soon svg { width: 11px; height: 11px; }
+.pr-ring { position: relative; width: 104px; height: 104px; margin: 6px auto 4px; }
+.pr-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.pr-ring .trk { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
+.pr-ring .bar { stroke: var(--ink); stroke-dasharray: var(--p) 100; transition: stroke-dasharray 0.8s cubic-bezier(0.33, 0.2, 0.15, 1); }
+.pr-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.pr-list { list-style: none; margin: 10px 0 2px; padding: 0; display: grid; gap: 8px; }
+.pr-list li { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.pr-list li b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: .8rem; }
+.pr-soon h3 { margin: 4px 0 2px; font-size: .95rem; text-align: center; }
+.pr-ghost { margin-top: 12px; border-radius: 20px; background: var(--fill); padding: 6px 16px; opacity: .55; filter: blur(3px); pointer-events: none; user-select: none; }
 .cf-how svg { width: 12px; height: 12px; flex: none; }
 /* «Cómo se calcula»: la cuenta de fin de mes paso a paso y de dónde sale el gasto por día */
 .pr-lead { margin: 0 0 12px; font-size: .86rem; color: var(--muted); line-height: 1.4; text-align: center; }
@@ -6388,6 +6402,17 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     });
     return done;
   }
+  // Cuentas nuevas (opción B, 08-12-2026): los primeros 14 días (desde la primera cuenta o el primer movimiento) Orbe aprende
+  // cómo gastas. Mientras tanto la predicción no usa gasto por día (solo pagos y cobros, para avisar si quedas en rojo)
+  // y no se muestran las estimaciones: en su lugar, «En N días».
+  var LEARN_DAYS = 14;
+  function learnDays(t) {
+    var first = null;
+    state.items.forEach(function (it) { if (it.fecha && it.fecha <= t && (!first || it.fecha < first)) first = it.fecha; });
+    state.accounts.forEach(function (a) { if (a.creado && a.creado <= t && (!first || a.creado < first)) first = a.creado; });
+    var d = first ? Math.round((new Date(t + "T12:00:00") - new Date(first + "T12:00:00")) / 864e5) + 1 : 0;
+    return { on: d < LEARN_DAYS, dias: Math.min(d, LEARN_DAYS), faltan: Math.max(0, LEARN_DAYS - d) };
+  }
   // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto del día a día,
   // los pagos y cobros pendientes el día que vencen, los ingresos y gastos fijos que se repiten y lo ya anotado con fecha futura.
   // p0: saldo de hoy sin lo anotado con fecha futura. Devuelve [hoy, mañana, …, fin de mes].
@@ -6395,7 +6420,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
     var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
-    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && !(x.cobro && x.posible) && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var R = spendRate(D, t, gas.fijos), L = learnDays(t), rate = L.on ? 0 : R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && !(x.cobro && x.posible) && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
@@ -6411,7 +6436,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     // Desglose para «Cómo se calcula»: cada parte de la cuenta por separado
     var sumE = function (a) { return a.reduce(function (s, e) { return s + e.v; }, 0); }, fut = 0;
     if (hasAcc) ev.forEach(function (e) { if (e[0] > t && e[0].slice(0, 7) === m) fut += e[1]; });
-    proj.info = { ritmo: R, dias: nd - last, ing: sumE(inc.exp), fijos: sumE(gas.exp), fut: fut };
+    proj.info = { ritmo: R, dias: nd - last, ing: sumE(inc.exp), fijos: sumE(gas.exp), fut: fut, learn: L };
     return proj;
   }
   // Flujo de caja de hoy, en un solo cálculo (moneda D, por defecto la que se ve):
@@ -6453,12 +6478,14 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       moneda: D, fecha: t,
       disponible: r2(disp), ahorro: r2(ahorro), metas: r2(metas), reservado: r2(ahorro + metas), total: r2(disp + ahorro + metas),
       comprometido: r2(comp), porCobrar: r2(cobr), libre: r2(disp - comp),
-      proyMes: proj.length ? r2(proj[proj.length - 1]) : null,
+      // aprendiendo: { dias, faltan } en los primeros días de la cuenta; entonces no hay proyMes, proySemana ni calc
+      aprendiendo: proj.info && proj.info.learn.on ? { dias: proj.info.learn.dias, faltan: proj.info.learn.faltan } : null,
+      proyMes: proj.length && !(proj.info && proj.info.learn.on) ? r2(proj[proj.length - 1]) : null,
       // calc: el desglose de proyMes (disponible − comprometido + porCobrar + ing − fijos + fut − ritmo × dias)
-      calc: proj.info ? { ritmo: proj.info.ritmo.rate, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
+      calc: proj.info && !proj.info.learn.on ? { ritmo: proj.info.ritmo.rate, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
       // porCobrarPosible: cobros marcados como posibles; no entran en porCobrar ni en las proyecciones
       porCobrarPosible: r2(posi),
-      proySemana: proj.length && toSun < proj.length ? r2(proj[toSun]) : null,
+      proySemana: proj.length && toSun < proj.length && !(proj.info && proj.info.learn.on) ? r2(proj[toSun]) : null,
       deficit: def, faltaTasa: falta
     };
   }
@@ -6578,6 +6605,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     if (sun) rows.push(["Al domingo (estimado)", m(c.proySemana)]);
     if (c.calc) rows.push(["Gastas por día (promedio)", m(c.calc.ritmo)]);
     if (c.proyMes !== null) rows.push(["A fin de mes (estimado)", m(c.proyMes)]);
+    else if (c.aprendiendo) rows.push(["A fin de mes (estimado)", '<button type="button" class="cf-soon" id="cf-learn" aria-label="Tu predicción del mes llega en ' + c.aprendiendo.faltan + ' días">En ' + c.aprendiendo.faltan + (c.aprendiendo.faltan === 1 ? " día" : " días") + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>', "soon", 1]);
     var html = rows.map(function (r) { return r[0] === "gap" ? '<div class="cf-gap"></div>' : '<div class="cf-row' + (r[2] ? " " + r[2] : "") + '"><span>' + esc(r[0]) + "</span><b>" + (r[3] ? r[1] : esc(r[1])) + "</b></div>"; }).join("");
     if (c.faltaTasa) html += '<p class="cf-note">Falta la tasa de alguna moneda: no se sumó todo.</p>';
     if (c.calc) html += '<button type="button" class="cf-how" id="cf-how">Cómo se calcula<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>';
@@ -15302,7 +15330,18 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     }
     // «Cómo se calcula» (opción B, 08-12-2026): hoja con la cuenta de fin de mes y de dónde sale el gasto por día
     function drawPr() {
-      var c = cashflow(state.disp); if (!c.calc) return false;
+      var c = cashflow(state.disp);
+      if (c.aprendiendo) {
+        var A = c.aprendiendo, pc = (A.dias / LEARN_DAYS * 100).toFixed(1);
+        $("pr-body").innerHTML = '<p class="pr-lead">Orbe necesita unos días de tus gastos para calcular bien tu predicción.</p>' +
+          '<div class="pr-ring" style="--p:' + pc + '"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="trk" cx="21" cy="21" r="16" fill="none" stroke-width="5"></circle><circle class="bar" cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke-linecap="round" pathLength="100"></circle></svg><span>' + A.dias + "/" + LEARN_DAYS + "</span></div>" +
+          '<p class="pr-lead">' + (A.faltan === 1 ? "Mañana está lista" : "Faltan " + A.faltan + " días") + ". Sigue anotando tus gastos.</p>" +
+          '<div class="pr-card pr-soon"><h3>Cuando esté lista verás</h3><ul class="pr-list"><li><b>1</b>Cuánto gastas por día</li><li><b>2</b>Con cuánto cierras el mes</li><li><b>3</b>En qué se va tu dinero</li></ul></div>' +
+          '<div class="pr-ghost" aria-hidden="true"><div class="cf-row"><span>A fin de mes</span><b>•••,••</b></div><div class="cf-row"><span>Gastas por día</span><b>••,••</b></div></div>';
+        $("h-pr").textContent = "Tu predicción del mes"; return true;
+      }
+      $("h-pr").textContent = "Cómo se calcula";
+      if (!c.calc) return false;
       var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
       var st = function (op, l, v, cl) { return '<div class="pr-step' + (cl ? " " + cl : "") + '"><i>' + op + "</i><span>" + l + "</span><b>" + v + "</b></div>"; };
       var h = '<p class="pr-lead">Lo que tendrías a fin de mes si sigues gastando como en los últimos ' + (P.days || 30) + ' días.</p><div class="pr-card">' + st("", "Disponible hoy", m(c.disponible));
@@ -15327,7 +15366,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("pr-body").innerHTML = h; return true;
     }
     $("cf-rows").addEventListener("click", function (e) {
-      if (!e.target.closest("#cf-how") || !drawPr()) return;
+      if (!e.target.closest("#cf-how, #cf-learn") || !drawPr()) return;
       $("pr-sheet").hidden = false; $("pr-sheet").querySelector(".sheet").scrollTop = 0;
     });
     $("pr-close").addEventListener("click", function () { $("pr-sheet").hidden = true; });
