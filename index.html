@@ -7599,11 +7599,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       cq.hidden = !top.length;
       cq.style.setProperty("--n", top.length || 1);
     }
-    var inTop = !!(cq && !cq.hidden && cq.querySelector(".cq.on"));
     var cb = $("cat-btn");
-    if (cb) { var cc = inc ? colorForIn(cur) : colorFor(cur); cb.style.setProperty("--c", cc); cb.classList.toggle("more", inTop);
-      // Si la categoría ya está marcada arriba, el botón no la repite: sirve para elegir otra
-      cb.innerHTML = (inTop ? '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>' : cur ? '<b class="cb-ic">' + catSvg(cur) + "</b>" : '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b>') + '<span>' + esc(inTop || !cur ? "Más" : cur) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'; }
+    if (cb) { var cc = inc ? colorForIn(cur) : colorFor(cur); cb.style.setProperty("--c", cc); cb.classList.add("more");
+      // «Más» siempre muestra los tres puntos: no cambia según la categoría elegida (esa se ve marcada al abrir la lista)
+      cb.innerHTML = '<b class="cb-ic cb-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></b><span>Más</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>'; }
     limWarnUpd();
   }
 
