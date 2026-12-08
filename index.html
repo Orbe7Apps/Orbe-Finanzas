@@ -1588,13 +1588,6 @@ main > .bk-nudge { margin: 6px 0 0; }
 .goal-list .goal-eta { display: block !important; font-size: 0.76rem !important; color: var(--muted) !important; margin: 0 !important; }
 .goal-list .goal-add { border-top: 1px solid var(--line); }
 .goal-list .goal-add button { border: 0 !important; background: none !important; color: var(--accent) !important; justify-content: flex-start !important; padding: 14px 0 0 !important; min-height: 0 !important; font-weight: 600; }
-.ph-ring { position: relative; width: 92px; height: 92px; flex: none; display: grid; place-items: center; }
-.ph-ring svg { position: absolute; inset: 0; }
-.ph-cd { display: grid; justify-items: center; line-height: 1; font-family: var(--display); }
-.ph-cd b { font-size: 1.6rem; letter-spacing: -0.03em; }
-.ph-cd small { font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
-.ph-n { font-family: var(--display); font-size: 1.15rem; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ph-v.ph-nv { font-size: 1.6rem; }
 .ph-line { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 4px; }
 .pay-leg { display: none !important; }
 .hic.k-goal { background: color-mix(in srgb, var(--gc, var(--accent)) 16%, transparent) !important; color: var(--gc, var(--accent)) !important; }
@@ -7153,14 +7146,6 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var hh = ringsSvg([{ p: allTot > 0 ? paidTot / allTot : 0, c: "var(--in)" }], 92, 11, 0) + '<div class="ph-main"><div class="ph-l">' + (past ? (isC ? "Cobrado en " : "Pagado en ") : (isC ? "Por cobrar en " : "Por pagar en ")) + mName + (pay.y !== Number(curM.slice(0, 4)) ? " " + pay.y : "") + '</div><div class="ph-v fit">' + money(past ? paidTot : tot, D) + "</div>" +
         '<div class="ph-line">' + (overdue.length ? '<span class="neg">' + overdue.length + (overdue.length === 1 ? (isC ? " atrasado" : " vencido") : (isC ? " atrasados" : " vencidos")) + "</span> · " : "") +
         pend.length + (pend.length === 1 ? " pendiente" : " pendientes") + " · " + paidN + (isC ? (paidN === 1 ? " cobrado" : " cobrados") : (paidN === 1 ? " pagado" : " pagados")) + "</div></div>";
-      // Mes actual sin vencidos: el anillo cuenta los días que faltan para el próximo pago
-      var nx = !past && vm === curM && !overdue.length ? PL.filter(function (p) { return !p.paid && p.fecha >= t; }).sort(payCmp)[0] : null, nd0 = nx ? daysBetween(t, nx.fecha) : 99;
-      if (nx && nd0 <= 31) {
-        var fd = new Date(nx.fecha + "T12:00:00"), cd = nd0 === 0 ? "<b>Hoy</b>" : "<b>" + nd0 + "</b><small>" + (nd0 === 1 ? "día" : "días") + "</small>";
-        hh = '<div class="ph-ring">' + ringsSvg([{ p: Math.max(0.06, Math.min(1, 1 - nd0 / 30)), c: "var(--accent)" }], 92, 11, 0) + '<span class="ph-cd">' + cd + "</span></div>" +
-          '<div class="ph-main"><div class="ph-l">' + (isC ? "Próximo cobro" : "Próximo pago") + " · " + (nd0 === 0 ? "hoy" : nd0 === 1 ? "mañana" : DIAS[fd.getDay()] + " " + fd.getDate()) + '</div><div class="ph-n">' + esc(nx.titulo) + '</div><div class="ph-v ph-nv fit">' + money(nx.monto, nx.moneda) + "</div>" +
-          '<div class="ph-line">' + money(tot, D) + " en " + mName + " · " + pend.length + (pend.length === 1 ? " pendiente" : " pendientes") + "</div></div>";
-      }
       if (hero._h !== hh) { hero.innerHTML = hh; hero._h = hh; }
       hero.style.setProperty("--g", overdue.length ? "var(--out)" : "var(--accent)");
     }
