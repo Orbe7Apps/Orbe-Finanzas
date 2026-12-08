@@ -1784,7 +1784,8 @@ html.mono #sheet .cat-row .cq.on span { color: var(--ink) !important; }
 /* ===== Cobros, resumen, tasas, instalar ===== */
 .pay-tabs { display: flex !important; margin: 0 auto 16px; width: max-content; }
 .pay-tabs button { padding: 7px 16px; min-height: 34px; }
-.pg-kind { margin: 0 0 14px; }
+.pg-kind { display: flex; width: fit-content; margin: 0 auto 14px; }
+.pg-seg { display: flex; width: fit-content; margin: 0 auto; }
 .pay.cobro .pay-a { color: var(--in); }
 .tp-c { color: var(--muted); font-weight: 500; }
 .rc-dl { order: 3; display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); text-align: center; min-height: 0; }
@@ -3210,6 +3211,8 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .pr-avg b { display: block; margin: 2px 0; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .pr-avg small { display: block; font-size: .78rem; color: var(--muted); }
 .pr-card.out { margin-top: 6px; }
+.pr-pos { margin: 2px 0 10px; text-align: center; font-size: .84rem; color: var(--muted); }
+.pr-pos b { color: var(--ink); font-family: var(--display); font-variant-numeric: tabular-nums; }
 .pr-card { border-radius: 20px; background: var(--fill); padding: 6px 16px; }
 .pr-step { display: grid; grid-template-columns: 18px 1fr auto; align-items: baseline; gap: 8px; padding: 9px 0; font-size: .9rem; }
 .pr-step i { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--muted); text-align: center; }
@@ -4838,6 +4841,11 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
           <div class="pg-days" id="pg-days"><div class="pg-days-in"><div class="pg-dcal" id="pg-dcal" role="group" aria-label="Días"></div></div></div>
           <p class="hint" id="pg-rep-hint"></p>
         </div>
+        <div class="wide" id="pg-seg-w" hidden>
+          <label id="pg-seg-l">¿Qué tan seguro es?</label>
+          <div class="seg pg-seg" role="group" aria-labelledby="pg-seg-l"><button type="button" data-pg-pos="0" aria-pressed="true">Seguro</button><button type="button" data-pg-pos="1" aria-pressed="false">Posible</button></div>
+          <p class="hint">Lo posible no se suma a fin de mes hasta que llegue.</p>
+        </div>
       </div>
       <p class="error" id="pg-err" role="alert"></p>
       <div class="sgd-more" id="pg-more" hidden><button type="button" class="set-row" id="pg-stop"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5"></path><path d="M5 5l14 14"></path></svg></span><span class="tx"><b>Dejar de repetir</b><small>Los próximos meses ya no se programan</small></span></button></div>
@@ -6385,7 +6393,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
     var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
-    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && !(x.cobro && x.posible) && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
@@ -6428,12 +6436,12 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     });
     var gm = goalMap(), metas = 0;
     (state.goals || []).forEach(function (g) { var v = gm[g.id] || 0; if (Math.abs(v) < 0.005) return; var c = conv(v, g.moneda, D); if (c === null) falta = true; else metas += c; });
-    var end = m + "-" + pad2(nd), comp = 0, cobr = 0;
+    var end = m + "-" + pad2(nd), comp = 0, cobr = 0, posi = 0;
     var sp = settledPays(D);
     (state.payments || []).forEach(function (x) {
       if (x.paid || sp[x.id] || !x.fecha || x.fecha > end) return;
       var v = conv(x.monto, x.moneda, D); if (v === null) { falta = true; return; }
-      if (x.cobro) cobr += v; else comp += v;
+      if (x.cobro && x.posible) posi += v; else if (x.cobro) cobr += v; else comp += v;
     });
     var proj = be.has ? monthProj(m, D, last, nd, disp, be.ev, true) : [];
     var toSun = (7 - new Date(Number(q[0]), Number(q[1]) - 1, last).getDay()) % 7;
@@ -6446,6 +6454,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       proyMes: proj.length ? r2(proj[proj.length - 1]) : null,
       // calc: el desglose de proyMes (disponible − comprometido + porCobrar + ing − fijos + fut − ritmo × dias)
       calc: proj.info ? { ritmo: proj.info.ritmo.rate, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
+      // porCobrarPosible: cobros marcados como posibles; no entran en porCobrar ni en las proyecciones
+      porCobrarPosible: r2(posi),
       proySemana: proj.length && toSun < proj.length ? r2(proj[toSun]) : null,
       deficit: def, faltaTasa: falta
     };
@@ -7211,7 +7221,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       state.payments.forEach(function (p) { if (String(p.serie) === String(s.id)) have[p.fecha.slice(0, 7)] = true; });
       for (var ym = s.desde; ym <= upto; ym = nextYm(ym)) {
         if (have[ym] || (s.skip && s.skip[ym])) continue;
-        state.payments.push({ id: "s" + s.id + "-" + ym, titulo: s.titulo, monto: s.monto, moneda: s.moneda, fecha: serieDate(s, ym), paid: false, serie: s.id, cobro: !!s.cobro });
+        var np = { id: "s" + s.id + "-" + ym, titulo: s.titulo, monto: s.monto, moneda: s.moneda, fecha: serieDate(s, ym), paid: false, serie: s.id, cobro: !!s.cobro };
+        if (s.cobro && s.posible) np.posible = true;
+        state.payments.push(np);
         added = true;
       }
     });
@@ -7232,7 +7244,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
     return '<li class="pay' + (p.paid ? " paid" : "") + (over ? " over" : "") + (p.cobro ? " cobro" : "") + '" data-pid="' + esc(String(p.id)) + '">' +
       '<button type="button" class="pay-check" data-pay-toggle="' + p.id + '" aria-pressed="' + (p.paid ? "true" : "false") + '" aria-label="' + (p.paid ? "Marcar como pendiente" : p.cobro ? "Marcar como cobrado" : "Marcar como pagado") + '">' + check + "</button>" +
-      '<div class="pay-main"><div class="pay-t">' + esc(p.titulo) + '</div><div class="pay-s">' + Number(dd[2]) + " " + MESES_C[Number(dd[1]) - 1] + " · " + payWhen(p) + (p.serie && seriesById(p.serie) ? ' · <span class="pay-rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>Cada mes</span>' : "") + "</div></div>" +
+      '<div class="pay-main"><div class="pay-t">' + esc(p.titulo) + '</div><div class="pay-s">' + Number(dd[2]) + " " + MESES_C[Number(dd[1]) - 1] + " · " + payWhen(p) + (p.cobro && p.posible && !p.paid ? " · Posible" : "") + (p.serie && seriesById(p.serie) ? ' · <span class="pay-rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a3 3 0 0 1 3-3h15"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a3 3 0 0 1-3 3H3"></path></svg>Cada mes</span>' : "") + "</div></div>" +
       '<div class="pay-a">' + moneyH(p.monto, p.moneda) + "</div>" +
       '<div class="menu-wrap"><button class="dots" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Opciones del pago">⋮</button>' +
       '<div class="menu" role="menu" hidden><button type="button" role="menuitem" data-pay-edit="' + p.id + '">Editar pago</button>' +
@@ -13179,8 +13191,12 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       });
       state.payments.forEach(function (x) { if (String(x.serie) === String(sid)) delete x.serie; });
     }
-    var pgCobro = false;
+    var pgCobro = false, pgPos = false;
+    // Cobro posible (opción A, 08-12-2026): no se suma a la predicción de fin de mes hasta que llegue
+    function syncPgPos() { $("pg-seg-w").hidden = !pgCobro; document.querySelectorAll("[data-pg-pos]").forEach(function (x) { x.setAttribute("aria-pressed", String((x.getAttribute("data-pg-pos") === "1") === pgPos)); }); }
+    document.querySelectorAll("[data-pg-pos]").forEach(function (x) { x.addEventListener("click", function () { pgPos = x.getAttribute("data-pg-pos") === "1"; syncPgPos(); }); });
     function syncPgKind() {
+      syncPgPos();
       document.querySelectorAll("[data-pg-kind]").forEach(function (x) { x.setAttribute("aria-pressed", String((x.getAttribute("data-pg-kind") === "cobro") === pgCobro)); });
       $("h-pg").textContent = pgId ? (pgCobro ? "Editar cobro" : "Editar pago") : (pgCobro ? "Cobro esperado" : "Programar pago");
       pgSaveTxt();
@@ -13193,7 +13209,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     document.querySelectorAll("[data-pay-tab]").forEach(function (x) { x.addEventListener("click", function () { pay.tab = x.getAttribute("data-pay-tab"); pay.sel = null; renderPay(); }); });
     function openPg(p) {
       pgId = p ? p.id : null;
-      pgCobro = p ? !!p.cobro : pay.tab === "cobro";
+      pgCobro = p ? !!p.cobro : pay.tab === "cobro"; pgPos = !!(p && p.posible);
       syncPgKind();
       $("pg-titulo").value = p ? p.titulo : "";
       $("pg-monto").value = p ? moneyIn(p.monto) : "";
@@ -13232,11 +13248,12 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       if (!titulo) { err.textContent = "Ponle un título al pago, por ejemplo «Alquiler»."; $("pg-titulo").focus(); return; }
       if (!(monto > 0)) { err.textContent = "Escribe la cantidad a pagar."; $("pg-monto").focus(); return; }
       var moneda = $("pg-moneda").value;
+      var posOf = function (o) { if (pgCobro && pgPos) o.posible = true; else delete o.posible; return o; };
       if (!pgId && pgRep === "d") {
         var L = pgDaysList();
         if (!L.length) { err.textContent = pgCobro ? "Toca los días en que llega el cobro." : "Toca los días del pago."; return; }
         var id0 = Date.now();
-        L.forEach(function (d, i) { state.payments.push({ id: id0 + i, titulo: titulo, monto: monto, moneda: moneda, fecha: d, paid: false, cobro: pgCobro }); });
+        L.forEach(function (d, i) { state.payments.push(posOf({ id: id0 + i, titulo: titulo, monto: monto, moneda: moneda, fecha: d, paid: false, cobro: pgCobro })); });
         var cm = today().slice(0, 7), fm0 = L[0].slice(0, 7) < cm ? cm : L[0].slice(0, 7);
         pay.y = Number(fm0.slice(0, 4)); pay.m = Number(fm0.slice(5, 7)) - 1; pay.sel = null;
         save(); render(); closePg();
@@ -13250,7 +13267,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         var p = payById(pgId);
         if (p) {
           var origM = p.fecha.slice(0, 7);
-          p.titulo = titulo; p.monto = monto; p.moneda = moneda; p.fecha = fecha; p.cobro = pgCobro;
+          p.titulo = titulo; p.monto = monto; p.moneda = moneda; p.fecha = fecha; p.cobro = pgCobro; posOf(p);
           var sr = p.serie ? seriesById(p.serie) : null;
           if (sr && pgRep !== "once" && fecha.slice(0, 7) !== origM) {
             // Se pospuso solo este mes: el mes original queda sin pago y este pasa a ser un pago aparte
@@ -13258,23 +13275,23 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
             p.id = Date.now(); delete p.serie;
           } else if (sr && pgRep === "once") stopSeries(sr.id, p.id);
           else if (sr) {
-            sr.titulo = titulo; sr.monto = monto; sr.moneda = moneda; sr.dia = dia; sr.cobro = pgCobro;
+            sr.titulo = titulo; sr.monto = monto; sr.moneda = moneda; sr.dia = dia; sr.cobro = pgCobro; posOf(sr);
             state.payments.forEach(function (x) {
               if (String(x.serie) !== String(sr.id) || x === p || x.paid || x.fecha < t0) return;
-              x.titulo = titulo; x.monto = monto; x.moneda = moneda; x.fecha = serieDate(sr, x.fecha.slice(0, 7));
+              x.titulo = titulo; x.monto = monto; x.moneda = moneda; x.fecha = serieDate(sr, x.fecha.slice(0, 7)); posOf(x);
             });
           } else if (pgRep === "m") {
-            var ns = { id: Date.now(), titulo: titulo, monto: monto, moneda: moneda, dia: dia, desde: fecha.slice(0, 7), skip: {}, cobro: pgCobro };
+            var ns = posOf({ id: Date.now(), titulo: titulo, monto: monto, moneda: moneda, dia: dia, desde: fecha.slice(0, 7), skip: {}, cobro: pgCobro });
             state.paySeries.push(ns);
             p.serie = ns.id;
           }
         }
       } else if (pgRep === "m") {
         var sid = Date.now();
-        state.paySeries.push({ id: sid, titulo: titulo, monto: monto, moneda: moneda, dia: dia, desde: fecha.slice(0, 7), skip: {}, cobro: pgCobro });
-        state.payments.push({ id: "s" + sid + "-" + fecha.slice(0, 7), titulo: titulo, monto: monto, moneda: moneda, fecha: fecha, paid: false, serie: sid, cobro: pgCobro });
+        state.paySeries.push(posOf({ id: sid, titulo: titulo, monto: monto, moneda: moneda, dia: dia, desde: fecha.slice(0, 7), skip: {}, cobro: pgCobro }));
+        state.payments.push(posOf({ id: "s" + sid + "-" + fecha.slice(0, 7), titulo: titulo, monto: monto, moneda: moneda, fecha: fecha, paid: false, serie: sid, cobro: pgCobro }));
       } else {
-        state.payments.push({ id: Date.now(), titulo: titulo, monto: monto, moneda: moneda, fecha: fecha, paid: false, cobro: pgCobro });
+        state.payments.push(posOf({ id: Date.now(), titulo: titulo, monto: monto, moneda: moneda, fecha: fecha, paid: false, cobro: pgCobro }));
       }
       var curM = today().slice(0, 7), fm = fecha.slice(0, 7);
       var tm = fm < curM ? curM : fm;
@@ -15293,7 +15310,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       if (k.fijos > 0.004) h += st("−", "Gastos fijos de cada mes", m(k.fijos));
       if (Math.abs(k.fut) > 0.004) h += st(k.fut > 0 ? "+" : "−", "Anotado con fecha futura", m(Math.abs(k.fut)));
       if (k.dias > 0) h += st("−", m(k.ritmo) + " por día × " + k.dias + (k.dias === 1 ? " día" : " días"), m(k.ritmo * k.dias));
-      h += st("=", "A fin de mes", m(c.proyMes), "eq") + "</div>";
+      h += st("=", "A fin de mes", m(c.proyMes), "eq");
+      if (c.porCobrarPosible > 0.004) h += '<p class="pr-pos">Si llega lo posible (+' + m(c.porCobrarPosible) + "): <b>" + m(c.proyMes + c.porCobrarPosible) + "</b></p>";
+      h += "</div>";
       if (!P.cats.length) h += '<p class="pr-lead" style="margin-top:14px">Aún no hay gastos del día a día en los últimos 30 días.</p>';
       else {
         h += '<div class="pr-avg"><span>Gastas por día (promedio)</span><b>' + m(k.ritmo) + "</b><small>" + m(P.sum) + " en los últimos " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + '</small></div><div class="pr-h">En qué se va</div>';
