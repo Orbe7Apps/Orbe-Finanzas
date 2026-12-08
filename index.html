@@ -3191,6 +3191,29 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .cf-row.big b { font-size: 1.2rem; }
 .cf-gap { height: 6px; }
 .cf-note { margin: 4px 0 8px; font-size: .78rem; color: var(--muted); }
+.cf-how { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 10px; border: 0; border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
+.cf-how:active { transform: scale(.96); }
+.cf-how svg { width: 12px; height: 12px; flex: none; }
+/* «Cómo se calcula»: la cuenta de fin de mes paso a paso y de dónde sale el gasto por día */
+.pr-lead { margin: 0 0 12px; font-size: .86rem; color: var(--muted); line-height: 1.4; }
+.pr-card { border-radius: 20px; background: var(--fill); padding: 6px 16px; }
+.pr-step { display: grid; grid-template-columns: 18px 1fr auto; align-items: baseline; gap: 8px; padding: 9px 0; font-size: .9rem; }
+.pr-step i { font-style: normal; font-family: var(--display); font-weight: 700; color: var(--muted); text-align: center; }
+.pr-step span { color: var(--muted); }
+.pr-step b { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-step.eq { margin: 4px -6px 8px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 11px 10px 11px 6px; }
+.pr-step.eq span { color: var(--ink); font-weight: 650; }
+.pr-step.eq b { font-size: 1.15rem; }
+.pr-h { margin: 18px 0 6px; font-size: .8rem; font-weight: 650; color: var(--muted); }
+.pr-cat { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; padding: 6px 0; font-size: .88rem; }
+.pr-cat b { font-family: var(--display); font-variant-numeric: tabular-nums; }
+.pr-bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.pr-bar i { display: block; height: 100%; border-radius: 999px; background: var(--ink); opacity: .75; transform-origin: left; animation: prBar 0.7s cubic-bezier(0.33, 0.2, 0.15, 1) backwards; }
+@keyframes prBar { from { transform: scaleX(0); } }
+.pr-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; font-size: .88rem; }
+.pr-row span { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-row b { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pr-bar i { animation: none; } .cf-how { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .cf-box, .cf-chev { transition: none; } .cf-line { animation: none; } }
 .bal-delta.up { color: var(--in); background: color-mix(in srgb, var(--in) 13%, transparent); }
 .bal-delta.down { color: var(--out); background: color-mix(in srgb, var(--out) 13%, transparent); }
@@ -4609,6 +4632,12 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       <div class="sheet-head"><h2 id="h-gd"></h2><button type="button" class="del" id="gd-close" aria-label="Cerrar">✕</button></div>
       <div class="gd-body" id="gd-body"></div>
       <div class="sheet-foot" id="gd-foot"></div>
+    </section>
+  </div>
+  <div class="sheet-backdrop" id="pr-sheet" hidden>
+    <section class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="h-pr">
+      <div class="sheet-head"><h2 id="h-pr">Cómo se calcula</h2><button type="button" class="del" id="pr-close" aria-label="Cerrar">✕</button></div>
+      <div id="pr-body"></div>
     </section>
   </div>
   <div class="sheet-backdrop" id="lg-sheet" hidden>
@@ -6281,7 +6310,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function spendRate(D, t, fijos) {
     var start = addDaysIso(t, -29), from = addDaysIso(t, -89), first = null;
     state.items.forEach(function (it) { if (it.fecha && it.fecha <= t && (!first || it.fecha < first)) first = it.fecha; });
-    if (!first) return 0;
+    if (!first) return { rate: 0, sum: 0, days: 0, cats: [], fuera: [] };
     if (first > start) start = first;
     var days = Math.round((new Date(t + "T12:00:00") - new Date(start + "T12:00:00")) / 864e5) + 1;
     var pays = (state.payments || []).filter(function (x) { return !x.cobro && x.fecha; });
@@ -6294,20 +6323,23 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var dd = Number(it.fecha.slice(8, 10));
       if (fijos.some(function (f) { return f.cat === it.cat && Math.abs(dd - f.day) <= 3 && Math.abs(v - f.v) <= f.v * 0.15; })) return;
       if (pays.some(function (x) { var pv = conv(x.monto, x.moneda, D); return pv !== null && Math.abs(pv - v) <= Math.max(0.01, pv * 0.02) && dDiff(x.fecha, it.fecha) <= 10; })) return;
-      vars.push({ cat: it.cat, v: v, fecha: it.fecha });
+      vars.push({ cat: it.cat, v: v, fecha: it.fecha, nota: it.nota || "" });
     });
     var med = function (a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
     var all = vars.map(function (x) { return x.v; }), gMed = med(all), byCat = {};
     vars.forEach(function (x) { (byCat[x.cat] = byCat[x.cat] || []).push(x.v); });
-    var sum = 0;
+    var sum = 0, cats = {}, fuera = [];
     vars.forEach(function (x) {
       if (x.fecha < start) return;
       var cv = byCat[x.cat], big = cv.length >= 4 ? x.v >= 4 * med(cv) : all.length >= 8 && x.v >= 8 * gMed;
       // Si se repite algo de ese tamaño en la categoría (el mercado de la semana), es parte de tu ritmo
-      if (big && cv.filter(function (v) { return v >= x.v * 0.5; }).length < 2) return;
-      sum += x.v;
+      if (big && cv.filter(function (v) { return v >= x.v * 0.5; }).length < 2) { fuera.push(x); return; }
+      sum += x.v; cats[x.cat] = (cats[x.cat] || 0) + x.v;
     });
-    return sum / Math.max(1, days);
+    // Devuelve el ritmo por día y su desglose: lo sumado por categoría (de mayor a menor) y lo que quedó fuera
+    return { rate: sum / Math.max(1, days), sum: sum, days: days,
+      cats: Object.keys(cats).map(function (k) { return { cat: k, v: cats[k] }; }).sort(function (a, b) { return b.v - a.v; }),
+      fuera: fuera.sort(function (a, b) { return b.v - a.v; }) };
   }
   // Cómo terminarías el mes, día a día desde hoy (last) hasta el último día (nd): tu ritmo de gasto del día a día,
   // los pagos y cobros pendientes el día que vencen, los ingresos y gastos fijos que se repiten y lo ya anotado con fecha futura.
@@ -6316,7 +6348,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
     var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
-    var rate = spendRate(D, t, gas.fijos), p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var R = spendRate(D, t, gas.fijos), rate = R.rate, p = p0, pays = (state.payments || []).filter(function (x) { return !x.paid && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
@@ -6329,6 +6361,10 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       }
       proj.push(p);
     }
+    // Desglose para «Cómo se calcula»: cada parte de la cuenta por separado
+    var sumE = function (a) { return a.reduce(function (s, e) { return s + e.v; }, 0); }, fut = 0;
+    if (hasAcc) ev.forEach(function (e) { if (e[0] > t && e[0].slice(0, 7) === m) fut += e[1]; });
+    proj.info = { ritmo: R, dias: nd - last, ing: sumE(inc.exp), fijos: sumE(gas.exp), fut: fut };
     return proj;
   }
   // Flujo de caja de hoy, en un solo cálculo (moneda D, por defecto la que se ve):
@@ -6370,6 +6406,8 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       disponible: r2(disp), ahorro: r2(ahorro), metas: r2(metas), reservado: r2(ahorro + metas), total: r2(disp + ahorro + metas),
       comprometido: r2(comp), porCobrar: r2(cobr), libre: r2(disp - comp),
       proyMes: proj.length ? r2(proj[proj.length - 1]) : null,
+      // calc: el desglose de proyMes (disponible − comprometido + porCobrar + ing − fijos + fut − ritmo × dias)
+      calc: proj.info ? { ritmo: proj.info.ritmo.rate, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
       proySemana: proj.length && toSun < proj.length ? r2(proj[toSun]) : null,
       deficit: def, faltaTasa: falta
     };
@@ -6488,9 +6526,11 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       ["Reservado (ahorro y metas)", mask(esc(m(c.reservado))), "", 1]];
     if (c.porCobrar > 0.004) rows.push(["Por cobrar este mes", "+" + m(c.porCobrar)]);
     if (sun) rows.push(["Al domingo (estimado)", m(c.proySemana)]);
+    if (c.calc) rows.push(["Gastas por día (promedio)", m(c.calc.ritmo)]);
     if (c.proyMes !== null) rows.push(["A fin de mes (estimado)", m(c.proyMes)]);
     var html = rows.map(function (r) { return r[0] === "gap" ? '<div class="cf-gap"></div>' : '<div class="cf-row' + (r[2] ? " " + r[2] : "") + '"><span>' + esc(r[0]) + "</span><b>" + (r[3] ? r[1] : esc(r[1])) + "</b></div>"; }).join("");
     if (c.faltaTasa) html += '<p class="cf-note">Falta la tasa de alguna moneda: no se sumó todo.</p>';
+    if (c.calc) html += '<button type="button" class="cf-how" id="cf-how">Cómo se calcula<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>';
     if ($("cf-rows")._h !== html) { $("cf-rows").innerHTML = html; $("cf-rows")._h = html; }
   }
   function drawTrend() {
@@ -9686,6 +9726,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       else if (!$("gd-sheet").hidden) closeGd();
       else if (!$("earn-sheet").hidden) closeEarn();
       else if (!$("lg-sheet").hidden) closeLg();
+      else if (!$("pr-sheet").hidden) $("pr-sheet").hidden = true;
       else if (!$("pg-sheet").hidden) closePg();
       else if (!$("gm-sheet").hidden) closeGm();
       else if (!$("ge-sheet").hidden) closeGe();
@@ -15203,6 +15244,36 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("onb-dots").innerHTML = new Array(ONB.length + 1).join("<i></i>");
       $("onb-tour").addEventListener("click", function () { var b = $("onb-tour"); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
     }
+    // «Cómo se calcula» (opción B, 08-12-2026): hoja con la cuenta de fin de mes y de dónde sale el gasto por día
+    function drawPr() {
+      var c = cashflow(state.disp); if (!c.calc) return false;
+      var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
+      var st = function (op, l, v, cl) { return '<div class="pr-step' + (cl ? " " + cl : "") + '"><i>' + op + "</i><span>" + l + "</span><b>" + v + "</b></div>"; };
+      var h = '<p class="pr-lead">Lo que tendrías a fin de mes si sigues gastando como en los últimos ' + (P.days || 30) + ' días.</p><div class="pr-card">' + st("", "Disponible hoy", m(c.disponible));
+      if (c.comprometido > 0.004) h += st("−", "Pagos por vencer", m(c.comprometido));
+      if (c.porCobrar > 0.004) h += st("+", "Cobros esperados", m(c.porCobrar));
+      if (k.ing > 0.004) h += st("+", "Ingresos que se repiten", m(k.ing));
+      if (k.fijos > 0.004) h += st("−", "Gastos fijos de cada mes", m(k.fijos));
+      if (Math.abs(k.fut) > 0.004) h += st(k.fut > 0 ? "+" : "−", "Anotado con fecha futura", m(Math.abs(k.fut)));
+      if (k.dias > 0) h += st("−", m(k.ritmo) + " por día × " + k.dias + (k.dias === 1 ? " día" : " días"), m(k.ritmo * k.dias));
+      h += st("=", "A fin de mes", m(c.proyMes), "eq") + "</div>";
+      if (!P.cats.length) h += '<p class="pr-lead" style="margin-top:14px">Aún no hay gastos del día a día en los últimos 30 días.</p>';
+      else {
+        h += '<div class="pr-h">Gastas ' + m(k.ritmo) + " por día: " + m(P.sum) + " en " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + "</div>";
+        var top = P.cats.slice(0, 5), rest = P.cats.slice(5), mx = P.cats[0].v || 1;
+        if (rest.length) top.push({ cat: rest.length === 1 ? rest[0].cat : "Otras " + rest.length + " categorías", v: rest.reduce(function (s, x) { return s + x.v; }, 0) });
+        h += top.map(function (x) { return '<div class="pr-cat"><span>' + esc(x.cat) + "</span><b>" + m(x.v) + '</b><div class="pr-bar"><i style="width:' + Math.max(3, Math.min(100, x.v / mx * 100)).toFixed(1) + '%"></i></div></div>'; }).join("");
+      }
+      if (P.fuera.length) h += '<div class="pr-h">No cuentan en el promedio (fuera de lo normal)</div>' + P.fuera.slice(0, 6).map(function (x) { return '<div class="pr-row"><span>' + esc(x.nota ? x.cat + " · " + x.nota : x.cat) + "</span><b>" + m(x.v) + "</b></div>"; }).join("");
+      h += '<p class="pr-lead" style="margin-top:14px">Los pagos de Pagos y los gastos fijos de cada mes no entran en el promedio: se restan una vez, el día que vencen.</p>';
+      $("pr-body").innerHTML = h; return true;
+    }
+    $("cf-rows").addEventListener("click", function (e) {
+      if (!e.target.closest("#cf-how") || !drawPr()) return;
+      $("pr-sheet").hidden = false; $("pr-sheet").querySelector(".sheet").scrollTop = 0;
+    });
+    $("pr-close").addEventListener("click", function () { $("pr-sheet").hidden = true; });
+    $("pr-sheet").addEventListener("click", function (e) { if (e.target === $("pr-sheet")) $("pr-sheet").hidden = true; });
     $("cf-line").addEventListener("click", function () {
       state.cfOpen = !state.cfOpen; save(); renderCf();
       try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
