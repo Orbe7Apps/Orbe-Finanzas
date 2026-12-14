@@ -3201,6 +3201,12 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .cf-row.big b { font-size: 1rem; }
 .cf-gap { height: 6px; }
 .cf-note { margin: 4px 0 8px; font-size: .78rem; color: var(--muted); }
+.cf-row.rate { align-items: center; padding: 6px 0; cursor: pointer; }
+.cf-rate { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 999px; padding: 5px 10px 5px 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font-family: var(--display); font-size: .96rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.18s ease, background 0.2s ease; }
+.cf-rate:active { transform: scale(.96); }
+.cf-rate svg { width: 11px; height: 11px; color: var(--muted); flex: none; }
+.cf-tag { font-style: normal; font-size: .78rem; font-weight: 600; color: var(--accent); }
+html.mono .cf-tag { color: var(--muted); }
 .cf-how { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 6px auto 10px; border: 0; border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease; }
 .cf-how:active { transform: scale(.96); }
 .cf-row.soon { align-items: center; padding: 6px 0; }
@@ -3220,10 +3226,26 @@ html.mono .acc-colors, html.mono .acc-pl:has(+ .acc-colors), html.mono #te-sheet
 .cf-how svg { width: 12px; height: 12px; flex: none; }
 /* «Cómo se calcula»: la cuenta de fin de mes paso a paso y de dónde sale el gasto por día */
 .pr-lead { margin: 0 0 12px; font-size: .86rem; color: var(--muted); line-height: 1.4; text-align: center; }
-.pr-avg { margin-top: 14px; border-radius: 20px; background: var(--fill); padding: 14px 16px; text-align: center; }
-.pr-avg span { display: block; font-size: .84rem; color: var(--muted); }
-.pr-avg b { display: block; margin: 2px 0; font-family: var(--display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-.pr-avg small { display: block; font-size: .78rem; color: var(--muted); }
+.pr-avg { margin: 0 0 12px; border-radius: 22px; background: var(--fill); padding: 14px 16px; text-align: center; }
+.pr-avg > span { display: block; font-size: .84rem; color: var(--muted); }
+.pr-avg small { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); }
+.pra-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 6px; }
+.pra-step { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font-family: var(--display); font-size: 1.35rem; font-weight: 600; line-height: 1; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.16s ease, opacity 0.2s ease; }
+.pra-step:active { transform: scale(.93); }
+.pra-step:disabled { opacity: .35; cursor: default; }
+.pra-val { min-height: 48px; min-width: 128px; padding: 5px 16px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent); background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.16s ease, border-color 0.23s ease; }
+.pra-val.is-man { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.pra-val:active { transform: scale(.97); }
+.pra-val.pop { animation: praPop 0.28s cubic-bezier(0.3, 1.12, 0.4, 1); }
+@keyframes praPop { 0% { transform: scale(.95); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.pra-inw { display: inline-flex; align-items: baseline; justify-content: center; gap: 4px; min-height: 48px; width: 164px; padding: 4px 12px; border-radius: 14px; border: 1.5px solid var(--accent); background: var(--surface); }
+.pra-inw[hidden], .pra-val[hidden] { display: none !important; }
+.pra-cur { font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--muted); }
+#pr-sheet input.pra-inp { width: 100% !important; min-height: 38px !important; height: 38px !important; border: 0 !important; box-shadow: none !important; background: none !important; padding: 2px 0 !important; text-align: center; font-family: var(--display) !important; font-weight: 700 !important; font-size: 1.65rem !important; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); outline: none !important; }
+.pra-reset { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; min-height: 36px; border: 0; border-radius: 999px; padding: 7px 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: inherit; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.18s ease; }
+.pra-reset:active { transform: scale(.96); }
+.pra-reset svg { width: 13px; height: 13px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .pra-val.pop { animation: none; } .pra-step, .pra-val, .pra-reset, .cf-rate { transition: none; } }
 .pr-card.out { margin-top: 6px; }
 .pr-pos { margin: 2px 0 10px; text-align: center; font-size: .84rem; color: var(--muted); }
 .pr-pos b { color: var(--ink); font-family: var(--display); font-variant-numeric: tabular-nums; }
@@ -5738,7 +5760,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   };
   var COLORS = ["#5b4cff", "#e08a00", "#0e9aa7", "#8a3ffc", "#e5133f", "#00a651", "#6b7b86", "#d6502b", "#9a7b00"];
 
-  var state = { trendMode: "none", limits: {}, items: [], rate: 0, disp: "USD", type: "gasto", month: "", sel: null, selIn: null, collapsed: {}, paySeries: [], earn: [], rateHist: {}, rateHistAt: 0, theme: "auto", pin: null, backupAt: 0, onb: false, bn: { done: {}, apr: 5, hide: false, opened: {}, v: 2 }, templates: [], showAll: false, hideSav: false, rateManual: "", rateAutoAt: 0, rateLoading: false, rateFail: false, rateErr: "", accounts: [], rateEur: 0, rateEurDate: "", rateEurManual: "", rateUsdt: 0, rateUsdtDate: "", rateUsdtManual: "", rateUsdtSrc: "", goals: [], payments: [], lastAcc: null, rateDate: "", fsav: { on: false, pct: 10 }, sav: { on: false, pct: 10 } };
+  var state = { trendMode: "none", limits: {}, items: [], rate: 0, disp: "USD", type: "gasto", month: "", sel: null, selIn: null, collapsed: {}, paySeries: [], earn: [], rateHist: {}, rateHistAt: 0, theme: "auto", pin: null, backupAt: 0, onb: false, bn: { done: {}, apr: 5, hide: false, opened: {}, v: 2 }, templates: [], showAll: false, hideSav: false, rateManual: "", rateAutoAt: 0, rateLoading: false, rateFail: false, rateErr: "", accounts: [], rateEur: 0, rateEurDate: "", rateEurManual: "", rateUsdt: 0, rateUsdtDate: "", rateUsdtManual: "", rateUsdtSrc: "", goals: [], payments: [], prRate: null, lastAcc: null, rateDate: "", fsav: { on: false, pct: 10 }, sav: { on: false, pct: 10 } };
 
   // Reconstruye cada registro con campos válidos: ids y colores seguros, montos numéricos, fechas correctas.
   // Así un archivo de copia dañado o malicioso no puede romper la app ni meter código.
@@ -5778,6 +5800,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     if (d.templates !== undefined) out.templates = cleanList(d.templates) || [];
     if (d.paySeries !== undefined) out.paySeries = cleanList(d.paySeries) || [];
     if (d.earn !== undefined) out.earn = cleanList(d.earn) || [];
+    if (d.prRate !== undefined) out.prRate = d.prRate && num(d.prRate.monto) && d.prRate.monto >= 0 && /^(USD|VES|EUR|USDT)$/.test(d.prRate.moneda || "") ? { monto: Math.round(d.prRate.monto * 100) / 100, moneda: d.prRate.moneda } : null;
     return out;
   }
   window.__sanitizeOrbe = sanitizeData;
@@ -5825,6 +5848,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
         if (d && (d.trendMode === "30d" || d.trendMode === "none" || d.trendMode === "mes")) state.trendMode = d.trendMode;
         state.sumOpen = !!(d && d.sumOpen);
         state.cfOpen = !!(d && d.cfOpen);
+        state.prRate = d && d.prRate && typeof d.prRate.monto === "number" && d.prRate.monto >= 0 && /^(USD|VES|EUR|USDT)$/.test(d.prRate.moneda || "") ? { monto: d.prRate.monto, moneda: d.prRate.moneda } : null;
         if (d && d.wCalc && /^(USD|EUR|USDT|VES)$/.test(d.wCalc.a) && /^(USD|EUR|USDT|VES)$/.test(d.wCalc.b)) state.wCalc = { a: d.wCalc.a, b: d.wCalc.b };
         if (d && Array.isArray(d.widgets)) state.widgets = d.widgets.filter(function (w) { return w && typeof w.k === "string" && /^[abc]$/.test(w.z); }).slice(0, 4);
         if (d && typeof d.sgName === "string") state.sgName = d.sgName.slice(0, 30);
@@ -5862,7 +5886,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   }
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, cfOpen: !!state.cfOpen, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, limitsW: state.limitsW || {}, limCurW: state.limCurW || {}, savTipOff: !!state.savTipOff, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
+      localStorage.setItem(KEY, JSON.stringify({ sumOpen: !!state.sumOpen, cfOpen: !!state.cfOpen, prRate: state.prRate || null, items: state.items, rate: state.rate, rateDate: state.rateDate, hideSav: state.hideSav, rateManual: state.rateManual, rateAutoAt: state.rateAutoAt, accounts: state.accounts, templates: state.templates, goals: state.goals, payments: state.payments, paySeries: state.paySeries, earn: state.earn, limits: state.limits, rateHist: state.rateHist, rateHistAt: state.rateHistAt, theme: state.theme, mono: !!state.mono, accent: state.accent || "orbe", pin: state.pin, backupAt: state.backupAt, onb: state.onb, msumSeen: state.msumSeen, country: state.country, ratesOn: !!state.ratesOn, aiHide: !!state.aiHide, fx: state.fx || { bn: false, sg: false }, cqOff: !!state.cqOff, pullOff: !!state.pullOff, trendMode: state.trendMode === "30d" || state.trendMode === "none" ? state.trendMode : "mes", widgets: state.widgets || [], wCalc: state.wCalc || null, sgName: state.sgName || "", instSeen: state.instSeen, notif: state.notif, subs: state.subs, limCur: state.limCur, limitsW: state.limitsW || {}, limCurW: state.limCurW || {}, savTipOff: !!state.savTipOff, lastAcc: state.lastAcc, bn: state.bn, btcUsd: state.btcUsd, btcAt: state.btcAt, rateEur: state.rateEur, rateEurDate: state.rateEurDate, rateEurManual: state.rateEurManual, rateUsdt: state.rateUsdt, rateUsdtDate: state.rateUsdtDate, rateUsdtManual: state.rateUsdtManual, rateUsdtSrc: state.rateUsdtSrc, collapsed: state.collapsed, disp: state.disp, sav: state.sav, forz: state.forz, dayOn: !!state.dayOn, roundOn: !!state.roundOn }));
       window.__saveFail = 0;
     } catch (e) {
       if (!window.__saveFail && window.__toast) window.__toast("No se pudo guardar en este teléfono (puede estar sin espacio). Guarda una copia en Archivos desde Ajustes.");
@@ -6452,10 +6476,16 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   // los pagos y cobros pendientes el día que vencen, los ingresos y gastos fijos que se repiten y lo ya anotado con fecha futura.
   // p0: saldo de hoy sin lo anotado con fecha futura. Devuelve [hoy, mañana, …, fin de mes].
   // La usan el gráfico del Inicio y cashflow(), así los dos dicen lo mismo.
+  function manualPrRate(D) {
+    var p = state.prRate;
+    if (!p || typeof p.monto !== "number" || !isFinite(p.monto) || p.monto < 0) return null;
+    return conv(p.monto, p.moneda || "USD", D);
+  }
   function monthProj(m, D, last, nd, p0, ev, hasAcc) {
     var t = today(), proj = [];
     var inc = recurringFlows("ingreso", m, last, nd, D), gas = recurringFlows("gasto", m, last, nd, D);
-    var R = spendRate(D, t, gas.fijos), L = learnDays(t), rate = L.on ? 0 : R.rate, p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && !(x.cobro && x.posible) && x.fecha && x.fecha.slice(0, 7) <= m; });
+    var R = spendRate(D, t, gas.fijos), L = learnDays(t), mr = manualPrRate(D), manual = mr !== null;
+    var rate = manual ? mr : (L.on ? 0 : R.rate), p = p0, sp = settledPays(D), pays = (state.payments || []).filter(function (x) { return !x.paid && !sp[x.id] && !(x.cobro && x.posible) && x.fecha && x.fecha.slice(0, 7) <= m; });
     pays.forEach(function (x) { if (x.fecha <= t) { var v = conv(x.monto, x.moneda, D); if (v !== null) p += x.cobro ? v : -v; } });
     for (var d2 = last; d2 <= nd; d2++) {
       if (d2 > last) {
@@ -6471,7 +6501,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     // Desglose para «Cómo se calcula»: cada parte de la cuenta por separado
     var sumE = function (a) { return a.reduce(function (s, e) { return s + e.v; }, 0); }, fut = 0;
     if (hasAcc) ev.forEach(function (e) { if (e[0] > t && e[0].slice(0, 7) === m) fut += e[1]; });
-    proj.info = { ritmo: R, dias: nd - last, ing: sumE(inc.exp), fijos: sumE(gas.exp), fut: fut, learn: L };
+    proj.info = { ritmo: R, rate: rate, manual: manual, dias: nd - last, ing: sumE(inc.exp), fijos: sumE(gas.exp), fut: fut, learn: L };
     return proj;
   }
   // Flujo de caja de hoy, en un solo cálculo (moneda D, por defecto la que se ve):
@@ -6505,22 +6535,24 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var v = conv(x.monto, x.moneda, D); if (v === null) { falta = true; return; }
       if (x.cobro && x.posible) posi += v; else if (x.cobro) cobr += v; else comp += v;
     });
+    if (state.prRate && manualPrRate(D) === null) falta = true;
     var proj = be.has ? monthProj(m, D, last, nd, disp, be.ev, true) : [];
     var toSun = (7 - new Date(Number(q[0]), Number(q[1]) - 1, last).getDay()) % 7;
     var def = null;
     for (var i = 0; i < proj.length && !def; i++) if (proj[i] < -0.004) def = { fecha: m + "-" + pad2(last + i), monto: r2(proj[i]) };
+    var onLearn = !!(proj.info && proj.info.learn.on && !proj.info.manual);
     return {
       moneda: D, fecha: t,
       disponible: r2(disp), ahorro: r2(ahorro), metas: r2(metas), reservado: r2(ahorro + metas), total: r2(disp + ahorro + metas),
       comprometido: r2(comp), porCobrar: r2(cobr), libre: r2(disp - comp),
-      // aprendiendo: { dias, faltan } en los primeros días de la cuenta; entonces no hay proyMes, proySemana ni calc
-      aprendiendo: proj.info && proj.info.learn.on ? { dias: proj.info.learn.dias, faltan: proj.info.learn.faltan } : null,
-      proyMes: proj.length && !(proj.info && proj.info.learn.on) ? r2(proj[proj.length - 1]) : null,
+      // aprendiendo: { dias, faltan } en los primeros días de la cuenta salvo que hayas fijado un gasto diario manual
+      aprendiendo: onLearn ? { dias: proj.info.learn.dias, faltan: proj.info.learn.faltan } : null,
+      proyMes: proj.length && !onLearn ? r2(proj[proj.length - 1]) : null,
       // calc: el desglose de proyMes (disponible − comprometido + porCobrar + ing − fijos + fut − ritmo × dias)
-      calc: proj.info && !proj.info.learn.on ? { ritmo: proj.info.ritmo.rate, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
+      calc: proj.info && !onLearn ? { ritmo: proj.info.rate, auto: proj.info.ritmo.rate, manual: proj.info.manual, learn: proj.info.learn, dias: proj.info.dias, ing: proj.info.ing, fijos: proj.info.fijos, fut: proj.info.fut, prom: proj.info.ritmo } : null,
       // porCobrarPosible: cobros marcados como posibles; no entran en porCobrar ni en las proyecciones
       porCobrarPosible: r2(posi),
-      proySemana: proj.length && toSun < proj.length && !(proj.info && proj.info.learn.on) ? r2(proj[toSun]) : null,
+      proySemana: proj.length && toSun < proj.length && !onLearn ? r2(proj[toSun]) : null,
       deficit: def, faltaTasa: falta
     };
   }
@@ -6624,26 +6656,30 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
   function renderCf() {
     var w = $("cf-w"); if (!w) return;
     var cur = state.month === today().slice(0, 7), c = cur && state.accounts.some(function (a) { return !a.ahorro; }) ? cashflow(state.disp) : null;
-    var show = !!c && (c.comprometido > 0.004 || !!c.deficit);
+    var show = !!c;
     w.hidden = !show; if (!show) return;
     var D = c.moneda, m = function (v) { return money(v, D); }, open = !!state.cfOpen, def = c.deficit, dd = def ? def.fecha.split("-") : null;
     var chev = '<svg class="cf-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+    var rChev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
     var line = def ? "El " + Number(dd[2]) + " " + MESES_C[Number(dd[1]) - 1] + " quedarías en <b>" + esc(m(def.monto)) + "</b>" : "Libre para usar <b>" + esc(m(c.libre)) + "</b>";
     var lb = $("cf-line");
     lb.className = "cf-line" + (def ? " warn" : ""); if (lb._h !== line) { lb.innerHTML = line + chev; lb._h = line; }
     lb.setAttribute("aria-expanded", String(open)); lb.setAttribute("aria-label", (open ? "Ocultar" : "Ver") + " de dónde sale lo que puedes usar");
     w.classList.toggle("open", open);
     var sun = new Date().getDay() !== 0 && c.proySemana !== null;
-    var rows = [["Disponible hoy", m(c.disponible)], ["Pagos por vencer este mes", "−" + m(c.comprometido)], ["Libre para usar", m(c.libre), "big"],
+    var rows = [["Disponible hoy", m(c.disponible)], ["Pagos por vencer este mes", c.comprometido > 0.004 ? "−" + m(c.comprometido) : m(0)], ["Libre para usar", m(c.libre), "big"],
       ["Reservado (ahorro y metas)", mask(esc(m(c.reservado))), "", 1]];
     if (c.porCobrar > 0.004) rows.push(["Por cobrar este mes", "+" + m(c.porCobrar)]);
     if (sun) rows.push(["Al domingo (estimado)", m(c.proySemana)]);
-    if (c.calc) rows.push(["Gastas por día (promedio)", m(c.calc.ritmo)]);
+    if (c.calc) {
+      var rLbl = c.calc.manual ? 'Gastas por día <em class="cf-tag">· fijado</em>' : "Gastas por día (promedio)";
+      rows.push([rLbl, '<button type="button" class="cf-rate" id="cf-rate" aria-label="Ajustar gasto por día">' + esc(m(c.calc.ritmo)) + rChev + "</button>", "rate", 1, 1]);
+    }
     if (c.proyMes !== null) rows.push(["A fin de mes (estimado)", m(c.proyMes)]);
-    else if (c.aprendiendo) rows.push(["A fin de mes (estimado)", '<button type="button" class="cf-soon" id="cf-learn" aria-label="Tu predicción del mes llega en ' + c.aprendiendo.faltan + ' días">En ' + c.aprendiendo.faltan + (c.aprendiendo.faltan === 1 ? " día" : " días") + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>', "soon", 1]);
-    var html = rows.map(function (r) { return r[0] === "gap" ? '<div class="cf-gap"></div>' : '<div class="cf-row' + (r[2] ? " " + r[2] : "") + '"><span>' + esc(r[0]) + "</span><b>" + (r[3] ? r[1] : esc(r[1])) + "</b></div>"; }).join("");
+    else if (c.aprendiendo) rows.push(["A fin de mes (estimado)", '<button type="button" class="cf-soon" id="cf-learn" aria-label="Tu predicción del mes llega en ' + c.aprendiendo.faltan + ' días">En ' + c.aprendiendo.faltan + (c.aprendiendo.faltan === 1 ? " día" : " días") + rChev + "</button>", "soon", 1]);
+    var html = rows.map(function (r) { return r[0] === "gap" ? '<div class="cf-gap"></div>' : '<div class="cf-row' + (r[2] ? " " + r[2] : "") + '"><span>' + (r[4] ? r[0] : esc(r[0])) + "</span><b>" + (r[3] ? r[1] : esc(r[1])) + "</b></div>"; }).join("");
     if (c.faltaTasa) html += '<p class="cf-note">Falta la tasa de alguna moneda: no se sumó todo.</p>';
-    if (c.calc) html += '<button type="button" class="cf-how" id="cf-how">Cómo se calcula<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>';
+    if (c.calc) html += '<button type="button" class="cf-how" id="cf-how">Cómo se calcula' + rChev + "</button>";
     if ($("cf-rows")._h !== html) { $("cf-rows").innerHTML = html; $("cf-rows")._h = html; }
   }
   function drawTrend() {
@@ -15385,23 +15421,16 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       $("onb-dots").innerHTML = new Array(ONB.length + 1).join("<i></i>");
       $("onb-tour").addEventListener("click", function () { var b = $("onb-tour"); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
     }
-    // «Cómo se calcula» (opción B, 08-12-2026): hoja con la cuenta de fin de mes y de dónde sale el gasto por día
-    function drawPr() {
-      var c = cashflow(state.disp);
-      if (c.aprendiendo) {
-        var A = c.aprendiendo, pc = (A.dias / LEARN_DAYS * 100).toFixed(1);
-        $("pr-body").innerHTML = '<p class="pr-lead">Orbe necesita unos días de tus gastos para calcular bien tu predicción.</p>' +
-          '<div class="pr-ring" style="--p:' + pc + '"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="trk" cx="21" cy="21" r="16" fill="none" stroke-width="5"></circle><circle class="bar" cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke-linecap="round" pathLength="100"></circle></svg><span>' + A.dias + "/" + LEARN_DAYS + "</span></div>" +
-          '<p class="pr-lead">' + (A.faltan === 1 ? "Mañana está lista" : "Faltan " + A.faltan + " días") + ". Sigue anotando tus gastos.</p>" +
-          '<div class="pr-card pr-soon"><h3>Cuando esté lista verás</h3><ul class="pr-list"><li><b>1</b>Cuánto gastas por día</li><li><b>2</b>Con cuánto cierras el mes</li><li><b>3</b>En qué se va tu dinero</li></ul></div>' +
-          '<div class="pr-ghost" aria-hidden="true"><div class="cf-row"><span>A fin de mes</span><b>•••,••</b></div><div class="cf-row"><span>Gastas por día</span><b>••,••</b></div></div>';
-        $("h-pr").textContent = "Tu predicción del mes"; return true;
-      }
-      $("h-pr").textContent = "Cómo se calcula";
-      if (!c.calc) return false;
-      var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
+    // «Cómo se calcula» (opción A editable, 14-12-2026): gasto diario ajustable con − / + o tocando el monto, y botón para volver al promedio
+    function prStepSize(D) {
+      if (D === "USD" || D === "EUR" || D === "USDT") return 1;
+      var u = conv(1, "USD", D) || 1, p = Math.pow(10, Math.floor(Math.log10(Math.max(0.01, u)))), f = u / p;
+      return (f >= 7.5 ? 10 : f >= 3.5 ? 5 : f >= 1.5 ? 2 : 1) * p;
+    }
+    function prMathHtml(c) {
+      var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc;
       var st = function (op, l, v, cl) { return '<div class="pr-step' + (cl ? " " + cl : "") + '"><i>' + op + "</i><span>" + l + "</span><b>" + v + "</b></div>"; };
-      var h = '<p class="pr-lead">Lo que tendrías a fin de mes si sigues gastando como en los últimos ' + (P.days || 30) + ' días.</p><div class="pr-card">' + st("", "Disponible hoy", m(c.disponible));
+      var h = st("", "Disponible hoy", m(c.disponible));
       if (c.comprometido > 0.004) h += st("−", "Pagos por vencer", m(c.comprometido));
       if (c.porCobrar > 0.004) h += st("+", "Cobros esperados", m(c.porCobrar));
       if (k.ing > 0.004) h += st("+", "Ingresos que se repiten", m(k.ing));
@@ -15410,10 +15439,71 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       if (k.dias > 0) h += st("−", m(k.ritmo) + " por día × " + k.dias + (k.dias === 1 ? " día" : " días"), m(k.ritmo * k.dias));
       h += st("=", "A fin de mes", m(c.proyMes), "eq");
       if (c.porCobrarPosible > 0.004) h += '<p class="pr-pos">Si llega lo posible (+' + m(c.porCobrarPosible) + "): <b>" + m(c.proyMes + c.porCobrarPosible) + "</b></p>";
-      h += "</div>";
+      return h;
+    }
+    function prSubHtml(c) {
+      var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
+      var rstSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>';
+      if (k.manual) {
+        var rstTxt = k.learn && k.learn.on ? "Volver al aprendizaje (" + k.learn.dias + "/" + LEARN_DAYS + ")" : "Usar promedio (" + m(k.auto) + ")";
+        return '<button type="button" class="pra-reset" id="pr-reset">' + rstSvg + rstTxt + "</button>";
+      }
+      if (!P.days) return "<small>Aún sin gastos en los últimos 30 días</small>";
+      return "<small>" + m(P.sum) + " en los últimos " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + "</small>";
+    }
+    function prLeadTxt(c) {
+      var k = c.calc, P = k.prom;
+      return k.manual ? "Lo que tendrías a fin de mes con el gasto por día que fijaste." : "Lo que tendrías a fin de mes si sigues gastando como en los últimos " + (P.days || 30) + " días.";
+    }
+    function prCatTitle(c) {
+      var k = c.calc;
+      return k.manual ? "En qué se fue tu promedio (" + esc(money(k.auto, c.moneda)) + "/día)" : "En qué se va";
+    }
+    function applyPrRate(next, live) {
+      state.prRate = next; save();
+      drawTrend();
+      var c = cashflow(state.disp);
+      if (live && c.calc && $("pr-math")) {
+        $("pr-lbl").textContent = c.calc.manual ? "Gastas por día (fijado por ti)" : "Gastas por día (promedio)";
+        if ($("pr-val")) { $("pr-val").textContent = money(c.calc.ritmo, c.moneda); $("pr-val").classList.toggle("is-man", !!c.calc.manual); }
+        $("pr-lead").textContent = prLeadTxt(c);
+        $("pr-sub").innerHTML = prSubHtml(c);
+        $("pr-math").innerHTML = prMathHtml(c);
+        if ($("pr-cat-h")) $("pr-cat-h").innerHTML = prCatTitle(c);
+        if ($("pr-dec")) $("pr-dec").disabled = c.calc.ritmo < 0.005;
+        return;
+      }
+      drawPr();
+    }
+    function drawPr(pop) {
+      var c = cashflow(state.disp);
+      if (c.aprendiendo) {
+        var A = c.aprendiendo, pc = (A.dias / LEARN_DAYS * 100).toFixed(1);
+        $("pr-body").innerHTML = '<p class="pr-lead">Orbe necesita unos días de tus gastos para calcular bien tu predicción.</p>' +
+          '<div class="pr-ring" style="--p:' + pc + '"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="trk" cx="21" cy="21" r="16" fill="none" stroke-width="5"></circle><circle class="bar" cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke-linecap="round" pathLength="100"></circle></svg><span>' + A.dias + "/" + LEARN_DAYS + "</span></div>" +
+          '<p class="pr-lead">' + (A.faltan === 1 ? "Mañana está lista" : "Faltan " + A.faltan + " días") + ". Sigue anotando tus gastos.</p>" +
+          '<div style="text-align:center;margin:2px 0 14px"><button type="button" class="pra-reset" id="pr-set-man">Fijar un gasto por día ahora</button></div>' +
+          '<div class="pr-card pr-soon"><h3>Cuando esté lista verás</h3><ul class="pr-list"><li><b>1</b>Cuánto gastas por día</li><li><b>2</b>Con cuánto cierras el mes</li><li><b>3</b>En qué se va tu dinero</li></ul></div>' +
+          '<div class="pr-ghost" aria-hidden="true"><div class="cf-row"><span>A fin de mes</span><b>•••,••</b></div><div class="cf-row"><span>Gastas por día</span><b>••,••</b></div></div>';
+        $("h-pr").textContent = "Tu predicción del mes"; return true;
+      }
+      $("h-pr").textContent = "Cómo se calcula";
+      if (!c.calc) return false;
+      var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
+      var h = '<div class="pr-avg">' +
+        '<span id="pr-lbl">' + (k.manual ? "Gastas por día (fijado por ti)" : "Gastas por día (promedio)") + "</span>" +
+        '<div class="pra-ctrl">' +
+          '<button type="button" class="pra-step" id="pr-dec" aria-label="Restar al gasto por día"' + (k.ritmo < 0.005 ? " disabled" : "") + ">−</button>" +
+          '<button type="button" class="pra-val' + (k.manual ? " is-man" : "") + (pop ? " pop" : "") + '" id="pr-val" aria-label="Escribir gasto por día">' + m(k.ritmo) + "</button>" +
+          '<div class="pra-inw" id="pr-inw" hidden><span class="pra-cur">' + esc(curLabel(D)) + '</span><input type="text" id="pr-inp" class="pra-inp" inputmode="decimal" autocomplete="off" aria-label="Gasto por día"></div>' +
+          '<button type="button" class="pra-step" id="pr-inc" aria-label="Sumar al gasto por día">+</button>' +
+        "</div>" +
+        '<div id="pr-sub">' + prSubHtml(c) + "</div>" +
+      "</div>" +
+      '<p class="pr-lead" id="pr-lead">' + prLeadTxt(c) + '</p><div class="pr-card" id="pr-math">' + prMathHtml(c) + "</div>";
       if (!P.cats.length) h += '<p class="pr-lead" style="margin-top:14px">Aún no hay gastos del día a día en los últimos 30 días.</p>';
       else {
-        h += '<div class="pr-avg"><span>Gastas por día (promedio)</span><b>' + m(k.ritmo) + "</b><small>" + m(P.sum) + " en los últimos " + P.days + (P.days === 1 ? " día" : " días") + " ÷ " + P.days + '</small></div><div class="pr-h">En qué se va</div>';
+        h += '<div class="pr-h" id="pr-cat-h">' + prCatTitle(c) + "</div>";
         var top = P.cats.slice(0, 5), rest = P.cats.slice(5), mx = P.cats[0].v || 1;
         if (rest.length) top.push({ cat: rest.length === 1 ? rest[0].cat : "Otras " + rest.length + " categorías", v: rest.reduce(function (s, x) { return s + x.v; }, 0) });
         h += top.map(function (x) { return '<div class="pr-cat"><span>' + esc(x.cat) + "</span><b>" + m(x.v) + '</b><div class="pr-bar"><i style="width:' + Math.max(3, Math.min(100, x.v / mx * 100)).toFixed(1) + '%"></i></div></div>'; }).join("");
@@ -15422,8 +15512,58 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       h += '<p class="pr-lead" style="margin-top:16px">Los pagos que tienes programados (como el alquiler o los servicios) y los gastos fijos de cada mes no entran en el promedio: se restan una sola vez, el día que vencen.</p>';
       $("pr-body").innerHTML = h; return true;
     }
+    function openPrEdit() {
+      var valBtn = $("pr-val"), inw = $("pr-inw"), inp = $("pr-inp");
+      if (!valBtn || !inw || !inp) return;
+      var c = cashflow(state.disp); if (!c.calc) return;
+      var v = Math.round(c.calc.ritmo * 100) / 100;
+      inp.value = Math.abs(v - Math.round(v)) < 0.005 ? fmtLive(String(Math.round(v)), true) : fmtLive(v.toFixed(2).replace(".", ","), true);
+      valBtn.hidden = true; inw.hidden = false;
+      inp.focus(); try { inp.select(); } catch (x) {}
+    }
+    $("pr-body").addEventListener("click", function (e) {
+      if (e.target.closest("#pr-set-man")) {
+        var D0 = state.disp, R0 = spendRate(D0, today(), []), s0 = prStepSize(D0);
+        var init = R0.rate > 0 ? Math.round(R0.rate / s0) * s0 : (conv(10, "USD", D0) || s0 * 10);
+        applyPrRate({ monto: Math.max(0, Math.round(init * 100) / 100), moneda: D0 }, false);
+        try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
+        return;
+      }
+      if (e.target.closest("#pr-reset")) {
+        applyPrRate(null, false);
+        try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
+        return;
+      }
+      if (e.target.closest("#pr-val")) { openPrEdit(); return; }
+      if ($("pr-inw") && !$("pr-inw").hidden && !e.target.closest("#pr-inw, #pr-dec, #pr-inc")) { drawPr(true); }
+      var stepBtn = e.target.closest("#pr-dec, #pr-inc");
+      if (stepBtn) {
+        var c = cashflow(state.disp); if (!c.calc) return;
+        var D = c.moneda, s = prStepSize(D), dir = stepBtn.id === "pr-inc" ? 1 : -1;
+        var curV = !$("pr-inw").hidden && isFinite(parseNum($("pr-inp").value)) ? Math.max(0, parseNum($("pr-inp").value)) : c.calc.ritmo;
+        var q = curV / s, nextQ = dir > 0 ? (Math.abs(q - Math.round(q)) > 0.005 ? Math.ceil(q) : Math.round(q) + 1) : (Math.abs(q - Math.round(q)) > 0.005 ? Math.floor(q) : Math.round(q) - 1);
+        var nextV = Math.max(0, Math.round(nextQ * s * 100) / 100);
+        state.prRate = { monto: nextV, moneda: D }; save();
+        drawTrend(); drawPr(true);
+        try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
+      }
+    });
+    $("pr-body").addEventListener("input", function (e) {
+      if (e.target.id !== "pr-inp") return;
+      var raw = e.target.value.trim();
+      if (!raw) return;
+      var v = parseNum(raw);
+      if (isFinite(v) && v >= 0) applyPrRate({ monto: Math.round(v * 100) / 100, moneda: state.disp }, true);
+    });
+    $("pr-body").addEventListener("keydown", function (e) {
+      if (e.target.id === "pr-inp" && e.key === "Enter") { e.preventDefault(); drawPr(true); }
+    });
+    $("pr-body").addEventListener("focusout", function (e) {
+      if (e.target.id !== "pr-inp") return;
+      setTimeout(function () { if (!$("pr-sheet").hidden && document.activeElement !== $("pr-inp")) drawPr(true); }, 20);
+    });
     $("cf-rows").addEventListener("click", function (e) {
-      if (!e.target.closest("#cf-how, #cf-learn") || !drawPr()) return;
+      if (!e.target.closest("#cf-how, #cf-learn, #cf-rate, .cf-row.rate") || !drawPr()) return;
       $("pr-sheet").hidden = false; $("pr-sheet").querySelector(".sheet").scrollTop = 0;
     });
     $("pr-close").addEventListener("click", function () { $("pr-sheet").hidden = true; });
