@@ -42,9 +42,9 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   ({ p, ctx } = await page(D({ hideSav: true, cfOpen: true }))); s = await st(p);
   ok('con los ahorros ocultos, lo reservado también se oculta', /Reservado \(ahorro y metas\) ••••/.test(s.rows), s.rows);
   await ctx.close();
-  // sin pagos pendientes: no se repite el mismo número
+  // sin pagos pendientes: sigue visible en Inicio para ver la estimación del mes
   ({ p, ctx } = await page(D({ payments: [] }))); s = await st(p);
-  ok('sin pagos por vencer no aparece (sería el mismo número)', s.hid); await ctx.close();
+  ok('sin pagos por vencer sigue visible con «Libre para usar»', !s.hid && /Libre para usar/.test(s.line)); await ctx.close();
   // déficit
   ({ p, ctx } = await page(D({ payments: pays(true) }))); s = await st(p);
   ok('si el mes queda en rojo, avisa el día', !s.hid && /El 20 nov quedarías en/.test(s.line) && s.cf.deficit && s.cf.deficit.fecha === '2026-11-20', s.line);

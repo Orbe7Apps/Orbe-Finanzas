@@ -37,7 +37,17 @@ const base = { onb: true, disp: 'USD', rate: 230, rateDate: '2026-12-10', trendM
     await p.click('#cf-how'); await p.waitForTimeout(1200);
     const s = await p.evaluate(() => ({ vis: !document.getElementById('pr-sheet').hidden, txt: document.getElementById('pr-body').textContent }));
     ok(n + ': «Cómo se calcula» abre la hoja con la cuenta', s.vis && /A fin de mes/.test(s.txt) && /por día ×/.test(s.txt) && /Nevera/.test(s.txt) && /Gastas por día \(promedio\)/.test(s.txt));
-    if (x.mono) ok('blanco y negro sin color en la hoja', await p.evaluate(() => [...document.querySelectorAll('#pr-sheet .pr-bar i, #pr-sheet .pr-step b, #pr-sheet h2')].every(e => { const c = getComputedStyle(e)[e.tagName === 'I' ? 'backgroundColor' : 'color'].match(/\d+/g).map(Number); return c[0] === c[1] && c[1] === c[2]; })));
+    if (x.mono) ok('blanco y negro sin color en la hoja', await p.evaluate(() => [...document.querySelectorAll('#pr-sheet .pr-bar i, #pr-sheet .pr-step b, #pr-sheet h2, #pr-sheet .pra-val, #pr-sheet .pra-step')].every(e => { const m = getComputedStyle(e)[e.tagName === 'I' ? 'backgroundColor' : 'color'].match(/\d+(?:\.\d+)?/g).map(Number); return Math.abs(m[0] - m[1]) < 1e-4 && Math.abs(m[1] - m[2]) < 1e-4; })));
+    if (n === 'claro') {
+      ok('el teclado no se abre solo al abrir la hoja', await p.evaluate(() => document.activeElement.tagName !== 'INPUT'));
+      const p0 = c.proyMes;
+      await p.click('#pr-dec'); await p.waitForTimeout(200);
+      const c1 = await p.evaluate(() => window.__cashflow('USD'));
+      ok('botón − ajusta el gasto por día y recalcula fin de mes', c1.calc.manual && Math.abs(c1.proyMes - (p0 + c1.calc.dias)) < 0.02, c1.proyMes);
+      await p.click('#pr-reset'); await p.waitForTimeout(200);
+      const c2 = await p.evaluate(() => window.__cashflow('USD'));
+      ok('«Usar promedio» devuelve al cálculo automático', !c2.calc.manual && Math.abs(c2.proyMes - p0) < 0.02, c2.proyMes);
+    }
     await p.screenshot({ path: OUT + '/pr-' + n + '.png' });
     await p.click('#pr-close'); await p.waitForTimeout(900);
     ok(n + ': se cierra', await p.evaluate(() => document.getElementById('pr-sheet').hidden));
