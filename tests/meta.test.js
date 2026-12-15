@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
   let { p, ctx } = await open('g1');
   let i = await info(p);
   ok('la hoja abre con el monto grande y centrado', i.big === '$180,00' && i.center === 'center', JSON.stringify(i.big));
-  ok('sin degradados ni relleno bajo la línea', !i.grad && !i.area);
+  ok('curva con degradado debajo y guías como el gráfico de Inicio', i.grad && i.area);
   ok('barra lisa al 45 %', parseFloat(i.bar) === 45, i.bar);
   ok('píldoras: te faltan y fecha', /Te faltan \| ?\$220,00|Te faltan \$220,00/.test(i.txt) && /Lista (en|este)/.test(i.txt), i.txt);
   ok('plan en filas y últimos aportes', /En 6 meses/.test(i.txt) && /En 12 meses/.test(i.txt) && /Últimos aportes/.test(i.txt) && i.rows === 5, i.rows);

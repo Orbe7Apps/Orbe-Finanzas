@@ -3254,16 +3254,22 @@ html.mono .pr-hide { color: var(--muted) !important; }
 .mp-big { font-family: var(--display); font-weight: 700; font-size: clamp(2.05rem, 9.5vw, 2.45rem); line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 7px 0 4px; }
 .mp-big.neg { color: var(--out); }
 .mp-sub { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.mp-spark { border-radius: 20px; background: var(--fill); padding: 12px 14px 10px; margin-bottom: 10px; }
+.mp-spark { --tc: var(--in); border-radius: 20px; background: var(--fill); padding: 12px 14px 10px; margin-bottom: 10px; }
+.mp-spark.bad { --tc: var(--out); }
 .mp-spark:empty { display: none; }
-.mp-spark svg { width: 100%; height: 54px; display: block; overflow: visible; }
-.mp-spark .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .45; }
-.mp-spark .ln { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
-.mp-spark .ln.bad { stroke: var(--out); }
-.mp-spark .c0 { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
-.mp-spark .c0.bad { stroke: var(--out); }
-.mp-spark .c1 { fill: var(--in); }
-.mp-spark .c1.bad { fill: var(--out); }
+.mp-spark svg { width: 100%; height: 78px; display: block; overflow: visible; }
+.mp-spark .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.mp-spark .base { stroke: var(--line); stroke-width: 1; }
+.mp-spark .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: .6; }
+.mp-spark .area { stroke: none; }
+.mp-spark .ln { fill: none; stroke: var(--tc); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mp-spark .c0 { fill: var(--surface); stroke: var(--tc); stroke-width: 2.2; }
+.mp-spark .c1 { fill: var(--tc); stroke: var(--surface); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .mp-spark:not(.quiet) .ln { stroke-dasharray: 1 1; animation: lnDraw 1.05s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+  .mp-spark:not(.quiet) .area { animation: lnFade 1.05s ease 0.12s both; }
+  .mp-spark:not(.quiet) .c1 { transform-box: fill-box; transform-origin: center; animation: dotPop 0.55s ease 0.82s both; }
+}
 .mp-spark-ax { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
 .mp-rate { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 20px; background: var(--fill); padding: 10px 14px; margin-bottom: 10px; }
 .mp-rate-l { min-width: 0; }
@@ -3328,9 +3334,18 @@ html.mono .pr-hide { color: var(--muted) !important; }
 .gd-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .gd-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 14px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .gd-chip b { color: var(--ink); font-family: var(--display); }
-.gd-chart { padding: 16px 16px 12px; }
-.gd-chart .gd-spark .ln { stroke-width: 2.4; }
-.gd-chart .gd-spark .dot { stroke: none; }
+.gd-chart { padding: 14px 16px 12px; }
+.gd-spark { --tc: var(--gc); }
+.gd-body.done .gd-spark { --tc: var(--in); }
+.gd-spark .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.gd-chart .gd-spark svg { height: 78px; }
+.gd-chart .gd-spark .ln { stroke: var(--tc); stroke-width: 2.4; }
+.gd-chart .gd-spark .dot { fill: var(--tc); stroke: var(--surface); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .gd-chart .gd-spark .ln { stroke-dasharray: 1 1; animation: lnDraw 1.05s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+  .gd-chart .gd-spark .area { animation: lnFade 1.05s ease 0.12s both; }
+  .gd-chart .gd-spark .dot { transform-box: fill-box; transform-origin: center; animation: dotPop 0.55s ease 0.82s both; }
+}
 .gd-cap { margin-top: 8px; text-align: center; font-size: .8rem; color: var(--muted); }
 .gd-h { text-align: center; }
 .gd-body .pr-row { align-items: center; }
@@ -7118,21 +7133,29 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
     var via = side.k === "ahorro" ? "ahorros de " + nm : nm;
     return (e.dep ? "Depósito desde " : "Retiro a ") + via;
   }
+  var sparkSeq = 0;
   function goalSpark(g, evs) {
-    var W = 300, H = 64, pad = 6, t = today();
-    var startIso = evs.length ? evs[0].fecha : addDaysIso(t, -30);
-    if (daysBetween(startIso, t) < 6) startIso = addDaysIso(t, -6);
+    var W = 300, H = 78, pad = 4, t = today(), byD = {};
+    evs.forEach(function (e) { if (e.fecha) byD[e.fecha] = (byD[e.fecha] || 0) + e.delta; });
+    var dates = Object.keys(byD).sort(), firstEv = dates.length ? dates[0] : addDaysIso(t, -20);
+    var lead = Math.max(4, Math.round(daysBetween(firstEv, t) * 0.16)), startIso = addDaysIso(firstEv, -lead);
     var span = Math.max(1, daysBetween(startIso, t)), cum = 0, pts = [{ d: startIso, v: 0 }];
-    evs.forEach(function (e) { cum = Math.max(0, cum + e.delta); pts.push({ d: e.fecha, v: cum }); });
-    pts.push({ d: t, v: cum });
+    dates.forEach(function (d0) { cum = Math.max(0, cum + byD[d0]); if (d0 <= t) pts.push({ d: d0, v: cum }); });
+    if (pts[pts.length - 1].d < t) pts.push({ d: t, v: cum });
     var maxV = Math.max(1e-9, cum, g.meta * 0.0001);
     pts.forEach(function (p) { maxV = Math.max(maxV, p.v); });
-    var base = H - pad, top = pad + 4;
+    maxV *= 1.12;
+    var base = H - 6, top = 10;
     var xy = pts.map(function (p) { return [pad + daysBetween(startIso, p.d) / span * (W - 2 * pad), base - p.v / maxV * (base - top)]; });
-    var d = smoothLine(xy);
-    var last = xy[xy.length - 1];
-    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path class="ln" d="' + d + '"></path>' +
-      '<circle class="dot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4"></circle></svg>';
+    var d = smoothLine(xy), first = xy[0], last = xy[xy.length - 1], gid = "gdg-" + (++sparkSeq);
+    var grid = [0.33, 0.66].map(function (f) { var gy = (top + f * (base - top)).toFixed(1); return '<line class="grid" x1="' + pad + '" x2="' + (W - pad) + '" y1="' + gy + '" y2="' + gy + '"></line>'; }).join("");
+    var area = d + " L" + last[0].toFixed(1) + " " + base + " L" + first[0].toFixed(1) + " " + base + " Z";
+    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tc);stop-opacity:0.24"></stop><stop offset="1" style="stop-color:var(--tc);stop-opacity:0"></stop></linearGradient></defs>' +
+      grid + '<line class="base" x1="' + pad + '" x2="' + (W - pad) + '" y1="' + base + '" y2="' + base + '"></line>' +
+      '<path class="area" d="' + area + '" fill="url(#' + gid + ')"></path>' +
+      '<path class="ln" d="' + d + '" pathLength="1"></path>' +
+      '<circle class="dot" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4.5"></circle></svg>';
   }
   function goalDoneDate(g, evs) {
     var cum = 0;
@@ -15505,17 +15528,23 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var pts = (c.calc && c.calc.pts) || [];
       if (pts.length < 2) return "";
       var D = c.moneda, m = function (v) { return esc(money(v, D)); }, E = prEndInfo(c);
-      var W = 300, H = 56, padX = 6, top = 8, bot = 48;
+      var W = 300, H = 78, padX = 4, top = 12, bot = H - 6;
       var vals = softVals(pts), mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
-      if (mn < 0) { mn = Math.min(0, mn); mx = Math.max(0, mx); }
-      if (mx - mn < 1) { mx += 0.5; mn -= 0.5; }
-      var xy = vals.map(function (v, i) { return [padX + i / (vals.length - 1) * (W - 2 * padX), top + (1 - (v - mn) / (mx - mn)) * (bot - top)]; });
-      var d = smoothLine(xy), p0 = xy[0], p1 = xy[xy.length - 1], bad = !!(c.deficit || c.proyMes < -0.004), bCls = bad ? " bad" : "";
-      var zLine = mn < 0 ? '<line class="zero" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (top + (1 - (0 - mn) / (mx - mn)) * (bot - top)).toFixed(1) + '" y2="' + (top + (1 - (0 - mn) / (mx - mn)) * (bot - top)).toFixed(1) + '"></line>' : "";
-      return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' + zLine +
-        '<path class="ln' + bCls + '" d="' + d + '"></path>' +
-        '<circle class="c0' + bCls + '" cx="' + p0[0].toFixed(1) + '" cy="' + p0[1].toFixed(1) + '" r="3.8"></circle>' +
-        '<circle class="c1' + bCls + '" cx="' + p1[0].toFixed(1) + '" cy="' + p1[1].toFixed(1) + '" r="4.3"></circle></svg>' +
+      if (mn < 0) { mn = Math.min(0, mn); mx = Math.max(0, mx); } else { mn -= Math.max(1, mx - mn) * 0.15; }
+      mx += Math.max(1, mx - mn) * 0.1;
+      var Y = function (v) { return top + (1 - (v - mn) / (mx - mn)) * (bot - top); };
+      var xy = vals.map(function (v, i) { return [padX + i / (vals.length - 1) * (W - 2 * padX), Y(v)]; });
+      var d = smoothLine(xy), p0 = xy[0], p1 = xy[xy.length - 1], y0 = mn <= 0 ? Y(0) : bot, gid = "prg-" + (++sparkSeq);
+      var grid = [0.33, 0.66].map(function (f) { var gy = (top + f * (bot - top)).toFixed(1); return '<line class="grid" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + gy + '" y2="' + gy + '"></line>'; }).join("");
+      var refLine = mn < 0 ? '<line class="zero" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '"></line>' : '<line class="base" x1="' + padX + '" x2="' + (W - padX) + '" y1="' + bot + '" y2="' + bot + '"></line>';
+      var area = d + " L" + p1[0].toFixed(1) + " " + y0.toFixed(1) + " L" + p0[0].toFixed(1) + " " + y0.toFixed(1) + " Z";
+      return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tc);stop-opacity:0.24"></stop><stop offset="1" style="stop-color:var(--tc);stop-opacity:0"></stop></linearGradient></defs>' +
+        grid + refLine +
+        '<path class="area" d="' + area + '" fill="url(#' + gid + ')"></path>' +
+        '<path class="ln" d="' + d + '" pathLength="1"></path>' +
+        '<circle class="c0" cx="' + p0[0].toFixed(1) + '" cy="' + p0[1].toFixed(1) + '" r="3.6"></circle>' +
+        '<circle class="c1" cx="' + p1[0].toFixed(1) + '" cy="' + p1[1].toFixed(1) + '" r="4.5"></circle></svg>' +
         '<div class="mp-spark-ax"><span>Hoy · ' + m(c.disponible) + "</span><span>" + E.nd + " " + E.mN + " · " + m(c.proyMes) + "</span></div>";
     }
     function prMathHtml(c) {
@@ -15559,7 +15588,7 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var c = cashflow(state.disp);
       if (live && c.calc && $("pr-math")) {
         if ($("pr-hero")) $("pr-hero").innerHTML = prHeroHtml(c);
-        if ($("pr-spark")) $("pr-spark").innerHTML = prSparkHtml(c);
+        if ($("pr-spark")) { $("pr-spark").className = "mp-spark quiet" + (c.deficit || c.proyMes < -0.004 ? " bad" : ""); $("pr-spark").innerHTML = prSparkHtml(c); }
         if ($("pr-val")) { $("pr-val").textContent = money(c.calc.ritmo, c.moneda); $("pr-val").classList.toggle("is-man", !!c.calc.manual); }
         $("pr-sub").innerHTML = prSubHtml(c);
         $("pr-math").innerHTML = prMathHtml(c);
@@ -15586,8 +15615,9 @@ html.mono .w-ring, html.mono .w-av, html.mono .w-av svg { color: var(--ink) !imp
       var E = prEndInfo(c);
       $("h-pr").textContent = "Cierre de " + E.mFull;
       var D = c.moneda, m = function (v) { return esc(money(v, D)); }, k = c.calc, P = k.prom;
+      var bad = !!(c.deficit || c.proyMes < -0.004);
       var h = '<div class="mp-hero" id="pr-hero">' + prHeroHtml(c) + "</div>" +
-        '<div class="mp-spark" id="pr-spark">' + prSparkHtml(c) + "</div>" +
+        '<div class="mp-spark' + (pop ? " quiet" : "") + (bad ? " bad" : "") + '" id="pr-spark">' + prSparkHtml(c) + "</div>" +
         '<div class="mp-rate">' +
           '<div class="mp-rate-l"><b id="pr-lbl">Tu ritmo diario</b><div id="pr-sub">' + prSubHtml(c) + "</div></div>" +
           '<div class="mp-rate-r">' +
