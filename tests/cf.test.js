@@ -44,7 +44,9 @@ const HOY = new Date('2026-11-12T12:00:00');   // jueves
   await ctx.close();
   // sin pagos pendientes: sigue visible en Inicio para ver la estimación del mes
   ({ p, ctx } = await page(D({ payments: [] }))); s = await st(p);
-  ok('sin pagos por vencer sigue visible con «Libre para usar»', !s.hid && /Libre para usar/.test(s.line)); await ctx.close();
+  ok('sin pagos por vencer sigue visible con «Libre para usar»', !s.hid && /Libre para usar/.test(s.line));
+  await p.click('#set-cf'); await p.waitForTimeout(200); s = await st(p);
+  ok('apagar «Estimaciones del mes» en Ajustes oculta «Libre para usar»', s.hid); await ctx.close();
   // déficit
   ({ p, ctx } = await page(D({ payments: pays(true) }))); s = await st(p);
   ok('si el mes queda en rojo, avisa el día', !s.hid && /El 20 nov quedarías en/.test(s.line) && s.cf.deficit && s.cf.deficit.fecha === '2026-11-20', s.line);
