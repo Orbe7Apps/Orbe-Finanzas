@@ -36,8 +36,8 @@ Léelo al empezar cualquier sesión nueva. Las reglas de diseño y de trabajo es
   - La píldora va bajo el total en todos los modos (08-12-2026). Con gráfico, el orden es total, píldora, resumen del mes y gráfico (`drawTrend()` mueve `#trend` tras `#flows`).
   - El rótulo «Saldo total» con su ficha de moneda y el total van centrados y del mismo tamaño en todos los modos, con o sin gráfico (08-12-2026, solo CSS sobre `.bal-hero`).
 - **Colores por tono:** `tone()`, `toneTable()` y `TONE_STEP`.
-  - Con un color de app distinto de Orbe (azul, verde, rosa o naranja), las categorías, cuentas y metas se ven en 11 tonos de ese color. El matiz casi no cambia; varían la luz y la saturación.
-  - En Orbe se ve el arcoíris original, y en blanco y negro no hay color.
+  - En todos los colores de app —incluido **Orbe (morado)** desde el 15-12-2026, además de azul, verde, rosa y naranja—, las categorías, cuentas, metas y plantillas se ven en 11 tonos de ese mismo color. El matiz casi no cambia; varían la luz y la saturación.
+  - En blanco y negro no hay color.
 - **Nuevo movimiento:**
   - El monto es grande y da un salto al escribir (`amtPop`).
   - Debajo hay tres fichas: Cuenta, Fecha y Nota (`msUpd`, `msOpen`). Cuenta y Nota se despliegan; Fecha abre el calendario.
@@ -104,7 +104,7 @@ Están en `tests/` y se corren en Chromium con Playwright. Ver [`tests/LEEME.md`
 - **Orbes:** el de Metas usa la misma configuración que el de Inicio. Los arcos se dibujan como curvas continuas, porque Safari dibujaba mal los tramos cortos.
 - **Nuevo movimiento:** se eligió la opción C de la maqueta, con fichas de Cuenta, Fecha y Nota. Se quitaron las subcategorías y el campo grande de nota.
 - **Montos rápidos:** solo en plantillas, con el título «Montos rápidos (opcional)» y sin texto de explicación.
-- **Colores:** el arcoíris solo en el tema Orbe; en los otros colores, tonos del mismo color, y en blanco y negro, nada de color.
+- **Colores:** todos los temas (incluido Orbe morado) usan 11 tonos de su propio color, sin arcoíris; en blanco y negro, nada de color.
 - **Hojas altas con el teclado:** se eligió la opción B, «se ajusta»: si la hoja no cabe sobre el teclado, se ajusta al espacio y muestra el campo, en vez de quedar con lo de arriba fuera de la pantalla.
 - **Subida de la hoja con el teclado:** se eligió la opción B de la maqueta, «Junto al teclado» (sin esperar al teclado ni saltar). La primera vez, sin altura recordada, sube cuando el teclado avisa.
 - **Pantalla de carga:** se eligió la opción A de la maqueta, «Órbitas»: cada anillo gira a su ritmo (el del medio al revés) y el punto central late con un halo relleno. Sin barra de carga. En blanco y negro el anillo interior usa `--sp3`, que pasa a `--ink`. **Salida (08-12-2026):** el dueño vio un salto y que Inicio se asomaba a medio armar mientras la carga se iba (fundido con zoom encima de Inicio, que ya animaba). Eligió la opción B de una maqueta grabada, «El logo se recoge»: anillos y nombre se achican y se desvanecen sobre el fondo (0,36 s), y luego el fondo se aclara mientras Inicio sube. Mientras está `html.hold`, `main`, la barra y el + quedan invisibles. El aviso «¿… sigue en …?» (`.cq-alert`) tenía retraso sin `backwards` y parpadeaba al entrar; se arregló.

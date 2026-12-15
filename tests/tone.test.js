@@ -20,8 +20,7 @@ const { chromium, devices } = require('playwright');
     await p.evaluate(() => { const x = document.querySelector('[data-panel="cat"]'); if (x) x.scrollIntoView({ block: 'start' }); scrollBy(0, -40); }); await p.waitForTimeout(700);
     const cols = await p.evaluate(() => [...document.querySelectorAll('[data-panel="cat"] [style*="--c"]')].slice(0, 8).map(e => getComputedStyle(e).getPropertyValue('--c').trim()).filter(Boolean));
     await p.screenshot({ path: OUT + '/tn-' + cf.n + '-gastos.png' }); shots.push(cf.n + '-gastos');
-    if (cf.n === 'orbe') ok('Orbe: categorías con su arcoíris de siempre', new Set(cols.map(c => Math.round(hue(c) / 40))).size >= 3, cols.join(' '));
-    if (cf.n.startsWith('azul') || cf.n === 'verde') {
+    if (cf.n === 'orbe' || cf.n.startsWith('azul') || cf.n === 'verde') {
       const ha = hue(acc), far = cols.filter(c => { const d = Math.abs(((hue(c) - ha + 540) % 360) - 180); return d > 35; });
       ok(cf.n + ': categorías en tonos del color de la app', cols.length > 2 && !far.length, 'acento ' + acc + ' · ' + cols.join(' '));
       ok(cf.n + ': y se distinguen entre sí', new Set(cols).size >= Math.min(cols.length, 3), new Set(cols).size + ' tonos distintos');
@@ -34,7 +33,7 @@ const { chromium, devices } = require('playwright');
     await p.screenshot({ path: OUT + '/tn-' + cf.n + '-tpl.png' }); shots.push(cf.n + '-tpl');
     if (cf.n === 'bn') ok('Blanco y negro: sin selector de color ni su título', !pick.vis && !pick.lbl);
     else ok(cf.n + ': selector visible, colores distintos', pick.vis && new Set(pick.cols).size === pick.n, pick.n + ' muestras, ' + new Set(pick.cols).size + ' distintas');
-    if (cf.n === 'azul') ok('azul: las muestras son tonos del azul', pick.cols.every(c => { const d = Math.abs(((hue(rgb2hex(c)) - hue(acc) + 540) % 360) - 180); return d <= 35; }), pick.cols.map(rgb2hex).join(' '));
+    if (cf.n === 'orbe' || cf.n === 'azul') ok(cf.n + ': las muestras son tonos de su color', pick.cols.every(c => { const d = Math.abs(((hue(rgb2hex(c)) - hue(acc) + 540) % 360) - 180); return d <= 35; }), pick.cols.map(rgb2hex).join(' '));
     await ctx.close();
   }
   // cambiar de color en Ajustes: se repinta sin recargar
@@ -47,7 +46,7 @@ const { chromium, devices } = require('playwright');
     const c1 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-panel="cat"] [style*="--c"]')).getPropertyValue('--c').trim());
     await p.evaluate(() => document.querySelector('[data-accent-set="orbe"]').click()); await p.waitForTimeout(600);
     const c2 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-panel="cat"] [style*="--c"]')).getPropertyValue('--c').trim());
-    ok('al cambiar a Rosa se tiñe y al volver a Orbe vuelve el original', c0 !== c1 && c2 === c0 && Math.abs(((hue(c1) - 330 + 540) % 360) - 180) < 40, c0 + ' → ' + c1 + ' → ' + c2);
+    ok('al cambiar a Rosa se tiñe y al volver a Orbe vuelve a tonos morados', c0 !== c1 && c2 === c0 && Math.abs(((hue(c1) - 330 + 540) % 360) - 180) < 40 && Math.abs(((hue(c2) - 248 + 540) % 360) - 180) < 35, c0 + ' → ' + c1 + ' → ' + c2);
     await ctx.close(); }
   require('fs').writeFileSync(OUT + '/tn.json', JSON.stringify(shots));
   console.log('errores', errs); await b.close(); })();

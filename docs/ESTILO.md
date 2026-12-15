@@ -14,8 +14,7 @@ Reglas que pidió el dueño a lo largo del desarrollo. Los colores, la letra y l
 - **Sin líneas horizontales finas** como separadores.
 - **Blanco y negro (mono):** ningún elemento con color, ni siquiera los selectores de color, que en ese modo se ocultan.
 - **Paletas:**
-  - En el tema Orbe se ve el arcoíris.
-  - Con otro color de app, todo se ve en tonos de ese mismo color: nada de azul en la paleta verde ni de morado en la azul.
+  - En todos los temas con color —incluido el tema **Orbe (morado)**—, todo se ve en 11 tonos de ese mismo color (nada de arcoíris ni de mezclar matices ajenos).
 - **Centrado:** flechas, círculos e íconos bien centrados. En el iPhone los caracteres como ‹ › se descentran, así que se dibujan con SVG.
 - **Monto:** grande, arriba y centrado en las hojas. La divisa va debajo y la fecha en una ficha.
 - **Textos:**
